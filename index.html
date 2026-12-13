@@ -332,8 +332,7 @@ object-fit: cover;
 transition: transform 0.34s var(--ease-ios);
 will-change: transform;
 }
-.overlay-canvas,
-.gl-canvas {
+.overlay-canvas {
 position: absolute;
 inset: 0;
 width: 100%;
@@ -341,7 +340,6 @@ height: 100%;
 pointer-events: none;
 }
 .overlay-canvas { z-index: 6; }
-.gl-canvas { z-index: 8; }
 .scan-beam {
 position: absolute;
 left: 0;
@@ -444,68 +442,6 @@ border-color: rgba(244, 185, 56, 0.5);
 .chip-pill.busy {
 opacity: 0.65;
 pointer-events: none;
-}
-.touch-lock-bar {
-position: absolute;
-top: 10px;
-right: 10px;
-z-index: 18;
-display: inline-flex;
-padding: 2px;
-border-radius: 10px;
-background: rgba(10, 11, 15, 0.76);
-border: 1px solid var(--border);
-backdrop-filter: blur(14px);
--webkit-backdrop-filter: blur(14px);
-}
-.lock-btn {
-height: 24px;
-padding: 0 8px;
-border: none;
-border-radius: 8px;
-background: transparent;
-color: var(--text-dim);
-font-size: 11px;
-font-weight: 600;
-cursor: pointer;
-transition: transform 0.16s var(--spring), background 0.16s;
-}
-.lock-btn:active { transform: scale(0.92); }
-.lock-btn.active {
-background: rgba(255, 255, 255, 0.14);
-color: var(--text);
-}
-.pose-tools {
-position: absolute;
-top: 46px;
-left: 10px;
-z-index: 18;
-display: flex;
-flex-wrap: wrap;
-gap: 5px;
-max-width: calc(100% - 62px);
-}
-.mini-tool {
-display: inline-flex;
-align-items: center;
-gap: 4px;
-height: 26px;
-padding: 0 8px;
-border-radius: 8px;
-border: 1px solid var(--border);
-background: rgba(12, 13, 17, 0.78);
-color: var(--text);
-font-size: 11px;
-font-weight: 600;
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-cursor: pointer;
-transition: transform 0.16s var(--spring);
-}
-.mini-tool:active { transform: scale(0.92); }
-.mini-tool.active {
-color: var(--accent);
-border-color: rgba(244, 185, 56, 0.45);
 }
 /* Custom Tactile Vertical EV Ruler */
 .ev-rail {
@@ -885,8 +821,6 @@ padding: 0 13px;
 .app-main.clean-mode .top-bar,
 .app-main.clean-mode .bottom-dock,
 .app-main.clean-mode .stage-top-pills,
-.app-main.clean-mode .touch-lock-bar,
-.app-main.clean-mode .pose-tools,
 .app-main.clean-mode .ev-rail,
 .app-main.clean-mode .stage-bottom-bar {
 display: none !important;
@@ -1123,9 +1057,8 @@ text-align: left;
 <span class="mini-ls">LS</span>
 <span id="key-dot" class="status-dot"></span>
 </button>
-<div class="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
-<button class="mode-btn active" data-mode="composition" type="button">Lưới</button>
-<button class="mode-btn" data-mode="combo" type="button">Dáng</button>
+<div class="mode-switch" role="group" aria-label="Bật tắt lưới bố cục">
+<button id="btn-grid-toggle" class="mode-btn active" type="button">Lưới: Bật</button>
 </div>
 <div class="top-right">
 <button id="btn-flip-cam" class="icon-btn" type="button" title="Đảo Cam trước/sau">
@@ -1146,24 +1079,11 @@ text-align: left;
 <img id="photo-raw" alt="Ảnh gốc so sánh" class="photo-raw hidden" />
 </div>
 <canvas id="comp-canvas" class="overlay-canvas"></canvas>
-<canvas id="gl-canvas" class="gl-canvas"></canvas>
 <div id="scan-beam" class="scan-beam" aria-hidden="true"></div>
 <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
 <div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
 <div id="compare-labels" class="compare-labels hidden"><span class="compare-tag">TRƯỚC</span><span class="compare-tag">SAU</span></div>
 <div id="compare-divider" class="compare-divider hidden"><div class="compare-handle">◂▸</div></div>
-<div id="pose-tools" class="pose-tools hidden">
-<button id="btn-pose-gender" class="mini-tool active" type="button" title="Đổi bộ dáng Nam/Nữ">Nam</button>
-<button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng theo giới tính">
-<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-<span>Đổi dáng</span>
-</button>
-<button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">Lật</button>
-<button id="btn-pose-gesture" class="mini-tool" type="button" title="Đổi thao tác 1 ngón">Kéo</button>
-<button id="btn-pose-rot" class="mini-tool" type="button" title="Xoay 45 độ">+45°</button>
-<label class="mini-tool" for="input-glb" title="Nạp tượng .glb riêng">.GLB</label>
-<input id="input-glb" type="file" accept=".glb,.gltf" class="hidden" />
-</div>
 <div id="stage-top-pills" class="stage-top-pills">
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
 <button id="btn-reset-overlay" class="chip-pill icon-only" type="button" title="Đặt lại khung &amp; dáng">
@@ -1180,11 +1100,6 @@ text-align: left;
 </div>
 <span id="ev-readout" class="ev-readout">0.0</span>
 </aside>
-<div id="touch-lock-bar" class="touch-lock-bar hidden">
-<button class="lock-btn active" data-target="lock" type="button">Khóa</button>
-<button class="lock-btn" data-target="pose" type="button">Chỉnh</button>
-<button class="lock-btn" data-target="grid" type="button">Lưới</button>
-</div>
 <div class="stage-bottom-bar">
 <div id="tip-strip" class="tip-strip collapsed">
 <div id="tip-head" class="tip-head">
@@ -1198,7 +1113,7 @@ text-align: left;
 <div id="tip-body" class="tip-body">
 <div class="tip-line"><span class="tip-badge">Máy</span><span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
 <div class="tip-line"><span class="tip-badge">Hướng</span><span id="tip-move">AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy</span></div>
-<div class="tip-line"><span class="tip-badge">Dáng</span><span id="tip-pose">Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người</span></div>
+<div class="tip-line"><span class="tip-badge">Dáng</span><span id="tip-pose">Gợi ý góc mặt, tay, vai, chân cụ thể ngay trong thanh này</span></div>
 <div class="tip-line"><span class="tip-badge">Sáng</span><span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
 </div>
 </div>
@@ -1211,7 +1126,7 @@ text-align: left;
 </div>
 <div class="ratio-group">
 <button id="btn-ratio" class="mini-pill" type="button">3:4</button>
-<button id="btn-opacity" class="mini-pill" type="button">45%</button>
+<button id="btn-opacity" class="mini-pill" type="button">65%</button>
 </div>
 </div>
 </div>
@@ -1272,40 +1187,6 @@ text-align: left;
 </div>
 <div id="toast" class="toast hidden"></div>
 <script type="module">
-let THREE = null;
-let THREE_CDN_BASE = "";
-const THREE_CDNS = [
-{
-core: "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-gltf: "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
-},
-{
-core: "https://esm.sh/three@0.165.0",
-gltf: "https://esm.sh/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
-},
-{
-core: "https://unpkg.com/three@0.165.0/build/three.module.js",
-gltf: "https://unpkg.com/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
-}
-];
-async function loadThreeLib() {
-if (THREE) return THREE;
-let lastErr = null;
-for (let i = 0; i < THREE_CDNS.length; i++) {
-try {
-const mod = await import(THREE_CDNS[i].core);
-if (mod && mod.WebGLRenderer) {
-THREE = mod;
-THREE_CDN_BASE = THREE_CDNS[i].gltf;
-return THREE;
-}
-} catch (err) {
-lastErr = err;
-}
-}
-throw lastErr || new Error("CDN Three.js failed");
-}
-// ================= MODULE 1: CONFIG =================
 const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
@@ -1368,7 +1249,7 @@ return raw ? JSON.parse(raw) : null;
 },
 savePrefs: (st) => {
 safeSetLS(PREFS_STORAGE, JSON.stringify({
-poseGender: st.poseGender,
+showGrid: st.showGrid,
 aspectRatio: st.aspectRatio,
 overlayOpacity: st.overlayOpacity,
 moodPreview: st.moodPreview,
@@ -1426,13 +1307,11 @@ safeSetLS(RECENT_SCANS_STORAGE, JSON.stringify(arr.slice(0, 5)));
 }
 };
 const state = {
-viewMode: "composition",
-touchTarget: "lock",
-poseGender: "male",
+showGrid: true,
 ev: 0,
 zoom: "1x",
 aspectRatio: "3:4",
-overlayOpacity: 0.45,
+overlayOpacity: 0.65,
 moodPreview: true,
 watermark: true,
 gyroEnabled: false,
@@ -1442,9 +1321,7 @@ sourceType: "none",
 activeScenario: null,
 zoomedToSpot: false,
 compareMode: false,
-compareSplit: 50,
-poseGestureMode: "move",
-poseTransform: { x: 0, y: 0, scale: 1, rotY: 0, flipX: false }
+compareSplit: 50
 };
 // ================= MODULE 4: COLOR MOOD & IPHONE RECIPE =================
 const MOOD_PRESETS = {
@@ -1507,531 +1384,6 @@ function buildMediaFilter(ev, moodKey, enableMood) {
 const brightness = Math.max(0.4, Math.min(1.65, 1 + ev * 0.28)).toFixed(2);
 const mood = enableMood && MOOD_PRESETS[moodKey] ? MOOD_PRESETS[moodKey].filter : "";
 return ("brightness(" + brightness + ") " + mood).trim();
-}
-// ================= MODULE 5: THREE.JS SCULPTED PBR MANNEQUIN (10 DÁNG + .GLB + ĐÈN ĐỒNG BỘ) =================
-const POSE_LIBRARY = {
-m_stand_pocket: {
-gender: "male", sitting: false, name: "Nam: Đứng 3/4 đút túi", rotY: 0.42, rootY: 0,
-joints: {
-hips: [0, 0.08, -0.03], spine: [0.02, -0.08, 0.03], chest: [0.02, -0.10, 0.02], head: [0.03, -0.26, 0.04],
-armL: [0.10, 0, 0.16], forearmL: [-0.52, 0, 0.24],
-armR: [0.06, 0, -0.14], forearmR: [-0.28, 0, -0.10],
-thighL: [-0.10, 0.04, 0.05], shinL: [0.14, 0, 0],
-thighR: [0.12, -0.04, -0.05], shinR: [0.12, 0, 0]
-}
-},
-m_lean_wall: {
-gender: "male", sitting: false, name: "Nam: Tựa tường khoanh tay", rotY: -0.38, rootY: -0.02,
-joints: {
-hips: [-0.06, 0.10, 0.08], spine: [-0.04, -0.08, -0.06], chest: [-0.02, -0.08, -0.04], head: [0.04, 0.24, -0.05],
-armL: [-0.22, 0.18, 0.24], forearmL: [-1.15, 0, 0.62],
-armR: [-0.24, -0.18, -0.24], forearmR: [-1.18, 0, -0.58],
-thighL: [-0.08, 0, 0.04], shinL: [0.08, 0, 0],
-thighR: [-0.24, -0.14, -0.14], shinR: [0.46, 0, 0]
-}
-},
-m_walk_candid: {
-gender: "male", sitting: false, name: "Nam: Bước đi tự nhiên", rotY: -0.58, rootY: 0,
-joints: {
-hips: [0.04, 0.14, 0], spine: [0.04, -0.14, -0.02], chest: [0.03, -0.16, -0.02], head: [0.03, 0.36, -0.03],
-armL: [0.30, 0, 0.12], forearmL: [-0.38, 0, 0.06],
-armR: [-0.28, 0, -0.12], forearmR: [-0.46, 0, -0.08],
-thighL: [-0.36, 0, 0.04], shinL: [0.18, 0, 0],
-thighR: [0.30, 0, -0.04], shinR: [0.36, 0, 0]
-}
-},
-m_sit_steps: {
-gender: "male", sitting: true, name: "Nam: Ngồi bậc thềm 1 chân co", rotY: -0.42, rootY: -0.26,
-joints: {
-hips: [-0.14, 0.10, 0.04], spine: [0.12, -0.08, -0.04], chest: [0.08, -0.10, -0.02], head: [0.02, 0.24, -0.04],
-armL: [-0.42, 0.12, 0.22], forearmL: [-0.72, 0, 0.26],
-armR: [-0.36, -0.14, -0.20], forearmR: [-0.62, 0, -0.18],
-thighL: [-1.18, 0.16, 0.14], shinL: [1.10, 0, 0],
-thighR: [-0.72, -0.10, -0.10], shinR: [0.52, 0, 0]
-}
-},
-m_sit_cafe: {
-gender: "male", sitting: true, name: "Nam: Ngồi bàn cafe", rotY: 0.38, rootY: -0.24,
-joints: {
-hips: [-0.06, 0, 0], spine: [0.08, -0.10, 0.03], chest: [0.06, -0.10, 0.03], head: [0.03, -0.26, 0.04],
-armL: [-0.56, 0.12, 0.20], forearmL: [-0.90, 0, 0.20],
-armR: [-0.76, -0.16, -0.18], forearmR: [-1.05, 0, -0.32],
-thighL: [-1.32, 0.08, 0.08], shinL: [1.24, 0, 0],
-thighR: [-1.32, -0.08, -0.08], shinR: [1.24, 0, 0]
-}
-},
-m_look_back: {
-gender: "male", sitting: false, name: "Nam: Ngoái đầu góc hàm", rotY: 1.85, rootY: 0,
-joints: {
-hips: [0, 0.08, -0.02], spine: [-0.02, -0.22, 0.02], chest: [-0.02, -0.28, 0.02], head: [-0.04, -0.68, 0.04],
-armL: [0.08, 0, 0.16], forearmL: [-0.42, 0, 0.18],
-armR: [0.06, 0, -0.14], forearmR: [-0.26, 0, -0.08],
-thighL: [-0.14, 0, 0.04], shinL: [0.12, 0, 0],
-thighR: [0.16, 0, -0.04], shinR: [0.18, 0, 0]
-}
-},
-m_shade_sun: {
-gender: "male", sitting: false, name: "Nam: Giơ tay che nắng", rotY: 0.28, rootY: 0,
-joints: {
-hips: [0, 0.06, -0.03], spine: [-0.02, -0.06, 0.03], chest: [-0.02, -0.06, 0.02], head: [-0.06, -0.18, 0.06],
-armL: [-1.42, -0.16, 0.36], forearmL: [-1.28, 0, -0.44],
-armR: [0.10, 0, -0.16], forearmR: [-0.48, 0, -0.20],
-thighL: [-0.10, 0.04, 0.05], shinL: [0.12, 0, 0],
-thighR: [0.14, -0.04, -0.05], shinR: [0.14, 0, 0]
-}
-},
-m_high_05x: {
-gender: "male", sitting: false, name: "Nam: Góc cao 0.5x ngước mặt", rotY: 0.20, rootY: 0,
-joints: {
-hips: [0.06, -0.06, -0.02], spine: [0.04, 0.06, 0.02], chest: [0.04, 0.06, 0.02], head: [-0.28, -0.12, 0.06],
-armL: [0.08, 0, 0.20], forearmL: [-0.46, 0, 0.22],
-armR: [-0.18, 0, -0.22], forearmR: [-0.72, 0, -0.20],
-thighL: [-0.22, 0.08, 0.08], shinL: [0.12, 0, 0],
-thighR: [0.16, -0.08, -0.08], shinR: [0.18, 0, 0]
-}
-},
-f_stand_s: {
-gender: "female", sitting: false, name: "Nữ: Đứng chữ S chạm tóc", rotY: 0.36, rootY: 0,
-joints: {
-hips: [0.02, -0.12, -0.09], spine: [-0.03, 0.10, 0.08], chest: [-0.03, 0.10, 0.06], head: [0.04, -0.18, 0.12],
-armL: [-1.32, -0.12, 0.38], forearmL: [-1.34, 0, -0.44],
-armR: [0.08, 0, -0.20], forearmR: [-0.42, 0, -0.18],
-thighL: [-0.18, 0.08, 0.06], shinL: [0.16, 0, 0],
-thighR: [0.14, -0.06, -0.06], shinR: [0.14, 0, 0]
-}
-},
-f_lean_rail: {
-gender: "female", sitting: false, name: "Nữ: Tựa lan can nghiêng 45°", rotY: -0.46, rootY: -0.02,
-joints: {
-hips: [-0.06, 0.14, 0.10], spine: [-0.04, -0.10, -0.08], chest: [-0.02, -0.10, -0.06], head: [0.04, 0.28, -0.10],
-armL: [0.22, 0.08, 0.26], forearmL: [-0.36, 0, 0.16],
-armR: [-0.14, -0.12, -0.22], forearmR: [-0.78, 0, -0.26],
-thighL: [-0.14, 0.04, 0.04], shinL: [0.10, 0, 0],
-thighR: [-0.26, -0.16, -0.14], shinR: [0.42, 0, 0]
-}
-},
-f_walk_turn: {
-gender: "female", sitting: false, name: "Nữ: Bước đi ngoái đầu", rotY: -0.72, rootY: 0,
-joints: {
-hips: [0.04, 0.16, -0.04], spine: [0.04, -0.18, 0.03], chest: [0.03, -0.22, 0.03], head: [0.04, 0.48, -0.08],
-armL: [0.26, 0, 0.16], forearmL: [-0.48, 0, 0.14],
-armR: [-0.28, 0, -0.16], forearmR: [-0.54, 0, -0.16],
-thighL: [-0.34, 0, 0.04], shinL: [0.18, 0, 0],
-thighR: [0.28, 0, -0.04], shinR: [0.34, 0, 0]
-}
-},
-f_sit_cafe: {
-gender: "female", sitting: true, name: "Nữ: Ngồi cafe vắt chân nghiêng", rotY: 0.56, rootY: -0.24,
-joints: {
-hips: [-0.08, 0.10, -0.04], spine: [0.06, -0.12, 0.05], chest: [0.04, -0.14, 0.05], head: [0.04, -0.34, 0.08],
-armL: [-0.52, 0.14, 0.22], forearmL: [-0.88, 0, 0.24],
-armR: [-0.82, -0.18, -0.20], forearmR: [-1.18, 0, -0.34],
-thighL: [-1.30, 0.14, 0.04], shinL: [1.18, 0, 0],
-thighR: [-1.18, -0.18, -0.16], shinR: [0.96, 0, 0]
-}
-},
-f_sit_steps: {
-gender: "female", sitting: true, name: "Nữ: Ngồi bậc thềm co gối", rotY: -0.48, rootY: -0.26,
-joints: {
-hips: [-0.14, 0.12, 0.05], spine: [-0.06, -0.10, -0.04], chest: [-0.04, -0.12, -0.04], head: [0.05, 0.26, -0.08],
-armL: [0.34, 0.10, 0.28], forearmL: [-0.18, 0, 0.10],
-armR: [-0.36, -0.14, -0.20], forearmR: [-0.82, 0, -0.24],
-thighL: [-1.14, 0.16, 0.12], shinL: [0.46, 0, 0],
-thighR: [-1.32, -0.10, -0.08], shinR: [1.14, 0, 0]
-}
-},
-f_shade_face: {
-gender: "female", sitting: false, name: "Nữ: Tay che nắng tạo khung mặt", rotY: 0.24, rootY: 0,
-joints: {
-hips: [0.02, -0.08, -0.06], spine: [-0.02, 0.08, 0.05], chest: [-0.02, 0.08, 0.04], head: [-0.04, -0.16, 0.10],
-armL: [-1.38, -0.14, 0.34], forearmL: [-1.22, 0, -0.42],
-armR: [-0.32, -0.12, -0.24], forearmR: [-0.96, 0, -0.32],
-thighL: [-0.14, 0.06, 0.05], shinL: [0.12, 0, 0],
-thighR: [0.14, -0.04, -0.05], shinR: [0.16, 0, 0]
-}
-},
-f_hold_prop: {
-gender: "female", sitting: false, name: "Nữ: Cầm ly / hoa ngang ngực", rotY: 0.22, rootY: 0,
-joints: {
-hips: [0, -0.08, -0.05], spine: [0.02, 0.06, 0.04], chest: [0.02, 0.08, 0.04], head: [0.04, -0.14, 0.10],
-armL: [-0.52, 0.18, 0.22], forearmL: [-1.16, 0, 0.42],
-armR: [-0.54, -0.18, -0.22], forearmR: [-1.18, 0, -0.42],
-thighL: [-0.10, 0.06, 0.04], shinL: [0.10, 0, 0],
-thighR: [0.12, -0.06, -0.04], shinR: [0.12, 0, 0]
-}
-},
-f_high_05x: {
-gender: "female", sitting: false, name: "Nữ: Góc cao 0.5x chạm má", rotY: 0.22, rootY: 0,
-joints: {
-hips: [0.04, -0.08, -0.06], spine: [0.04, 0.08, 0.05], chest: [0.04, 0.08, 0.04], head: [-0.24, -0.14, 0.12],
-armL: [-0.74, 0.14, 0.28], forearmL: [-1.32, 0, 0.36],
-armR: [0.08, 0, -0.24], forearmR: [-0.42, 0, -0.14],
-thighL: [-0.24, 0.08, 0.06], shinL: [0.14, 0, 0],
-thighR: [0.14, -0.06, -0.06], shinR: [0.20, 0, 0]
-}
-}
-};
-const LEGACY_POSE_ALIAS = {
-stand_casual: { male: "m_stand_pocket", female: "f_stand_s" },
-sit_ledge: { male: "m_sit_steps", female: "f_sit_steps" },
-sit_cafe: { male: "m_sit_cafe", female: "f_sit_cafe" },
-walk_candid: { male: "m_walk_candid", female: "f_walk_turn" },
-high_angle: { male: "m_high_05x", female: "f_high_05x" },
-silhouette_side: { male: "m_shade_sun", female: "f_shade_face" },
-back_horizon: { male: "m_look_back", female: "f_walk_turn" },
-lean_wall: { male: "m_lean_wall", female: "f_lean_rail" },
-douyin_chair: { male: "m_shade_sun", female: "f_stand_s" },
-fanho_stroll: { male: "m_walk_candid", female: "f_walk_turn" }
-};
-function getPoseKeysByGender(gender) {
-const g = gender === "female" ? "female" : "male";
-return Object.keys(POSE_LIBRARY).filter((k) => POSE_LIBRARY[k].gender === g);
-}
-function resolvePoseKey(poseKey, gender) {
-const g = gender === "female" ? "female" : "male";
-if (poseKey && POSE_LIBRARY[poseKey]) return poseKey;
-if (poseKey && LEGACY_POSE_ALIAS[poseKey]) return LEGACY_POSE_ALIAS[poseKey][g];
-return g === "female" ? "f_stand_s" : "m_stand_pocket";
-}
-function makeLathePart(radiiPairs, segments) {
-const pts = radiiPairs.map((p) => new THREE.Vector2(p[0], p[1]));
-const geo = new THREE.LatheGeometry(pts, segments || 24);
-geo.computeVertexNormals();
-return geo;
-}
-class Mannequin3DController {
-constructor(canvas, stageEl, appState, onStatus) {
-this.canvas = canvas;
-this.stageEl = stageEl;
-this.state = appState;
-this.onStatus = onStatus || null;
-this.ready = false;
-this.visible = false;
-this.opacityVal = 0.45;
-this.lastTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
-this.customModel = null;
-this.currentPoseKey = "m_stand_pocket";
-this.anchorBox = { x: 0.22, y: 0.16, w: 0.56, h: 0.68 };
-this.targetRotY = 0;
-this.targetCamPitch = 0;
-this.targetRootY = 0;
-this.targetJoints = {};
-this.joints = {};
-this.initPromise = this.initAsync();
-}
-async initAsync() {
-try {
-await loadThreeLib();
-this.renderer = new THREE.WebGLRenderer({
-canvas: this.canvas,
-alpha: true,
-antialias: true,
-preserveDrawingBuffer: true,
-powerPreference: "high-performance"
-});
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-this.renderer.setPixelRatio(dpr);
-this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-this.renderer.toneMappingExposure = 1.08;
-this.scene = new THREE.Scene();
-this.camera = new THREE.PerspectiveCamera(38, 3 / 4, 0.1, 40);
-this.camera.position.set(0, 0, 4.75);
-this.camera.lookAt(0, 0, 0);
-this.hemi = new THREE.HemisphereLight(0xffffff, 0x2c2f3a, 1.05);
-this.scene.add(this.hemi);
-this.keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85);
-this.keyLight.position.set(-2.4, 3.2, 2.8);
-this.scene.add(this.keyLight);
-this.rimLight = new THREE.DirectionalLight(0xc7dfff, 1.05);
-this.rimLight.position.set(2.4, 2.2, -3.2);
-this.scene.add(this.rimLight);
-this.stageRoot = new THREE.Group();
-this.stageRoot.position.set(0, 0, 0);
-this.scene.add(this.stageRoot);
-this.plasterMat = new THREE.MeshBasicMaterial({
-color: 0x0b0f18,
-transparent: true,
-opacity: 0.16,
-depthWrite: false
-});
-this.edgeMat = new THREE.LineBasicMaterial({
-color: 0xfff6d6,
-transparent: true,
-opacity: 0.82
-});
-this.buildSculptedRig();
-this.ready = true;
-this.applyPose(this.currentPoseKey, true);
-this.setOpacity(this.opacityVal);
-this.syncTransform(this.lastTransform);
-this.setVisible(this.visible);
-this.resize();
-window.addEventListener("resize", () => this.resize());
-this.animate = this.animate.bind(this);
-requestAnimationFrame(this.animate);
-if (this.onStatus) this.onStatus("ready");
-} catch (err) {
-this.ready = false;
-if (this.onStatus) this.onStatus("error", "Không tải được 3D (kiểm tra mạng)");
-}
-}
-buildSculptedRig() {
-this.rig = new THREE.Group();
-this.joints = {};
-const m = this.plasterMat;
-const hips = new THREE.Group();
-hips.position.set(0, 0.02, 0);
-const pelvisMesh = new THREE.Mesh(makeLathePart([
-[0.01, -0.12], [0.16, -0.09], [0.20, 0.0], [0.17, 0.10], [0.13, 0.16], [0.01, 0.17]
-], 26), m);
-pelvisMesh.scale.set(1.06, 1, 0.74);
-hips.add(pelvisMesh);
-this.joints.hips = hips;
-const spine = new THREE.Group();
-spine.position.set(0, 0.14, 0);
-const waistMesh = new THREE.Mesh(makeLathePart([
-[0.13, 0.0], [0.125, 0.09], [0.14, 0.19], [0.16, 0.24]
-], 24), m);
-waistMesh.scale.set(1.04, 1, 0.72);
-spine.add(waistMesh);
-hips.add(spine);
-this.joints.spine = spine;
-const chest = new THREE.Group();
-chest.position.set(0, 0.22, 0);
-const chestMesh = new THREE.Mesh(makeLathePart([
-[0.15, 0.0], [0.185, 0.10], [0.195, 0.22], [0.17, 0.30], [0.075, 0.34], [0.01, 0.35]
-], 26), m);
-chestMesh.scale.set(1.12, 1, 0.74);
-chest.add(chestMesh);
-spine.add(chest);
-this.joints.chest = chest;
-const head = new THREE.Group();
-head.position.set(0, 0.34, 0);
-head.add(new THREE.Mesh(makeLathePart([[0.068, 0], [0.056, 0.06], [0.058, 0.12]], 18), m));
-const skullMesh = new THREE.Mesh(makeLathePart([
-[0.01, 0.10], [0.068, 0.13], [0.095, 0.20], [0.108, 0.28], [0.102, 0.35], [0.072, 0.40], [0.01, 0.42]
-], 24), m);
-skullMesh.scale.set(0.92, 1, 1.06);
-head.add(skullMesh);
-const nose = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.05, 10), m);
-nose.position.set(0, 0.23, 0.106);
-nose.rotation.x = Math.PI * 0.42;
-head.add(nose);
-chest.add(head);
-this.joints.head = head;
-const buildArm = (side) => {
-const s = side === "L" ? -1 : 1;
-const shoulder = new THREE.Group();
-shoulder.position.set(s * 0.23, 0.27, 0);
-shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 18, 18), m));
-shoulder.add(new THREE.Mesh(makeLathePart([
-[0.052, 0], [0.056, -0.10], [0.048, -0.24], [0.042, -0.32]
-], 18), m));
-const forearm = new THREE.Group();
-forearm.position.set(0, -0.32, 0);
-forearm.add(new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), m));
-forearm.add(new THREE.Mesh(makeLathePart([
-[0.044, 0], [0.042, -0.10], [0.032, -0.24], [0.026, -0.30]
-], 16), m));
-const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 14), m);
-hand.scale.set(0.72, 1.55, 0.48);
-hand.position.set(0, -0.35, 0.01);
-forearm.add(hand);
-shoulder.add(forearm);
-chest.add(shoulder);
-this.joints["arm" + side] = shoulder;
-this.joints["forearm" + side] = forearm;
-};
-buildArm("L");
-buildArm("R");
-const buildLeg = (side) => {
-const s = side === "L" ? -1 : 1;
-const thigh = new THREE.Group();
-thigh.position.set(s * 0.108, -0.06, 0);
-thigh.add(new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 18), m));
-thigh.add(new THREE.Mesh(makeLathePart([
-[0.088, 0], [0.092, -0.12], [0.076, -0.30], [0.058, -0.46]
-], 20), m));
-const shin = new THREE.Group();
-shin.position.set(0, -0.47, 0);
-shin.add(new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), m));
-shin.add(new THREE.Mesh(makeLathePart([
-[0.056, 0], [0.062, -0.14], [0.048, -0.30], [0.036, -0.45]
-], 18), m));
-const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.11, 8, 12), m);
-foot.rotation.x = Math.PI / 2;
-foot.position.set(0, -0.48, 0.055);
-shin.add(foot);
-thigh.add(shin);
-hips.add(thigh);
-this.joints["thigh" + side] = thigh;
-this.joints["shin" + side] = shin;
-};
-buildLeg("L");
-buildLeg("R");
-this.rig.add(hips);
-this.rig.traverse((node) => {
-if (node.isMesh && node.geometry && THREE.EdgesGeometry) {
-const edges = new THREE.EdgesGeometry(node.geometry, 26);
-const line = new THREE.LineSegments(edges, this.edgeMat);
-node.add(line);
-}
-});
-this.stageRoot.add(this.rig);
-}
-applyPose(poseKey, instant) {
-const resolved = resolvePoseKey(poseKey, this.state ? this.state.poseGender : "male");
-const pose = POSE_LIBRARY[resolved];
-this.currentPoseKey = resolved;
-this.targetRotY = pose.rotY || 0;
-this.targetCamPitch = 0;
-this.targetRootY = pose.rootY || 0;
-this.targetJoints = pose.joints || {};
-if (!this.ready) return pose.name;
-if (pose.light && this.keyLight) {
-this.keyLight.position.set(pose.light[0], pose.light[1], pose.light[2]);
-}
-if (instant && this.rig) {
-this.rig.rotation.y = this.targetRotY;
-this.rig.position.y = this.targetRootY;
-for (const k in this.targetJoints) {
-if (this.joints[k]) {
-const j = this.targetJoints[k];
-this.joints[k].rotation.set(j[0], j[1], j[2]);
-}
-}
-}
-return pose.name;
-}
-nextPose(gender) {
-if (this.customModel && this.stageRoot) {
-this.stageRoot.remove(this.customModel);
-this.customModel = null;
-if (this.rig) this.rig.visible = true;
-}
-const keys = getPoseKeysByGender(gender || (this.state ? this.state.poseGender : "male"));
-const curIdx = keys.indexOf(this.currentPoseKey);
-const nextKey = keys[(curIdx + 1) % keys.length];
-const name = this.applyPose(nextKey, false);
-this.syncTransform(this.lastTransform);
-return name;
-}
-setAnchorBox(box) {
-if (box && typeof box.x === "number") {
-this.anchorBox = box;
-} else {
-this.anchorBox = { x: 0.22, y: 0.16, w: 0.56, h: 0.68 };
-}
-this.syncTransform(this.lastTransform);
-}
-async loadCustomGLB(file) {
-await this.initPromise;
-if (!this.ready || !THREE_CDN_BASE) throw new Error("3D chưa sẵn sàng");
-const mod = await import(THREE_CDN_BASE);
-const loader = new mod.GLTFLoader();
-const url = URL.createObjectURL(file);
-return new Promise((resolve, reject) => {
-loader.load(
-url,
-(gltf) => {
-URL.revokeObjectURL(url);
-if (this.customModel) this.stageRoot.remove(this.customModel);
-const model = gltf.scene;
-const box = new THREE.Box3().setFromObject(model);
-const size = new THREE.Vector3();
-const center = new THREE.Vector3();
-box.getSize(size);
-box.getCenter(center);
-const scale = 1.75 / Math.max(0.001, size.y);
-model.scale.setScalar(scale);
-model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-model.traverse((node) => {
-if (node.isMesh) node.material = this.plasterMat;
-});
-this.customModel = model;
-this.rig.visible = false;
-this.stageRoot.add(model);
-resolve(true);
-},
-undefined,
-(err) => {
-URL.revokeObjectURL(url);
-reject(err);
-}
-);
-});
-}
-setVisible(v) {
-this.visible = Boolean(v);
-const visAlpha = Math.min(0.92, Math.max(0.24, this.opacityVal || 0.45));
-this.canvas.style.opacity = this.visible ? String(visAlpha) : "0";
-if (!this.ready) return;
-this.stageRoot.visible = this.visible;
-if (this.visible && (this.canvas.width === 0 || this.canvas.height === 0)) {
-this.resize();
-}
-}
-setOpacity(alpha) {
-this.opacityVal = alpha;
-if (this.visible) {
-const visAlpha = Math.min(0.92, Math.max(0.24, alpha));
-this.canvas.style.opacity = String(visAlpha);
-}
-}
-syncTransform(t) {
-this.lastTransform = t;
-if (!this.ready || !this.stageRoot) return;
-const rect = this.stageEl.getBoundingClientRect();
-const aspect = rect.width && rect.height ? (rect.width / rect.height) : (3 / 4);
-const visH = 2 * Math.tan((38 * Math.PI / 180) / 2) * 4.75;
-const visW = visH * aspect;
-const box = this.anchorBox || { x: 0.22, y: 0.16, w: 0.56, h: 0.68 };
-const pose = POSE_LIBRARY[this.currentPoseKey];
-const isSitting = Boolean(pose && pose.sitting);
-const modelH = isSitting ? 1.55 : 2.164;
-const feetY = isSitting ? -0.62 : -1.024;
-const targetH = Math.min(visH * 0.84, Math.max(visH * 0.30, box.h * visH * 0.82));
-const baseScale = targetH / modelH;
-const worldX = (box.x + box.w * 0.5 - 0.5) * visW;
-const bottomWorldY = (0.5 - (box.y + box.h)) * visH;
-const worldY = bottomWorldY - (feetY * baseScale) + (box.h * visH * 0.03);
-const finalScale = baseScale * (t.scale || 1);
-const flip = t.flipX ? -1 : 1;
-this.stageRoot.position.set(worldX + t.x * 0.0075, worldY - t.y * 0.0075, 0);
-this.stageRoot.scale.set(finalScale * flip, finalScale, finalScale);
-this.stageRoot.rotation.y = t.rotY || 0;
-}
-resize() {
-if (!this.ready || !this.renderer) return;
-const rect = this.stageEl.getBoundingClientRect();
-if (!rect.width || !rect.height) return;
-this.renderer.setSize(rect.width, rect.height, false);
-this.camera.aspect = rect.width / rect.height;
-this.camera.updateProjectionMatrix();
-this.syncTransform(this.lastTransform);
-}
-animate() {
-requestAnimationFrame(this.animate);
-if (!this.ready) return;
-if (!this.visible) {
-this.renderer.clear();
-return;
-}
-const lerp = 0.14;
-this.rig.rotation.y += (this.targetRotY - this.rig.rotation.y) * lerp;
-this.rig.position.y += (this.targetRootY - this.rig.position.y) * lerp;
-this.camera.position.set(0, 0, 4.75);
-this.camera.lookAt(0, 0, 0);
-for (const k in this.targetJoints) {
-const joint = this.joints[k];
-if (!joint) continue;
-const t = this.targetJoints[k];
-joint.rotation.x += (t[0] - joint.rotation.x) * lerp;
-joint.rotation.y += (t[1] - joint.rotation.y) * lerp;
-joint.rotation.z += (t[2] - joint.rotation.z) * lerp;
-}
-this.renderer.render(this.scene, this.camera);
-}
 }
 // ================= MODULE 6: CAMERA & SNAPSHOT =================
 class CameraController {
@@ -2212,14 +1564,8 @@ ctx.restore();
 }
 const pad = 34;
 if (opts.includeOverlay) {
-if (opts.compCanvas && opts.state.viewMode !== "pose") {
+if (opts.compCanvas && opts.state.showGrid) {
 ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
-}
-if (opts.glCanvas && opts.glCanvas.width > 0 && opts.glCanvas.height > 0 && opts.state.viewMode === "combo") {
-ctx.save();
-ctx.globalAlpha = Math.min(0.92, Math.max(0.24, opts.state.overlayOpacity || 0.45));
-ctx.drawImage(opts.glCanvas, 0, 0, outW, outH);
-ctx.restore();
 }
 const barH = 148;
 const grad = ctx.createLinearGradient(0, outH - barH - 40, 0, outH);
@@ -2357,7 +1703,7 @@ const ctx = this.ctx;
 ctx.clearRect(0, 0, this.width, this.height);
 const r = this.computeCropRect();
 const alpha = this.state.overlayOpacity;
-if (this.state.viewMode !== "pose") {
+if (this.state.showGrid) {
 ctx.save();
 ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
 ctx.beginPath();
@@ -2540,15 +1886,8 @@ stage: $("stage"),
 mediaLayer: $("media-layer"),
 video: $("cam-video"),
 photo: $("photo-img"),
+btnGridToggle: $("btn-grid-toggle"),
 compCanvas: $("comp-canvas"),
-glCanvas: $("gl-canvas"),
-poseTools: $("pose-tools"),
-btnPoseGender: $("btn-pose-gender"),
-btnPoseNext: $("btn-pose-next"),
-btnPoseGesture: $("btn-pose-gesture"),
-btnPoseFlip: $("btn-pose-flip"),
-btnPoseRot: $("btn-pose-rot"),
-inputGlb: $("input-glb"),
 btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
 postActionBar: $("post-action-bar"),
@@ -2577,7 +1916,6 @@ btnFlipCam: $("btn-flip-cam"),
 btnColorReview: $("btn-color-review"),
 shutterFlash: $("shutter-flash"),
 evReadout: $("ev-readout"),
-touchLockBar: $("touch-lock-bar"),
 tipStrip: $("tip-strip"),
 tipTitle: $("tip-title"),
 tipCam: $("tip-cam"),
@@ -2676,7 +2014,6 @@ els.btnZoomSpot.classList.toggle("hidden", !(state.activeScenario && state.activ
 if (msg) showToast(msg);
 });
 const comp = new CompositionOverlay(els.compCanvas, els.stage, state);
-const mannequin = new Mannequin3DController(els.glCanvas, els.stage, state, (st, msg) => { if (st === "error" && msg) showToast(msg); });
 els.btnToggleCam.addEventListener("click", async () => {
 if (state.sourceType === "camera") {
 cam.stop(true);
@@ -2770,40 +2107,14 @@ els.evFill.style.top = "50%";
 els.evFill.style.height = ((pct - 0.5) * 100).toFixed(1) + "%";
 }
 els.evTrack.setAttribute("aria-valuenow", String(state.ev));
-const showPose = state.viewMode === "combo";
-const anchorBox = state.zoomedToSpot
-? { x: 0.10, y: 0.08, w: 0.80, h: 0.84 }
-: (state.activeScenario && state.activeScenario.cropBox ? state.activeScenario.cropBox : { x: 0.22, y: 0.16, w: 0.56, h: 0.68 });
-mannequin.setAnchorBox(anchorBox);
-mannequin.setVisible(showPose);
-mannequin.setOpacity(state.overlayOpacity);
-mannequin.syncTransform(state.poseTransform);
-els.poseTools.classList.toggle("hidden", !showPose);
-els.btnPoseGender.textContent = state.poseGender === "female" ? "Nữ" : "Nam";
-els.touchLockBar.classList.toggle("hidden", !showPose);
+els.btnGridToggle.classList.toggle("active", state.showGrid);
+els.btnGridToggle.textContent = state.showGrid ? "Lưới: Bật" : "Lưới: Tắt";
 comp.render();
 }
-document.querySelectorAll(".mode-btn").forEach((btn) => {
-btn.addEventListener("click", () => {
-document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
-btn.classList.add("active");
-state.viewMode = btn.dataset.mode;
+els.btnGridToggle.addEventListener("click", () => {
+state.showGrid = !state.showGrid;
 storage.savePrefs(state);
-if (state.viewMode === "composition") {
-state.touchTarget = "grid";
-} else {
-state.touchTarget = "lock";
-document.querySelectorAll(".lock-btn").forEach((b) => b.classList.toggle("active", b.dataset.target === "lock"));
-}
 applyVisualState();
-});
-});
-document.querySelectorAll(".lock-btn").forEach((btn) => {
-btn.addEventListener("click", () => {
-document.querySelectorAll(".lock-btn").forEach((b) => b.classList.remove("active"));
-btn.classList.add("active");
-state.touchTarget = btn.dataset.target;
-});
 });
 function updateEvFromClientY(clientY) {
 const rect = els.evTrack.getBoundingClientRect();
@@ -2850,20 +2161,20 @@ storage.savePrefs(state);
 els.btnRatio.textContent = next;
 comp.render();
 });
-const OPACITIES = [0.35, 0.45, 0.72];
+const OPACITIES = [0.4, 0.65, 0.9];
 els.btnOpacity.addEventListener("click", () => {
 const idx = OPACITIES.findIndex((o) => Math.abs(o - state.overlayOpacity) < 0.05);
 state.overlayOpacity = OPACITIES[(idx + 1) % OPACITIES.length];
 storage.savePrefs(state);
 els.btnOpacity.textContent = Math.round(state.overlayOpacity * 100) + "%";
-mannequin.setOpacity(state.overlayOpacity);
 comp.render();
 });
 els.btnResetOverlay.addEventListener("click", () => {
-state.poseTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
-state.zoomedToSpot = false; applySpotZoom(); if (state.activeScenario) comp.setComposition(state.activeScenario.composition, state.activeScenario.cropBox || null);
+state.zoomedToSpot = false;
+applySpotZoom();
+if (state.activeScenario) comp.setComposition(state.activeScenario.composition, state.activeScenario.cropBox || null);
 applyVisualState();
-showToast("Đã đặt lại khung & dáng");
+showToast("Đã đặt lại khung lưới");
 });
 function setTipCollapsed(collapsed) {
 els.tipStrip.classList.toggle("collapsed", Boolean(collapsed));
@@ -2887,12 +2198,12 @@ focusTimer = setTimeout(() => els.focusRing.classList.remove("show"), 900);
 els.btnCleanView.addEventListener("click", () => {
 els.appMain.classList.add("clean-mode");
 els.btnExitClean.classList.remove("hidden");
-setTimeout(() => { comp.resize(); mannequin.resize(); }, 50);
+setTimeout(() => { comp.resize(); }, 50);
 });
 els.btnExitClean.addEventListener("click", () => {
 els.appMain.classList.remove("clean-mode");
 els.btnExitClean.classList.add("hidden");
-setTimeout(() => { comp.resize(); mannequin.resize(); }, 50);
+setTimeout(() => { comp.resize(); }, 50);
 });
 function onDeviceOrient(e) {
 if (e.gamma === null) return;
@@ -2933,18 +2244,14 @@ if (ok) showToast("Đã bật cân bằng thủy ngân ✓");
 });
 const pointers = new Map();
 let activeGridNode = -1;
-let prevPinchDist = null;
-let prevPinchX = null;
 els.stage.addEventListener("pointerdown", (e) => {
-if (e.target.closest("button, input, label, .tip-strip, .lens-row, .ev-rail, .touch-lock-bar, .stage-top-pills, .pose-tools, .compare-divider")) {
+if (!state.showGrid) return;
+if (e.target.closest("button, input, label, .tip-strip, .lens-row, .ev-rail, .stage-top-pills, .compare-divider")) {
 return;
 }
-const target = state.viewMode === "composition" ? "grid" : state.viewMode === "pose" ? "pose" : state.touchTarget;
-if (target === "lock") return;
-try { els.stage.setPointerCapture(e.pointerId); } catch (e) {}
+try { els.stage.setPointerCapture(e.pointerId); } catch (err) {}
 pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-prevPinchDist = null; prevPinchX = null;
-if (target === "grid" && pointers.size === 1) {
+if (pointers.size === 1) {
 activeGridNode = comp.hitTestNode(e.clientX, e.clientY);
 }
 });
@@ -2953,42 +2260,14 @@ if (!e.target.closest("input, .tip-strip")) e.preventDefault();
 }, { passive: false });
 els.stage.addEventListener("pointermove", (e) => {
 if (!pointers.has(e.pointerId)) return;
-const prev = pointers.get(e.pointerId);
-const dx = e.clientX - prev.x;
-const dy = e.clientY - prev.y;
 pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-const target = state.viewMode === "composition" ? "grid" : state.viewMode === "pose" ? "pose" : state.touchTarget;
-if (target === "grid" && activeGridNode >= 0) {
+if (activeGridNode >= 0) {
 comp.moveNode(activeGridNode, e.clientX, e.clientY);
-} else if (target === "pose") {
-if (pointers.size === 1) {
-if (state.poseGestureMode === "rotate") {
-state.poseTransform.rotY = (state.poseTransform.rotY || 0) + dx * 0.015;
-state.poseTransform.y += dy * 0.6;
-} else {
-state.poseTransform.x += dx;
-state.poseTransform.y += dy;
-}
-} else if (pointers.size === 2) {
-const pts = Array.from(pointers.values());
-const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-const cx = (pts[0].x + pts[1].x) / 2;
-if (prevPinchDist !== null) {
-state.poseTransform.scale = Math.min(2.2, Math.max(0.45, state.poseTransform.scale * (d / prevPinchDist)));
-}
-if (prevPinchX !== null) {
-state.poseTransform.rotY = (state.poseTransform.rotY || 0) + (cx - prevPinchX) * 0.015;
-}
-prevPinchDist = d;
-prevPinchX = cx;
-}
-applyVisualState();
 }
 });
 const endPointer = (e) => {
 pointers.delete(e.pointerId);
 if (pointers.size === 0) activeGridNode = -1;
-prevPinchDist = null; prevPinchX = null;
 };
 els.stage.addEventListener("pointerup", endPointer);
 els.stage.addEventListener("pointercancel", endPointer);
@@ -3041,7 +2320,6 @@ const filterCss = buildMediaFilter(state.ev, moodKey, state.moodPreview);
 cam.exportSnapshot({
 stageEl: els.stage,
 compCanvas: els.compCanvas,
-glCanvas: els.glCanvas,
 filterCss: filterCss,
 scenario: state.activeScenario,
 state: state,
@@ -3081,13 +2359,7 @@ state.activeScenario = sc;
 state.zoom = sc.zoom || "1x";
 state.aspectRatio = sc.ratio || "3:4";
 state.ev = typeof sc.ev === "number" ? sc.ev : 0;
-state.poseTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
 state.zoomedToSpot = false;
-if (sc.gender === "male" || sc.gender === "female") {
-state.poseGender = sc.gender;
-}
-const matchedPose = sc.poseId ? resolvePoseKey(sc.poseId, state.poseGender) : resolvePoseKey(null, state.poseGender);
-mannequin.applyPose(matchedPose, true);
 els.btnRatio.textContent = state.aspectRatio;
 syncLensButtons();
 comp.setComposition(sc.composition, sc.cropBox || null);
@@ -3120,60 +2392,21 @@ zoom: "1x",
 ratio: "3:4",
 ev: 0,
 mood: "clean_cafe",
-hasPerson: false,
-poseId: null,
 composition: { type: "thirds", nodes: [{ x: 0.5, y: 0.5, r: 0.1 }] },
 tips: {
 cam: "Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất",
 move: "AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy",
-pose: "Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người",
+pose: "Gợi ý góc mặt, tay, vai, chân cụ thể ngay trong thanh này",
 light: "Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone"
 }
 };
 function initDefaultState() {
 selectScenario(DEFAULT_SCENARIO);
 }
-els.btnPoseGender.addEventListener("click", () => {
-state.poseGender = state.poseGender === "female" ? "male" : "female";
-storage.savePrefs(state);
-const firstKey = getPoseKeysByGender(state.poseGender)[0];
-const poseName = mannequin.applyPose(firstKey, false);
-applyVisualState();
-showToast("Bộ dáng " + (state.poseGender === "female" ? "Nữ" : "Nam") + ": " + poseName);
-});
-els.btnPoseNext.addEventListener("click", () => {
-const poseName = mannequin.nextPose(state.poseGender);
-showToast(poseName);
-});
-els.btnPoseGesture.addEventListener("click", () => {
-state.poseGestureMode = state.poseGestureMode === "rotate" ? "move" : "rotate";
-els.btnPoseGesture.textContent = state.poseGestureMode === "rotate" ? "Xoay" : "Kéo";
-showToast(state.poseGestureMode === "rotate" ? "1 ngón vuốt ngang để xoay 3D 360°" : "1 ngón kéo để đổi vị trí tượng");
-});
-els.btnPoseFlip.addEventListener("click", () => {
-state.poseTransform.flipX = !state.poseTransform.flipX;
-applyVisualState();
-});
-els.btnPoseRot.addEventListener("click", () => {
-state.poseTransform.rotY = (state.poseTransform.rotY || 0) + Math.PI / 4;
-applyVisualState();
-});
-els.inputGlb.addEventListener("change", async (e) => {
-const file = e.target.files ? e.target.files[0] : null;
-if (!file) return;
-showToast("Đang nạp tượng 3D .GLB...");
-try {
-await mannequin.loadCustomGLB(file);
-showToast("Đã nạp tượng .GLB thành công ✓");
-} catch (err) {
-showToast("Lỗi đọc file .GLB");
-}
-e.target.value = "";
-});
 // ================= MODULE 9: GEMINI VISION AI SIÊU TỐC (AUTO ON CAPTURE) =================
 const AI_SYSTEM_PROMPT = [
 "Bạn là đạo diễn nhiếp ảnh iPhone. Ảnh đầu vào là ảnh góc rộng toàn cảnh.",
-"Hãy tìm KHU VỰC ĐẸP NHẤT trong ảnh để zoom/crop vào (hoặc chọn vị trí đẹp nhất để đặt người mẫu), và trả về DUY NHẤT 1 JSON:",
+"Hãy tìm KHU VỰC ĐẸP NHẤT trong ảnh để zoom/crop vào (hoặc chọn vị trí đẹp nhất để đặt chủ thể), và trả về DUY NHẤT 1 JSON:",
 "{",
 '  "score": 8.6,',
 '  "verdict": "Nhận xét cực gắt hoặc chất kiểu Gen Z <= 42 ký tự",',
@@ -3183,18 +2416,15 @@ const AI_SYSTEM_PROMPT = [
 '  "ev": -0.4,',
 '  "mood": "clean_cafe|moody_night|y2k_flash|golden_sunset|silhouette_bold|airy_japan",',
 '  "cropBox": {"x": 0.25, "y": 0.20, "w": 0.50, "h": 0.62},',
-'  "hasPerson": true,',
-'  "gender": "male|female",',
-'  "poseId": "m_stand_pocket|m_lean_wall|m_walk_candid|m_sit_steps|m_sit_cafe|m_look_back|m_shade_sun|m_high_05x|f_stand_s|f_lean_rail|f_walk_turn|f_sit_cafe|f_sit_steps|f_shade_face|f_hold_prop|f_high_05x",',
 '  "composition": {"type": "triangle|thirds|horizon|vanishing|portrait_box", "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]},',
 '  "tips": {',
 '    "cam": "Độ cao đặt máy + góc nghiêng iPhone (khớp đúng zoom đã chọn) <= 58 ký tự",',
 '    "move": "Hướng di chuyển tiến/lùi/sang trái-phải để vào vùng đẹp <= 68 ký tự",',
-'    "pose": "Cách tạo dáng cụ thể (tay/chân/mặt) hoặc cách sắp xếp vật <= 68 ký tự",',
+'    "pose": "Gợi ý tạo dáng cực cụ thể theo đúng người/giới tính/cỡ cảnh (nghiêng đầu, hướng mắt, tay, vai, chân) hoặc cách xoay vật <= 95 ký tự",',
 '    "light": "Điểm chạm khóa nét + kéo EV khớp số ev + bật/tắt Flash <= 68 ký tự"',
 "  }",
 "}",
-"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Nếu là tĩnh vật, đồ ăn, HOẶC chân dung cận mặt/selfie (chỉ thấy đầu-vai) thì BẮT BUỘC hasPerson=false, poseId=null (chỉ bật hasPerson=true khi chụp nửa người trở lên hoặc toàn thân), nhưng tips.pose vẫn phải hướng dẫn góc mặt/cách đặt vật."
+"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Mục tips.pose phải dễ bắt chước ngay lập tức (nói rõ nghiêng đầu bên nào, đặt tay/chân ở đâu)."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -3243,13 +2473,6 @@ const validRatios = ["3:4", "9:16", "1:1"];
 const validTypes = ["triangle", "thirds", "horizon", "vanishing", "portrait_box"];
 const evNum = typeof raw.ev === "number" && isFinite(raw.ev) ? Math.max(-2, Math.min(2, Math.round(raw.ev * 10) / 10)) : -0.2;
 const moodKey = MOOD_PRESETS[raw.mood] ? raw.mood : "clean_cafe";
-const rawTitleLow = String(raw.title || "").toLowerCase();
-const rawPoseLow = String((raw.tips && raw.tips.pose) || "").toLowerCase();
-const isCloseUpFace = ["cận mặt", "cận cảnh mặt", "selfie", "headshot", "khuôn mặt", "góc mặt"].some((k) => rawTitleLow.includes(k) || rawPoseLow.includes(k));
-const hasPerson = Boolean(raw.hasPerson) && !isCloseUpFace;
-const rawGender = String(raw.gender || "").toLowerCase();
-const gender = rawGender === "female" ? "female" : rawGender === "male" ? "male" : state.poseGender;
-const poseId = hasPerson ? resolvePoseKey(raw.poseId, gender) : null;
 const compType = raw.composition && validTypes.includes(raw.composition.type) ? raw.composition.type : "thirds";
 let nodes = Array.isArray(raw.composition && raw.composition.nodes) ? raw.composition.nodes : [];
 nodes = nodes
@@ -3309,9 +2532,6 @@ ratio: finalRatio,
 ev: evNum,
 mood: moodKey,
 cropBox: cropBox,
-hasPerson: hasPerson,
-gender: gender,
-poseId: poseId,
 composition: { type: compType, nodes: nodes },
 tips: {
 cam: syncCamTip(raw.tips && raw.tips.cam),
@@ -3499,7 +2719,7 @@ els.stage.classList.remove("ai-scanning");
 els.btnAiScan.addEventListener("click", runAiSceneScan);
 const savedPrefs = storage.loadPrefs();
 if (savedPrefs) {
-if (savedPrefs.poseGender === "male" || savedPrefs.poseGender === "female") state.poseGender = savedPrefs.poseGender;
+if (typeof savedPrefs.showGrid === "boolean") state.showGrid = savedPrefs.showGrid;
 if (["3:4", "9:16", "1:1"].includes(savedPrefs.aspectRatio)) state.aspectRatio = savedPrefs.aspectRatio;
 if (typeof savedPrefs.overlayOpacity === "number" && savedPrefs.overlayOpacity >= 0.2 && savedPrefs.overlayOpacity <= 1) state.overlayOpacity = savedPrefs.overlayOpacity;
 if (typeof savedPrefs.moodPreview === "boolean") state.moodPreview = savedPrefs.moodPreview;
@@ -3507,14 +2727,12 @@ if (typeof savedPrefs.watermark === "boolean") state.watermark = savedPrefs.wate
 }
 initDefaultState();
 if (savedPrefs) {
-if (savedPrefs.poseGender === "male" || savedPrefs.poseGender === "female") state.poseGender = savedPrefs.poseGender;
+if (typeof savedPrefs.showGrid === "boolean") state.showGrid = savedPrefs.showGrid;
 if (["3:4", "9:16", "1:1"].includes(savedPrefs.aspectRatio)) state.aspectRatio = savedPrefs.aspectRatio;
 if (typeof savedPrefs.overlayOpacity === "number" && savedPrefs.overlayOpacity >= 0.2 && savedPrefs.overlayOpacity <= 1) state.overlayOpacity = savedPrefs.overlayOpacity;
 if (typeof savedPrefs.moodPreview === "boolean") state.moodPreview = savedPrefs.moodPreview;
 if (typeof savedPrefs.watermark === "boolean") state.watermark = savedPrefs.watermark;
 }
-state.viewMode = "composition";
-document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.viewMode));
 els.btnRatio.textContent = state.aspectRatio;
 els.btnOpacity.textContent = Math.round(state.overlayOpacity * 100) + "%";
 els.toggleMoodPreview.checked = state.moodPreview;
