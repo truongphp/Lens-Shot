@@ -780,14 +780,6 @@ margin-top: 2px;
 font-variant-numeric: tabular-nums;
 }
 </style>
-<script type="importmap">
-{
-"imports": {
-"three": "https://unpkg.com/three@0.165.0/build/three.module.js",
-"three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
-}
-}
-</script>
 </head>
 <body>
 <!-- CỔNG VÀO (GET KEY NGOÀI CÙNG) -->
@@ -949,7 +941,39 @@ font-variant-numeric: tabular-nums;
 <!-- Toast thông báo gọn -->
 <div id="toast" class="toast hidden"></div>
 <script type="module">
-import * as THREE from "three";
+let THREE = null;
+let THREE_CDN_BASE = "";
+const THREE_CDNS = [
+{
+core: "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+gltf: "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
+},
+{
+core: "https://esm.sh/three@0.165.0",
+gltf: "https://esm.sh/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
+},
+{
+core: "https://unpkg.com/three@0.165.0/build/three.module.js",
+gltf: "https://unpkg.com/three@0.165.0/examples/jsm/loaders/GLTFLoader.js"
+}
+];
+async function loadThreeLib() {
+if (THREE) return THREE;
+let lastErr = null;
+for (let i = 0; i < THREE_CDNS.length; i++) {
+try {
+const mod = await import(THREE_CDNS[i].core);
+if (mod && mod.WebGLRenderer) {
+THREE = mod;
+THREE_CDN_BASE = THREE_CDNS[i].gltf;
+return THREE;
+}
+} catch (err) {
+lastErr = err;
+}
+}
+throw lastErr || new Error("CDN Three.js failed");
+}
 // ================= MODULE 1: CONFIG =================
 const APP_CONFIG = {
 appName: "Lens Shot",
@@ -1249,19 +1273,29 @@ geo.computeVertexNormals();
 return geo;
 }
 class Mannequin3DController {
-constructor(canvas, stageEl, appState) {
+constructor(canvas, stageEl, appState, onStatus) {
 this.canvas = canvas;
 this.stageEl = stageEl;
 this.state = appState;
+this.onStatus = onStatus || null;
+this.ready = false;
 this.visible = false;
+this.opacityVal = 0.65;
+this.lastTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
 this.customModel = null;
 this.currentPoseKey = "stand_casual";
 this.targetRotY = 0;
 this.targetCamPitch = 0;
 this.targetRootY = 0;
 this.targetJoints = {};
+this.joints = {};
+this.initPromise = this.initAsync();
+}
+async initAsync() {
+try {
+await loadThreeLib();
 this.renderer = new THREE.WebGLRenderer({
-canvas: canvas,
+canvas: this.canvas,
 alpha: true,
 antialias: true,
 preserveDrawingBuffer: true,
@@ -1294,11 +1328,20 @@ transparent: true,
 opacity: 0.78
 });
 this.buildSculptedRig();
-this.applyPose("stand_casual", true);
+this.ready = true;
+this.applyPose(this.currentPoseKey, true);
+this.setOpacity(this.opacityVal);
+this.syncTransform(this.lastTransform);
+this.setVisible(this.visible);
 this.resize();
 window.addEventListener("resize", () => this.resize());
 this.animate = this.animate.bind(this);
 requestAnimationFrame(this.animate);
+if (this.onStatus) this.onStatus("ready");
+} catch (err) {
+this.ready = false;
+if (this.onStatus) this.onStatus("error", "Không tải được 3D (kiểm tra mạng)");
+}
 }
 buildSculptedRig() {
 this.rig = new THREE.Group();
@@ -1404,10 +1447,11 @@ this.targetRotY = pose.rotY || 0;
 this.targetCamPitch = pose.camPitch || 0;
 this.targetRootY = pose.rootY || 0;
 this.targetJoints = pose.joints || {};
-if (pose.light) {
+if (!this.ready) return pose.name;
+if (pose.light && this.keyLight) {
 this.keyLight.position.set(pose.light[0], pose.light[1], pose.light[2]);
 }
-if (instant) {
+if (instant && this.rig) {
 this.rig.rotation.y = this.targetRotY;
 this.rig.position.y = this.targetRootY;
 for (const k in this.targetJoints) {
@@ -1424,7 +1468,9 @@ const idx = (POSE_KEYS.indexOf(this.currentPoseKey) + 1) % POSE_KEYS.length;
 return this.applyPose(POSE_KEYS[idx], false);
 }
 async loadCustomGLB(file) {
-const mod = await import("three/addons/loaders/GLTFLoader.js");
+await this.initPromise;
+if (!this.ready || !THREE_CDN_BASE) throw new Error("3D chưa sẵn sàng");
+const mod = await import(THREE_CDN_BASE);
 const loader = new mod.GLTFLoader();
 const url = URL.createObjectURL(file);
 return new Promise((resolve, reject) => {
@@ -1460,19 +1506,28 @@ reject(err);
 }
 setVisible(v) {
 this.visible = Boolean(v);
-this.stageRoot.visible = this.visible;
 this.canvas.style.opacity = this.visible ? "1" : "0";
+if (!this.ready) return;
+this.stageRoot.visible = this.visible;
+if (this.visible && (this.canvas.width === 0 || this.canvas.height === 0)) {
+this.resize();
+}
 }
 setOpacity(alpha) {
+this.opacityVal = alpha;
+if (!this.ready || !this.plasterMat) return;
 this.plasterMat.opacity = Math.min(0.95, Math.max(0.28, alpha + 0.12));
 }
 syncTransform(t) {
+this.lastTransform = t;
+if (!this.ready || !this.stageRoot) return;
 const flip = t.flipX ? -1 : 1;
 this.stageRoot.position.set(t.x * 0.0075, -t.y * 0.0075, 0);
 this.stageRoot.scale.set(t.scale * flip, t.scale, t.scale);
 this.stageRoot.rotation.y = t.rotY || 0;
 }
 resize() {
+if (!this.ready || !this.renderer) return;
 const rect = this.stageEl.getBoundingClientRect();
 if (!rect.width || !rect.height) return;
 this.renderer.setSize(rect.width, rect.height, false);
@@ -1481,6 +1536,7 @@ this.camera.updateProjectionMatrix();
 }
 animate() {
 requestAnimationFrame(this.animate);
+if (!this.ready) return;
 if (!this.visible) {
 this.renderer.clear();
 return;
@@ -1627,7 +1683,7 @@ if (opts.includeOverlay) {
 if (opts.compCanvas && opts.state.viewMode !== "pose") {
 ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
 }
-if (opts.glCanvas && opts.state.viewMode !== "composition") {
+if (opts.glCanvas && opts.glCanvas.width > 0 && opts.glCanvas.height > 0 && opts.state.viewMode !== "composition") {
 ctx.drawImage(opts.glCanvas, 0, 0, outW, outH);
 }
 const barH = 148;
@@ -2022,7 +2078,7 @@ els.btnSaveCard.classList.remove("hidden");
 if (msg) showToast(msg);
 });
 const comp = new CompositionOverlay(els.compCanvas, els.stage, state);
-const mannequin = new Mannequin3DController(els.glCanvas, els.stage, state);
+const mannequin = new Mannequin3DController(els.glCanvas, els.stage, state, (st, msg) => { if (st === "error" && msg) showToast(msg); });
 els.btnToggleCam.addEventListener("click", async () => {
 if (state.sourceType === "camera") {
 cam.stop(true);
@@ -2166,7 +2222,7 @@ if (ok) showToast("Đã bật cân bằng thủy ngân ✓");
 });
 const pointers = new Map();
 let activeGridNode = -1;
-let prevPinchDist = null; prevPinchX = null;
+let prevPinchDist = null;
 let prevPinchX = null;
 els.stage.addEventListener("pointerdown", (e) => {
 if (e.target.closest("button, input, label, .tip-strip, .lens-row, .ev-rail, .touch-lock-bar, .stage-top-pills, .pose-tools")) {
