@@ -1724,6 +1724,7 @@ const ctx = c.getContext("2d");
 ctx.drawImage(this.videoEl, 0, 0, sw, sh);
 if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
 this.photoUrl = null;
+this.lastCanvas = c;
 this.photoEl.src = c.toDataURL("image/jpeg", 0.94);
 this.photoEl.classList.remove("hidden");
 this.videoEl.classList.add("hidden");
@@ -1731,6 +1732,7 @@ if (this.onStatus) this.onStatus("photo", "Đã chụp · Chỉnh EV/Màu rồi 
 return true;
 }
 backToLive() {
+this.lastCanvas = null;
 this.photoEl.classList.add("hidden");
 this.videoEl.classList.remove("hidden");
 if (!this.stream) {
@@ -2609,9 +2611,20 @@ const AI_SYSTEM_PROMPT = [
 "Quy tắc: cropBox (x,y là góc trên-trái, w,h là rộng-cao từ 0.28..0.90) phải khoanh đúng vào chủ thể hoặc nền đẹp nhất trong ảnh. Nếu là tĩnh vật/đồ ăn thì hasPerson=false, poseId=null nhưng tips.pose vẫn phải hướng dẫn cách sắp xếp vật cho đẹp."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
-const srcEl = state.sourceType === "photo" ? els.photo : els.video;
-const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
-const sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
+let srcEl = state.sourceType === "photo" ? els.photo : els.video;
+let sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
+let sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
+if ((!sw || !sh) && state.sourceType === "photo") {
+if (cam.lastCanvas && cam.lastCanvas.width > 0) {
+srcEl = cam.lastCanvas;
+sw = cam.lastCanvas.width;
+sh = cam.lastCanvas.height;
+} else if (els.video && els.video.videoWidth > 0) {
+srcEl = els.video;
+sw = els.video.videoWidth;
+sh = els.video.videoHeight;
+}
+}
 if (!sw || !sh) return null;
 const scale = Math.min(1, (maxWidth || 384) / sw);
 const w = Math.max(64, Math.round(sw * scale));
