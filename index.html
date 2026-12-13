@@ -808,7 +808,7 @@ font-variant-numeric: tabular-nums;
 <div id="gate-socials" class="gate-socials"></div>
 <div class="gate-form">
 <label class="gate-label" for="input-api-key">Gemini API Key (Miễn phí · Lưu cục bộ trên máy)</label>
-<input id="input-api-key" class="gate-input" type="password" placeholder="Dán mã AIza... vào đây" autocomplete="off" spellcheck="false" />
+<input id="input-api-key" class="gate-input" type="password" placeholder="Dán mã AQ... hoặc AIza... vào đây" autocomplete="off" spellcheck="false" />
 <div class="gate-actions">
 <a id="btn-get-key" class="btn btn-outline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Lấy Key miễn phí ↗</a>
 <button id="btn-save-key" class="btn btn-primary" type="button">Lưu & Vào App</button>
@@ -887,13 +887,13 @@ font-variant-numeric: tabular-nums;
 <!-- 3 dòng nhắc siêu gọn (Máy · Dáng · Sáng) -->
 <div id="tip-strip" class="tip-strip">
 <div class="tip-head">
-<span id="tip-title" class="tip-title">Chọn kịch bản bên dưới</span>
+<span id="tip-title" class="tip-title">Bấm chụp để AI dựng bố cục & dáng</span>
 <button id="btn-tip-toggle" class="tip-toggle" type="button">Thu gọn</button>
 </div>
 <div id="tip-body" class="tip-body">
-<div><b>Máy:</b> <span id="tip-cam">Cam 2x · 3:4 · EV -0.3</span></div>
-<div><b>Dáng:</b> <span id="tip-pose">Căn chủ thể vào khung sáng</span></div>
-<div><b>Sáng:</b> <span id="tip-light">Tận dụng ánh sáng ngang từ cửa sổ</span></div>
+<div><b>Máy:</b> <span id="tip-cam">Cam 1x · 3:4 · EV 0.0</span></div>
+<div><b>Dáng:</b> <span id="tip-pose">Chụp khung cảnh hoặc nạp ảnh để AI gợi ý</span></div>
+<div><b>Sáng:</b> <span id="tip-light">Bật Cam sau và bấm nút tròn ở giữa</span></div>
 </div>
 </div>
 <!-- Hàng chọn tiêu cự 0.5x–3x, tỷ lệ, opacity -->
@@ -913,10 +913,8 @@ font-variant-numeric: tabular-nums;
 <!-- Nút thoát chế độ Đưa mẫu xem -->
 <button id="btn-exit-clean" class="exit-clean hidden" type="button">Hiện điều khiển</button>
 </section>
-<!-- Cụm đáy (Nhóm phong cách + Dải thẻ Micro-Scenario + Nút chụp) -->
+<!-- Cụm đáy siêu gọn (Chỉ giữ Thư viện · Nút chụp tự Quét AI · Màu iPhone) -->
 <footer class="bottom-dock">
-<div id="cat-tabs" class="cat-tabs" role="tablist"></div>
-<div id="scenario-strip" class="scenario-strip"></div>
 <div class="shutter-row">
 <label class="dock-btn" for="input-library" title="Nạp ảnh toàn cảnh từ Thư viện">
 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
@@ -998,7 +996,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "3.0.5-gh-cf-split",
+version: "4.0.0-fast-ai",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -2025,8 +2023,6 @@ tipLight: $("tip-light"),
 btnTipToggle: $("btn-tip-toggle"),
 btnRatio: $("btn-ratio"),
 btnOpacity: $("btn-opacity"),
-catTabs: $("cat-tabs"),
-scenarioStrip: $("scenario-strip"),
 inputLibrary: $("input-library"),
 btnSnapshot: $("btn-snapshot"),
 btnColorSheet: $("btn-color-sheet"),
@@ -2132,6 +2128,7 @@ const file = e.target.files ? e.target.files[0] : null;
 if (!file) return;
 try {
 await cam.loadPhotoFile(file);
+runAiSceneScan();
 } catch (err) {
 showToast("Không đọc được ảnh này");
 }
@@ -2364,13 +2361,15 @@ await cam.start();
 return;
 }
 if (state.sourceType === "photo") {
-// Đang xem ảnh vừa chụp -> bấm lại nút chụp để quay về Cam chụp tiếp
 cam.backToLive();
 return;
 }
-// Đang ở Cam live -> Chụp và giữ lại xử lý trực tiếp trên web (chưa tự tải về)
 const ok = cam.captureFrame();
-if (!ok) showToast("Camera chưa sẵn sàng, thử lại sau 1 giây");
+if (!ok) {
+showToast("Camera chưa sẵn sàng, thử lại sau 1 giây");
+return;
+}
+runAiSceneScan();
 });
 els.btnSavePhoto.addEventListener("click", () => saveCurrentImage(false));
 els.btnSaveCard.addEventListener("click", () => saveCurrentImage(true));
@@ -2390,42 +2389,27 @@ els.tipTitle.textContent = sc.name;
 els.tipCam.textContent = sc.tips.cam;
 els.tipPose.textContent = sc.tips.pose;
 els.tipLight.textContent = sc.tips.light;
-document.querySelectorAll(".sc-card").forEach((c) => {
-c.classList.toggle("active", c.dataset.id === sc.id);
-});
 renderColorRecipe(sc.mood);
 applyVisualState();
 }
-function loadCategory(cat) {
-state.activeCategory = cat.id;
-document.querySelectorAll(".cat-btn").forEach((b) => {
-b.classList.toggle("active", b.dataset.id === cat.id);
-});
-const list = SCENARIOS_BY_CAT[cat.id] || [];
-els.scenarioStrip.innerHTML = list
-.map((sc) => {
-const evStr = sc.ev > 0 ? "+" + sc.ev : String(sc.ev);
-return '<button class="sc-card" data-id="' + sc.id + '" type="button"><div class="sc-name">' + sc.name + '</div><div class="sc-meta">' + sc.zoom + ' · EV ' + evStr + '</div></button>';
-})
-.join("");
-els.scenarioStrip.querySelectorAll(".sc-card").forEach((card, i) => {
-card.addEventListener("click", () => selectScenario(list[i]));
-});
-if (list.length > 0) selectScenario(list[0]);
+const DEFAULT_SCENARIO = {
+id: "default_ready",
+name: "Sẵn sàng quét cảnh AI",
+zoom: "1x",
+ratio: "3:4",
+ev: 0,
+mood: "clean_cafe",
+hasPerson: false,
+poseId: null,
+composition: { type: "thirds", nodes: [{ x: 0.5, y: 0.5, r: 0.1 }] },
+tips: {
+cam: "Cam 1x · 3:4 · EV 0.0 (Bấm nút chụp để AI tự chỉnh)",
+pose: "Đưa khung cảnh vào màn hình rồi bấm nút tròn",
+light: "AI sẽ tự chọn góc, dáng 3D & thông số cho cam iPhone"
 }
-function initLibrary() {
-try {
-const cats = CATEGORIES;
-els.catTabs.innerHTML = cats
-.map((c) => '<button class="cat-btn" data-id="' + c.id + '" type="button">' + c.name + '</button>')
-.join("");
-els.catTabs.querySelectorAll(".cat-btn").forEach((btn, i) => {
-btn.addEventListener("click", () => loadCategory(cats[i]));
-});
-if (cats.length > 0) loadCategory(cats[0]);
-} catch (err) {
-showToast("Lỗi tải kho kịch bản: " + err.message);
-}
+};
+function initDefaultState() {
+selectScenario(DEFAULT_SCENARIO);
 }
 els.btnPoseNext.addEventListener("click", () => {
 const poseName = mannequin.nextPose();
@@ -2456,36 +2440,28 @@ showToast("Lỗi đọc file .GLB");
 }
 e.target.value = "";
 });
-// ================= MODULE 9: GEMINI VISION AI (BYOK + WORKER PROXY) =================
+// ================= MODULE 9: GEMINI VISION AI SIÊU TỐC (AUTO ON CAPTURE) =================
 const AI_SYSTEM_PROMPT = [
-"Bạn là đạo diễn nhiếp ảnh iPhone chuyên nghiệp (Lens Shot by Văn Trường).",
-"Phân tích ảnh khung cảnh được gửi lên và trả về DUY NHẤT 1 JSON hợp lệ (không markdown, không giải thích ngoài JSON) theo đúng cấu trúc:",
+"Đạo diễn ảnh iPhone (Lens Shot). Phân tích ảnh và trả về DUY NHẤT 1 JSON ngắn:",
 "{",
-'  "title": "Tên góc chụp tiếng Việt ngắn gọn tối đa 26 ký tự",',
-'  "zoom": "0.5x hoặc 1x hoặc 2x hoặc 3x",',
-'  "ratio": "3:4 hoặc 9:16 hoặc 1:1",',
+'  "title": "Tên góc <= 24 ký tự",',
+'  "zoom": "0.5x|1x|2x|3x",',
+'  "ratio": "3:4|9:16|1:1",',
 '  "ev": -0.3,',
-'  "mood": "clean_cafe hoặc moody_night hoặc y2k_flash hoặc golden_sunset hoặc silhouette_bold hoặc airy_japan",',
+'  "mood": "clean_cafe|moody_night|y2k_flash|golden_sunset|silhouette_bold|airy_japan",',
 '  "hasPerson": true,',
-'  "poseId": "stand_casual hoặc sit_ledge hoặc sit_cafe hoặc walk_candid hoặc high_angle hoặc silhouette_side hoặc back_horizon hoặc lean_wall hoặc douyin_chair hoặc fanho_stroll",',
-'  "composition": {',
-'    "type": "triangle hoặc thirds hoặc horizon hoặc vanishing hoặc portrait_box",',
-'    "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]',
-"  },",
-'  "tips": {',
-'    "cam": "Gợi ý ống kính, góc cầm máy và EV cụ thể cho cảnh này (<= 75 ký tự)",',
-'    "pose": "Gợi ý dáng mẫu hoặc vị trí đặt chủ thể cụ thể (<= 75 ký tự)",',
-'    "light": "Gợi ý ánh sáng, khóa nét hoặc bật/tắt Flash (<= 75 ký tự)"',
-"  }",
+'  "poseId": "stand_casual|sit_ledge|sit_cafe|walk_candid|high_angle|silhouette_side|back_horizon|lean_wall|douyin_chair|fanho_stroll",',
+'  "composition": {"type": "triangle|thirds|horizon|vanishing|portrait_box", "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]},',
+'  "tips": {"cam": "Ống kính + góc máy + EV <= 60 ký tự", "pose": "Dáng mẫu hoặc vị trí đặt <= 60 ký tự", "light": "Ánh sáng / khóa nét <= 60 ký tự"}',
 "}",
-"Lưu ý: Nếu là cảnh đồ ăn/tĩnh vật không có người, đặt hasPerson=false và poseId=null. Nếu cảnh có không gian để người đứng/ngồi chụp, đặt hasPerson=true và chọn poseId phù hợp nhất."
+"Nếu là đồ ăn/tĩnh vật/phong cảnh không người: hasPerson=false, poseId=null. Nếu hợp đặt người vào cảnh: hasPerson=true, chọn poseId đẹp nhất."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 const srcEl = state.sourceType === "photo" ? els.photo : els.video;
 const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
 const sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
 if (!sw || !sh) return null;
-const scale = Math.min(1, (maxWidth || 512) / sw);
+const scale = Math.min(1, (maxWidth || 384) / sw);
 const w = Math.max(64, Math.round(sw * scale));
 const h = Math.max(64, Math.round(sh * scale));
 const c = document.createElement("canvas");
@@ -2493,7 +2469,7 @@ c.width = w;
 c.height = h;
 const ctx = c.getContext("2d");
 ctx.drawImage(srcEl, 0, 0, w, h);
-const dataUrl = c.toDataURL("image/jpeg", 0.72);
+const dataUrl = c.toDataURL("image/jpeg", 0.60);
 const idx = dataUrl.indexOf(",");
 return idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
 }
@@ -2551,10 +2527,21 @@ light: String((raw.tips && raw.tips.light) || "Khóa nét chủ thể trước k
 };
 }
 let discoveredGeminiModel = "";
+async function fetchWithTimeout(url, opts, timeoutMs) {
+const ctrl = new AbortController();
+const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+try {
+return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+} finally {
+clearTimeout(timer);
+}
+}
 async function discoverFlashModel(apiKey) {
 if (discoveredGeminiModel) return discoveredGeminiModel;
 try {
-const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+const resp = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models", {
+headers: { "x-goog-api-key": apiKey.trim() }
+}, 8000);
 if (!resp.ok) return "";
 const data = await resp.json();
 const list = Array.isArray(data && data.models) ? data.models : [];
@@ -2575,16 +2562,25 @@ return discoveredGeminiModel;
 return "";
 }
 async function callGeminiDirect(apiKey, base64Jpeg) {
-const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+// Ưu tiên flash-lite & tắt thinkingBudget để phản hồi trong ~1.5-3 giây
+const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"];
 if (discoveredGeminiModel && !models.includes(discoveredGeminiModel)) {
 models.unshift(discoveredGeminiModel);
 }
 let lastErr = null;
-const tryModel = async (modelId) => {
-const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent?key=" + encodeURIComponent(apiKey);
-const resp = await fetch(url, {
+const tryModel = async (modelId, disableThinking) => {
+const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent";
+const genCfg = {
+temperature: 0.3,
+maxOutputTokens: 340,
+responseMimeType: "application/json"
+};
+if (disableThinking && !modelId.includes("lite")) {
+genCfg.thinkingConfig = { thinkingBudget: 0 };
+}
+const resp = await fetchWithTimeout(url, {
 method: "POST",
-headers: { "Content-Type": "application/json" },
+headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
 body: JSON.stringify({
 contents: [{
 parts: [
@@ -2592,12 +2588,9 @@ parts: [
 { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
 ]
 }],
-generationConfig: {
-temperature: 0.35,
-responseMimeType: "application/json"
-}
+generationConfig: genCfg
 })
-});
+}, 12000);
 if (resp.ok) {
 const data = await resp.json();
 const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : "";
@@ -2607,15 +2600,17 @@ const errTxt = await resp.text().catch(() => "");
 return { ok: false, status: resp.status, err: new Error("Gemini HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 80) : "")) };
 };
 for (let i = 0; i < models.length; i++) {
-const res = await tryModel(models[i]);
+let res = await tryModel(models[i], true);
+if (!res.ok && res.status === 400) {
+res = await tryModel(models[i], false);
+}
 if (res.ok) return res.data;
 lastErr = res.err;
-if (res.status === 400 || res.status === 403) break;
+if (res.status === 401 || res.status === 403) break;
 }
-// Tự động dò model Flash mới nhất từ Google nếu toàn bộ danh sách trả 404
 const autoModel = await discoverFlashModel(apiKey);
 if (autoModel && !models.includes(autoModel)) {
-const res = await tryModel(autoModel);
+const res = await tryModel(autoModel, true);
 if (res.ok) return res.data;
 lastErr = res.err;
 }
@@ -2623,7 +2618,7 @@ throw lastErr || new Error("Không gọi được Gemini");
 }
 async function callWorkerProxy(base64Jpeg) {
 if (!APP_CONFIG.workerProxyUrl) throw new Error("Chưa cấu hình Proxy");
-const resp = await fetch(APP_CONFIG.workerProxyUrl, {
+const resp = await fetchWithTimeout(APP_CONFIG.workerProxyUrl, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
@@ -2631,7 +2626,7 @@ imageBase64: base64Jpeg,
 mimeType: "image/jpeg",
 prompt: AI_SYSTEM_PROMPT
 })
-});
+}, 15000);
 if (!resp.ok) {
 throw new Error("Proxy HTTP " + resp.status);
 }
@@ -2644,10 +2639,10 @@ let aiBusy = false;
 async function runAiSceneScan() {
 if (aiBusy) return;
 if (state.sourceType === "none") {
-showToast("Hãy bật Cam hoặc nạp ảnh trước khi Quét AI");
+showToast("Hãy bật Cam hoặc nạp ảnh trước");
 return;
 }
-const b64 = captureCompactBase64(512);
+const b64 = captureCompactBase64(384);
 if (!b64) {
 showToast("Khung hình chưa sẵn sàng, thử lại sau 1 giây");
 return;
@@ -2656,13 +2651,13 @@ const userKey = storage.getApiKey();
 aiBusy = true;
 els.btnAiScan.classList.add("busy");
 els.btnAiScan.textContent = "Đang quét...";
+els.tipTitle.textContent = "✦ AI đang phân tích khung cảnh...";
 try {
 let rawJson = null;
 if (userKey) {
 try {
 rawJson = await callGeminiDirect(userKey, b64);
 } catch (directErr) {
-// Thử dự phòng qua Cloudflare Worker nếu có
 try {
 rawJson = await callWorkerProxy(b64);
 } catch (e) {
@@ -2687,17 +2682,18 @@ b.classList.toggle("active", b.dataset.mode === "combo");
 });
 applyVisualState();
 }
-showToast("AI đã dựng bố cục & dáng ✓");
+showToast("Đã xong hướng dẫn chụp ✓");
 } catch (err) {
+els.tipTitle.textContent = "Lỗi Quét AI — bấm ✦ Quét AI thử lại";
 showToast("Lỗi Quét AI: " + (err.message || "Thử lại"));
 } finally {
 aiBusy = false;
 els.btnAiScan.classList.remove("busy");
-els.btnAiScan.textContent = "✦ Quét AI";
+els.btnAiScan.textContent = "✦ Quét lại";
 }
 }
 els.btnAiScan.addEventListener("click", runAiSceneScan);
-initLibrary();
+initDefaultState();
 if (storage.getApiKey() || storage.hasSkippedGate()) {
 cam.start();
 // Trên iOS Safari, Gyro cần 1 cú chạm đầu tiên để hiện hộp thoại xin quyền
