@@ -999,7 +999,7 @@ pointer-events: none;
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v7 Feral-Pin Pro</p>
+<p class="gate-author">by Văn Trường · v7.1 Pro Hardened</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div class="gate-form">
 <label class="gate-label" for="input-api-key">Gemini API Key (Miễn phí · Lưu cục bộ trên máy)</label>
@@ -1218,21 +1218,86 @@ url: "https://www.tiktok.com/@v.truongg09127?_r=1&_t=ZS-9CBvRX2UpWi"
 // ================= MODULE 2: STORAGE & STATE =================
 const KEY_STORAGE = "lens_shot_gemini_key";
 const SKIP_STORAGE = "lens_shot_gate_skipped";
+const PREFS_STORAGE = "ls_prefs_v1";
+const MODEL_CACHE_STORAGE = "ls_model_cache_v1";
+const RECENT_SCANS_STORAGE = "ls_recent_scans_v1";
+function safeGetLS(k) {
+try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function safeSetLS(k, v) {
+try { localStorage.setItem(k, v); } catch (e) {}
+}
+function safeDelLS(k) {
+try { localStorage.removeItem(k); } catch (e) {}
+}
 const storage = {
-getApiKey: () => localStorage.getItem(KEY_STORAGE) || "",
+getApiKey: () => safeGetLS(KEY_STORAGE) || "",
 setApiKey: (key) => {
 const clean = (key || "").trim();
 if (clean) {
-localStorage.setItem(KEY_STORAGE, clean);
-localStorage.setItem(SKIP_STORAGE, "1");
+safeSetLS(KEY_STORAGE, clean);
+safeSetLS(SKIP_STORAGE, "1");
+safeDelLS(MODEL_CACHE_STORAGE);
 }
 },
 clearApiKey: () => {
-localStorage.removeItem(KEY_STORAGE);
-localStorage.removeItem(SKIP_STORAGE);
+safeDelLS(KEY_STORAGE);
+safeDelLS(SKIP_STORAGE);
+safeDelLS(MODEL_CACHE_STORAGE);
 },
-hasSkippedGate: () => localStorage.getItem(SKIP_STORAGE) === "1",
-markGateSkipped: () => localStorage.setItem(SKIP_STORAGE, "1")
+hasSkippedGate: () => safeGetLS(SKIP_STORAGE) === "1",
+markGateSkipped: () => safeSetLS(SKIP_STORAGE, "1"),
+loadPrefs: () => {
+try {
+const raw = safeGetLS(PREFS_STORAGE);
+return raw ? JSON.parse(raw) : null;
+} catch (e) { return null; }
+},
+savePrefs: (st) => {
+safeSetLS(PREFS_STORAGE, JSON.stringify({
+viewMode: st.viewMode,
+aspectRatio: st.aspectRatio,
+overlayOpacity: st.overlayOpacity,
+moodPreview: st.moodPreview,
+watermark: st.watermark
+}));
+},
+getCachedModel: (apiKey) => {
+try {
+const raw = safeGetLS(MODEL_CACHE_STORAGE);
+if (!raw) return "";
+const parsed = JSON.parse(raw);
+const prefix = String(apiKey || "").slice(0, 8);
+if (!parsed || parsed.prefix !== prefix) return "";
+if (Date.now() - (parsed.ts || 0) > 24 * 60 * 60 * 1000) return "";
+return String(parsed.model || "");
+} catch (e) { return ""; }
+},
+setCachedModel: (apiKey, model) => {
+if (!model) return;
+safeSetLS(MODEL_CACHE_STORAGE, JSON.stringify({
+prefix: String(apiKey || "").slice(0, 8),
+model: String(model),
+ts: Date.now()
+}));
+},
+pushRecentScan: (sc) => {
+try {
+const raw = safeGetLS(RECENT_SCANS_STORAGE);
+const list = raw ? JSON.parse(raw) : [];
+const arr = Array.isArray(list) ? list : [];
+arr.unshift({
+name: sc.name,
+zoom: sc.zoom,
+ratio: sc.ratio,
+ev: sc.ev,
+mood: sc.mood,
+tips: sc.tips,
+ts: Date.now()
+});
+safeSetLS(RECENT_SCANS_STORAGE, JSON.stringify(arr.slice(0, 5)));
+} catch (e) {}
+}
 };
 const state = {
 viewMode: "combo",
@@ -1247,7 +1312,6 @@ gyroEnabled: false,
 gyroGamma: 0,
 gyroBeta: 0,
 sourceType: "none",
-activeCategory: "cafe_food",
 activeScenario: null,
 zoomedToSpot: false,
 poseGestureMode: "rotate",
@@ -1863,7 +1927,15 @@ const c = document.createElement("canvas");
 c.width = sw;
 c.height = sh;
 const ctx = c.getContext("2d");
+if (this.facingMode === "user") {
+ctx.save();
+ctx.translate(sw, 0);
+ctx.scale(-1, 1);
 ctx.drawImage(this.videoEl, 0, 0, sw, sh);
+ctx.restore();
+} else {
+ctx.drawImage(this.videoEl, 0, 0, sw, sh);
+}
 if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
 this.photoUrl = null;
 this.lastCanvas = c;
@@ -2341,7 +2413,7 @@ toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 2200);
 }
 els.btnGetKey.href = APP_CONFIG.aiStudioKeyUrl;
 els.gateSocials.innerHTML = APP_CONFIG.socials
-.map((s) => '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.label + ' · ' + s.handle + '</a>')
+.map((s) => '<a class="social-link" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.label + ' · ' + s.handle + '</a>')
 .join("");
 function syncKeyStatus() {
 const key = storage.getApiKey();
@@ -2486,6 +2558,7 @@ btn.addEventListener("click", () => {
 document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
 btn.classList.add("active");
 state.viewMode = btn.dataset.mode;
+storage.savePrefs(state);
 if (state.viewMode === "composition") state.touchTarget = "grid";
 else if (state.viewMode === "pose") state.touchTarget = "pose";
 applyVisualState();
@@ -2539,6 +2612,7 @@ const RATIOS = ["3:4", "9:16", "1:1"];
 els.btnRatio.addEventListener("click", () => {
 const next = RATIOS[(RATIOS.indexOf(state.aspectRatio) + 1) % RATIOS.length];
 state.aspectRatio = next;
+storage.savePrefs(state);
 els.btnRatio.textContent = next;
 comp.render();
 });
@@ -2546,6 +2620,7 @@ const OPACITIES = [0.4, 0.65, 0.92];
 els.btnOpacity.addEventListener("click", () => {
 const idx = OPACITIES.findIndex((o) => Math.abs(o - state.overlayOpacity) < 0.05);
 state.overlayOpacity = OPACITIES[(idx + 1) % OPACITIES.length];
+storage.savePrefs(state);
 els.btnOpacity.textContent = Math.round(state.overlayOpacity * 100) + "%";
 mannequin.setOpacity(state.overlayOpacity);
 comp.render();
@@ -2715,10 +2790,12 @@ el.addEventListener("click", () => els.colorSheet.classList.add("hidden"));
 });
 els.toggleMoodPreview.addEventListener("change", () => {
 state.moodPreview = els.toggleMoodPreview.checked;
+storage.savePrefs(state);
 applyVisualState();
 });
 els.toggleWatermark.addEventListener("change", () => {
 state.watermark = els.toggleWatermark.checked;
+storage.savePrefs(state);
 });
 function saveCurrentImage(includeOverlay) {
 if (state.sourceType === "none") {
@@ -3011,6 +3088,9 @@ return "";
 async function callGeminiDirect(apiKey, base64Jpeg) {
 // Ưu tiên flash-lite & tắt thinkingBudget để phản hồi trong ~1.5-3 giây
 const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"];
+if (!discoveredGeminiModel) {
+discoveredGeminiModel = storage.getCachedModel(apiKey);
+}
 if (discoveredGeminiModel && !models.includes(discoveredGeminiModel)) {
 models.unshift(discoveredGeminiModel);
 }
@@ -3051,7 +3131,7 @@ let res = await tryModel(models[i], true);
 if (!res.ok && res.status === 400) {
 res = await tryModel(models[i], false);
 }
-if (res.ok) return res.data;
+if (res.ok) { storage.setCachedModel(apiKey, models[i]); return res.data; }
 lastErr = res.err;
 if (res.status === 401 || res.status === 403) break;
 }
@@ -3122,6 +3202,7 @@ return;
 }
 }
 const aiScenario = sanitizeAiScenario(rawJson);
+storage.pushRecentScan(aiScenario);
 selectScenario(aiScenario);
 if (aiScenario.hasPerson && state.viewMode === "composition") {
 state.viewMode = "combo";
@@ -3144,7 +3225,28 @@ els.stage.classList.remove("ai-scanning");
 }
 }
 els.btnAiScan.addEventListener("click", runAiSceneScan);
+const savedPrefs = storage.loadPrefs();
+if (savedPrefs) {
+if (["composition", "pose", "combo"].includes(savedPrefs.viewMode)) state.viewMode = savedPrefs.viewMode;
+if (["3:4", "9:16", "1:1"].includes(savedPrefs.aspectRatio)) state.aspectRatio = savedPrefs.aspectRatio;
+if (typeof savedPrefs.overlayOpacity === "number" && savedPrefs.overlayOpacity >= 0.2 && savedPrefs.overlayOpacity <= 1) state.overlayOpacity = savedPrefs.overlayOpacity;
+if (typeof savedPrefs.moodPreview === "boolean") state.moodPreview = savedPrefs.moodPreview;
+if (typeof savedPrefs.watermark === "boolean") state.watermark = savedPrefs.watermark;
+}
 initDefaultState();
+if (savedPrefs) {
+if (["composition", "pose", "combo"].includes(savedPrefs.viewMode)) state.viewMode = savedPrefs.viewMode;
+if (["3:4", "9:16", "1:1"].includes(savedPrefs.aspectRatio)) state.aspectRatio = savedPrefs.aspectRatio;
+if (typeof savedPrefs.overlayOpacity === "number" && savedPrefs.overlayOpacity >= 0.2 && savedPrefs.overlayOpacity <= 1) state.overlayOpacity = savedPrefs.overlayOpacity;
+if (typeof savedPrefs.moodPreview === "boolean") state.moodPreview = savedPrefs.moodPreview;
+if (typeof savedPrefs.watermark === "boolean") state.watermark = savedPrefs.watermark;
+}
+document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.viewMode));
+els.btnRatio.textContent = state.aspectRatio;
+els.btnOpacity.textContent = Math.round(state.overlayOpacity * 100) + "%";
+els.toggleMoodPreview.checked = state.moodPreview;
+els.toggleWatermark.checked = state.watermark;
+applyVisualState();
 if (storage.getApiKey() || storage.hasSkippedGate()) {
 cam.start();
 // Trên iOS Safari, Gyro cần 1 cú chạm đầu tiên để hiện hộp thoại xin quyền
