@@ -908,7 +908,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "1.0.0-phase1-single",
+version: "1.0.1-phase1",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "",
 socials: [
@@ -960,94 +960,73 @@ poseTransform: { x: 0, y: 12, scale: 1, flipX: false }
 const CATEGORIES = [{"id": "cafe_food", "name": "Cà phê & Đồ ăn", "file": "./data/scenarios/cafe_food.json"}, {"id": "night_street", "name": "Đêm & Đèn đường", "file": "./data/scenarios/night_street.json"}, {"id": "sunset_beach", "name": "Hoàng hôn · Biển · Núi", "file": "./data/scenarios/sunset_beach.json"}, {"id": "street_portrait", "name": "Phố · Góc rộng · Gen Z", "file": "./data/scenarios/street_portrait.json"}];
 const SCENARIOS_BY_CAT = {"cafe_food": [{"id": "cafe_tri_3", "name": "Tam giác 3 món", "zoom": "3x", "ratio": "3:4", "ev": -0.4, "mood": "clean_cafe", "hasPerson": false, "poseId": null, "composition": {"type": "triangle", "nodes": [{"x": 0.7, "y": 0.34, "r": 0.11}, {"x": 0.28, "y": 0.62, "r": 0.09}, {"x": 0.44, "y": 0.72, "r": 0.09}]}, "tips": {"cam": "Cam 2x–3x · 3:4 · EV -0.4 · Góc chéo 45°", "pose": "Đặt ly cao ở đỉnh trên phải, 2 đĩa bánh thấp hơn ở đáy trái", "light": "Đặt bàn cạnh cửa sổ đón sáng ngang, tắt Flash hoàn toàn"}}, {"id": "cafe_one_cup", "name": "1 ly cạnh cửa sổ", "zoom": "2x", "ratio": "3:4", "ev": -0.3, "mood": "clean_cafe", "hasPerson": false, "poseId": null, "composition": {"type": "thirds", "nodes": [{"x": 0.66, "y": 0.56, "r": 0.12}]}, "tips": {"cam": "Cam 2x · Chân dung f/2.8–f/4 · EV -0.3", "pose": "Đặt ly ở giao điểm 1/3 phải, chừa khoảng thở bóng nắng bên trái", "light": "Ánh sáng xiên từ cửa sổ tạo khối cho bọt kem và mặt bàn gỗ"}}, {"id": "cafe_flatlay", "name": "Flatlay 90° toàn bàn", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "airy_japan", "hasPerson": false, "poseId": null, "composition": {"type": "triangle", "nodes": [{"x": 0.32, "y": 0.32, "r": 0.1}, {"x": 0.7, "y": 0.44, "r": 0.11}, {"x": 0.42, "y": 0.74, "r": 0.1}]}, "tips": {"cam": "Cam 1x (tránh 0.5x méo đĩa) · Góc thẳng 90° từ trên xuống", "pose": "Bật Gyro căn thật phẳng, đưa nhẹ 1 bàn tay cầm ly từ mép dưới", "light": "Đứng lệch nguồn sáng để thân người không đổ bóng lên đồ ăn"}}, {"id": "cafe_sit_window", "name": "Ngồi bàn cầm ly", "zoom": "2x", "ratio": "3:4", "ev": 0.2, "mood": "airy_japan", "hasPerson": true, "poseId": "sit_ledge", "composition": {"type": "portrait_box", "nodes": [{"x": 0.52, "y": 0.54}]}, "tips": {"cam": "Cam 2x · 3:4 · EV +0.2 · Ngang tầm mắt người ngồi", "pose": "Nghiêng vai 30°, một tay chạm nhẹ quai ly, mắt nhìn ra cửa sổ", "light": "Đón sáng mềm từ cửa sổ bên cạnh để da sáng mịn tự nhiên"}}], "night_street": [{"id": "night_lamp_lead", "name": "Đèn đường Moody", "zoom": "2x", "ratio": "3:4", "ev": -0.8, "mood": "moody_night", "hasPerson": true, "poseId": "walk_candid", "composition": {"type": "vanishing", "nodes": [{"x": 0.54, "y": 0.4}, {"x": 0.36, "y": 0.64}]}, "tips": {"cam": "Cam 2x · Night Mode / Chân dung · EV -0.8 · Tắt Flash", "pose": "Bước chậm lệch 1/3 trái, ngoái đầu nhẹ, đứng yên 1s khi bấm", "light": "Lấy đèn đường/biển neon chiếu xiên tạo viền sáng vai và tóc"}}, {"id": "night_y2k_flash", "name": "Flash Đêm Y2K (CCD)", "zoom": "1x", "ratio": "3:4", "ev": -0.3, "mood": "y2k_flash", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "portrait_box", "nodes": [{"x": 0.5, "y": 0.52}]}, "tips": {"cam": "Cam 1x · Bật FLASH ON · 3:4 · EV -0.3", "pose": "Đứng cách máy ~1.2m, tay che nhẹ hoặc cầm phụ kiện, nhìn lệch cam", "light": "Chọn nền phía sau thật tối để Flash đánh bật chủ thể đúng chất CCD"}}, {"id": "night_neon_back", "name": "Ngược sáng biển Neon", "zoom": "2x", "ratio": "9:16", "ev": -1.0, "mood": "moody_night", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "thirds", "nodes": [{"x": 0.64, "y": 0.55}]}, "tips": {"cam": "Cam 2x · 9:16 · EV -1.0 (giữ chữ Neon không bị cháy trắng)", "pose": "Đứng nghiêng 45° lệch phải, để ánh đèn hắt viền sống mũi và tóc", "light": "Chạm khóa nét vào biển đèn sáng rồi kéo mặt trời xuống"}}, {"id": "night_wide_city", "name": "Phố đêm góc rộng", "zoom": "0.5x", "ratio": "9:16", "ev": -0.6, "mood": "moody_night", "hasPerson": false, "poseId": null, "composition": {"type": "vanishing", "nodes": [{"x": 0.5, "y": 0.46}]}, "tips": {"cam": "Cam 0.5x · 9:16 · EV -0.6 · Tựa khuỷu tay giữ chắc máy", "pose": "Đặt điểm tụ hàng đèn/con đường vào tâm, bật cân bằng Gyro", "light": "Giảm EV để trời đêm đen sâu và ánh đèn xe không bị loang"}}], "sunset_beach": [{"id": "sunset_silhouette", "name": "Hoàng hôn Silhouette", "zoom": "2x", "ratio": "3:4", "ev": -1.3, "mood": "silhouette_bold", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.68}, {"x": 0.38, "y": 0.56}]}, "tips": {"cam": "Cam 2x · 3:4 · EV -1.3 (tắt HDR để lấy bóng đen đặc)", "pose": "Đứng nghiêng hẳn góc mặt cho rõ mũi/cằm, tách tay khỏi thân người", "light": "Đứng chắn giữa máy và mặt trời lặn để tạo viền sáng quanh tóc"}}, {"id": "sunrise_beach_13", "name": "Bình minh biển 1/3", "zoom": "1x", "ratio": "3:4", "ev": -0.6, "mood": "golden_sunset", "hasPerson": true, "poseId": "walk_candid", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.66}, {"x": 0.66, "y": 0.62}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.6 · Bật cân bằng Gyro thẳng mép biển", "pose": "Bước dọc mép nước lệch 1/3 phải, ưu tiên 2/3 khung trên cho mây trời", "light": "Nắng bình minh dịu — giữ EV âm nhẹ để màu hồng/cam không bị bạc"}}, {"id": "mountain_wide", "name": "Núi & Khoảng âm 0.5x", "zoom": "0.5x", "ratio": "9:16", "ev": -0.3, "mood": "golden_sunset", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.62}, {"x": 0.32, "y": 0.72}]}, "tips": {"cam": "Cam 0.5x · 9:16 · EV -0.3 · Hạ máy thấp ngang đầu gối", "pose": "Người nhỏ ở góc 1/3 dưới, quay lưng nhìn núi để tạo cảm giác hùng vĩ", "light": "Chụp nắng xiên sáng sớm hoặc chiều muộn để dãy núi có khối sáng tối"}}, {"id": "water_mirror", "name": "Phản chiếu mặt nước 1/2", "zoom": "1x", "ratio": "3:4", "ev": -0.7, "mood": "golden_sunset", "hasPerson": false, "poseId": null, "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.5}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.7 · Hạ máy sát mặt nước", "pose": "Khóa đường chân trời đúng giữa khung 1/2 để nhân đôi bầu trời", "light": "Kéo EV xuống giữ màu hoàng hôn đậm cả trên trời lẫn bóng nước"}}], "street_portrait": [{"id": "storefront_kr", "name": "Mặt tiền quán (Style Hàn)", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "clean_cafe", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "portrait_box", "nodes": [{"x": 0.5, "y": 0.56}]}, "tips": {"cam": "Cam 1x–1.3x · 3:4 · EV -0.2 · Hạ máy ngang ngực", "pose": "Chân chạm gần vạch vàng đáy khung, mắt nhìn lệch sang bên tự nhiên", "light": "Đứng dưới bóng râm mái hiên, tránh nắng gắt đổ bóng hốc mắt"}}, {"id": "genz_high_05", "name": "Góc cao 0.5x (Gen Z)", "zoom": "0.5x", "ratio": "3:4", "ev": 0.0, "mood": "airy_japan", "hasPerson": true, "poseId": "high_angle", "composition": {"type": "thirds", "nodes": [{"x": 0.56, "y": 0.52}]}, "tips": {"cam": "Cam 0.5x · Cầm máy cao hơn đầu, nghiêng nhẹ xuống ~20°", "pose": "Đứng lệch tâm, 1 chân bước lên trước, tay cầm túi/ly, nhìn lệch", "light": "Khóa nét vào mặt trước khi nâng máy để không bị chói trán"}}, {"id": "ledge_long_legs", "name": "Ngồi bậc thềm hack chân", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "clean_cafe", "hasPerson": true, "poseId": "sit_ledge", "composition": {"type": "triangle", "nodes": [{"x": 0.62, "y": 0.36, "r": 0.08}, {"x": 0.78, "y": 0.62, "r": 0.08}, {"x": 0.24, "y": 0.86, "r": 0.09}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.2 · Hạ máy ngang mặt bậc thềm", "pose": "Duỗi chéo chân về góc dưới trái, tay sau chống nhẹ mép đá, thẳng lưng", "light": "Nắng nhẹ chếch bên tạo khối chân và hậu cảnh kiến trúc phía sau"}}, {"id": "fanho_shadow", "name": "Khung hẻm bóng đổ (Fan Ho)", "zoom": "2x", "ratio": "3:4", "ev": -1.0, "mood": "moody_night", "hasPerson": true, "poseId": "walk_candid", "composition": {"type": "vanishing", "nodes": [{"x": 0.5, "y": 0.44}, {"x": 0.5, "y": 0.66}]}, "tips": {"cam": "Cam 2x–3x · 3:4 · EV -1.0 (tăng tương phản mảng sáng-tối)", "pose": "Đặt người nhỏ đứng đúng vệt nắng cắt ngang hẻm hoặc cầu thang", "light": "Chụp lúc nắng xiên thấp (7–8h sáng hoặc 16–17h chiều) cho bóng dài"}}]};
 // ================= MODULE 4: COLOR MOOD & IPHONE RECIPE =================
-// Filter xem trước mood màu (EV + LUT nhẹ) & bảng 5 thanh chỉnh app Ảnh iPhone
 const MOOD_PRESETS = {
 clean_cafe: {
 name: "Hàn Quốc Trong Trẻo",
 filter: "contrast(0.95) saturate(1.06) sepia(0.06)",
 recipe: [
-{ k: "Phơi sáng", v: "-5" },
-{ k: "Độ chói", v: "+15" },
-{ k: "Vùng sáng", v: "-35" },
-{ k: "Vùng tối", v: "+25" },
-{ k: "Tương phản", v: "-12" },
-{ k: "Độ ấm", v: "+10" }
+{ k: "Phơi sáng", v: "-5" }, { k: "Độ chói", v: "+15" },
+{ k: "Vùng sáng", v: "-35" }, { k: "Vùng tối", v: "+25" },
+{ k: "Tương phản", v: "-12" }, { k: "Độ ấm", v: "+10" }
 ]
 },
 moody_night: {
 name: "Đêm Hong Kong (Fan Ho / Neon)",
 filter: "contrast(1.16) saturate(1.12) hue-rotate(-6deg)",
 recipe: [
-{ k: "Phơi sáng", v: "-15" },
-{ k: "Vùng sáng", v: "-55" },
-{ k: "Vùng tối", v: "-10" },
-{ k: "Tương phản", v: "+18" },
-{ k: "Điểm đen", v: "+15" },
-{ k: "Độ ấm", v: "-10" }
+{ k: "Phơi sáng", v: "-15" }, { k: "Vùng sáng", v: "-55" },
+{ k: "Vùng tối", v: "-10" }, { k: "Tương phản", v: "+18" },
+{ k: "Điểm đen", v: "+15" }, { k: "Độ ấm", v: "-10" }
 ]
 },
 y2k_flash: {
 name: "Y2K Digicam Flash Đêm",
 filter: "contrast(1.18) saturate(0.92) sepia(0.08)",
 recipe: [
-{ k: "Phơi sáng", v: "-8" },
-{ k: "Vùng sáng", v: "-25" },
-{ k: "Tương phản", v: "+22" },
-{ k: "Điểm đen", v: "+18" },
-{ k: "Độ bão hòa", v: "-8" },
-{ k: "Độ ấm", v: "-6" }
+{ k: "Phơi sáng", v: "-8" }, { k: "Vùng sáng", v: "-25" },
+{ k: "Tương phản", v: "+22" }, { k: "Điểm đen", v: "+18" },
+{ k: "Độ bão hòa", v: "-8" }, { k: "Độ ấm", v: "-6" }
 ]
 },
 golden_sunset: {
 name: "Hoàng Hôn Ấm (Golden Hour)",
 filter: "contrast(1.04) saturate(1.18) sepia(0.14)",
 recipe: [
-{ k: "Phơi sáng", v: "-10" },
-{ k: "Độ chói", v: "+25" },
-{ k: "Vùng sáng", v: "-50" },
-{ k: "Vùng tối", v: "+20" },
-{ k: "Độ tươi", v: "+15" },
-{ k: "Độ ấm", v: "+16" }
+{ k: "Phơi sáng", v: "-10" }, { k: "Độ chói", v: "+25" },
+{ k: "Vùng sáng", v: "-50" }, { k: "Vùng tối", v: "+20" },
+{ k: "Độ tươi", v: "+15" }, { k: "Độ ấm", v: "+16" }
 ]
 },
 silhouette_bold: {
 name: "Ngược Sáng Silhouette",
 filter: "contrast(1.32) saturate(1.1)",
 recipe: [
-{ k: "Phơi sáng", v: "-25" },
-{ k: "Vùng sáng", v: "-40" },
-{ k: "Vùng tối", v: "-45" },
-{ k: "Tương phản", v: "+30" },
-{ k: "Điểm đen", v: "+35" },
-{ k: "Độ ấm", v: "+8" }
+{ k: "Phơi sáng", v: "-25" }, { k: "Vùng sáng", v: "-40" },
+{ k: "Vùng tối", v: "-45" }, { k: "Tương phản", v: "+30" },
+{ k: "Điểm đen", v: "+35" }, { k: "Độ ấm", v: "+8" }
 ]
 },
 airy_japan: {
 name: "Film Nhật Nhẹ (Rinko Vibe)",
 filter: "contrast(0.92) saturate(0.94) brightness(1.05)",
 recipe: [
-{ k: "Phơi sáng", v: "+10" },
-{ k: "Độ chói", v: "+20" },
-{ k: "Vùng sáng", v: "-30" },
-{ k: "Vùng tối", v: "+35" },
-{ k: "Tương phản", v: "-18" },
-{ k: "Độ ấm", v: "-5" }
+{ k: "Phơi sáng", v: "+10" }, { k: "Độ chói", v: "+20" },
+{ k: "Vùng sáng", v: "-30" }, { k: "Vùng tối", v: "+35" },
+{ k: "Tương phản", v: "-18" }, { k: "Độ ấm", v: "-5" }
 ]
 }
 };
 function buildMediaFilter(ev, moodKey, enableMood) {
-// Map EV (-2..+2) to brightness (0.45..1.55)
 const brightness = Math.max(0.4, Math.min(1.65, 1 + ev * 0.28)).toFixed(2);
 const mood = enableMood && MOOD_PRESETS[moodKey] ? MOOD_PRESETS[moodKey].filter : "";
-return ⁠brightness(${brightness}) ${mood}⁠.trim();
+return ("brightness(" + brightness + ") " + mood).trim();
 }
-// ================= MODULE 5: POSE PLACEHOLDER (NÂNG LÊN 3D Ở GĐ 2) =================
-// Giai đoạn 1: Silhouette dáng mẫu tương tác gọn nhẹ · Giai đoạn 2 sẽ nâng cấp lên Three.js PBR .glb
+// ================= MODULE 5: POSE PLACEHOLDER (GĐ 2 LÊN 3D PBR) =================
 const POSE_SVGS = {
-stand_casual: ⁠&lt;circle cx=&quot;80&quot; cy=&quot;36&quot; r=&quot;18&quot; fill=&quot;rgba(255,255,255,0.82)&quot;/&gt; &lt;path d=&quot;M58 64 C58 56 102 56 102 64 L112 132 L98 134 L94 88 L96 154 L106 254 L90 256 L80 176 L68 256 L52 254 L64 154 L66 88 L56 132 L44 128 Z&quot; fill=&quot;rgba(255,255,255,0.72)&quot;/&gt;⁠,
-sit_ledge: ⁠&lt;circle cx=&quot;92&quot; cy=&quot;48&quot; r=&quot;18&quot; fill=&quot;rgba(255,255,255,0.82)&quot;/&gt; &lt;path d=&quot;M74 74 C76 66 112 68 110 78 L104 148 L128 150 L126 164 L90 166 L54 246 L38 240 L72 162 L62 154 L68 118 L48 148 L36 140 L64 90 Z&quot; fill=&quot;rgba(255,255,255,0.72)&quot;/&gt;⁠,
-walk_candid: ⁠&lt;circle cx=&quot;82&quot; cy=&quot;36&quot; r=&quot;18&quot; fill=&quot;rgba(255,255,255,0.82)&quot;/&gt; &lt;path d=&quot;M62 64 C66 56 102 58 104 68 L122 126 L108 130 L94 88 L94 150 L122 246 L106 252 L82 178 L52 250 L36 244 L66 150 L68 92 L48 126 L36 118 Z&quot; fill=&quot;rgba(255,255,255,0.72)&quot;/&gt;⁠,
-high_angle: ⁠&lt;circle cx=&quot;80&quot; cy=&quot;44&quot; r=&quot;22&quot; fill=&quot;rgba(255,255,255,0.82)&quot;/&gt; &lt;path d=&quot;M52 74 C56 64 104 64 108 74 L118 136 L102 138 L94 94 L92 156 L98 242 L84 244 L80 178 L72 244 L58 242 L68 156 L66 94 L54 136 L40 132 Z&quot; fill=&quot;rgba(255,255,255,0.72)&quot;/&gt;⁠
+stand_casual: '<circle cx="80" cy="36" r="18" fill="rgba(255,255,255,0.82)"/><path d="M58 64 C58 56 102 56 102 64 L112 132 L98 134 L94 88 L96 154 L106 254 L90 256 L80 176 L68 256 L52 254 L64 154 L66 88 L56 132 L44 128 Z" fill="rgba(255,255,255,0.72)"/>',
+sit_ledge: '<circle cx="92" cy="48" r="18" fill="rgba(255,255,255,0.82)"/><path d="M74 74 C76 66 112 68 110 78 L104 148 L128 150 L126 164 L90 166 L54 246 L38 240 L72 162 L62 154 L68 118 L48 148 L36 140 L64 90 Z" fill="rgba(255,255,255,0.72)"/>',
+walk_candid: '<circle cx="82" cy="36" r="18" fill="rgba(255,255,255,0.82)"/><path d="M62 64 C66 56 102 58 104 68 L122 126 L108 130 L94 88 L94 150 L122 246 L106 252 L82 178 L52 250 L36 244 L66 150 L68 92 L48 126 L36 118 Z" fill="rgba(255,255,255,0.72)"/>',
+high_angle: '<circle cx="80" cy="44" r="22" fill="rgba(255,255,255,0.82)"/><path d="M52 74 C56 64 104 64 108 74 L118 136 L102 138 L94 94 L92 156 L98 242 L84 244 L80 178 L72 244 L58 242 L68 156 L66 94 L54 136 L40 132 Z" fill="rgba(255,255,255,0.72)"/>'
 };
 function renderPosePlaceholder(svgEl, widgetEl, poseId, transform, visible) {
 if (!visible || !poseId) {
@@ -1057,10 +1036,9 @@ return;
 widgetEl.classList.remove("hidden");
 svgEl.innerHTML = POSE_SVGS[poseId] || POSE_SVGS.stand_casual;
 const flip = transform.flipX ? -1 : 1;
-widgetEl.style.transform = ⁠translate(${transform.x}px, ${transform.y}px) scale(${transform.scale * flip}, ${transform.scale})⁠;
+widgetEl.style.transform = "translate(" + transform.x + "px, " + transform.y + "px) scale(" + (transform.scale * flip) + ", " + transform.scale + ")";
 }
 // ================= MODULE 6: CAMERA & SNAPSHOT =================
-// Quản lý Camera sau 1080x1920, tự hồi phục visibilitychange, nạp ảnh & xuất Thẻ nháp
 class CameraController {
 constructor(videoEl, photoEl, onStatus) {
 this.videoEl = videoEl;
@@ -1071,7 +1049,7 @@ this.wanted = false;
 this.photoUrl = null;
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible" && this.wanted) {
-const track = this.stream?.getVideoTracks?.()[0];
+const track = this.stream && this.stream.getVideoTracks ? this.stream.getVideoTracks()[0] : null;
 if (!track || track.readyState !== "live") {
 this.start();
 } else {
@@ -1097,15 +1075,16 @@ this.videoEl.srcObject = stream;
 await this.videoEl.play();
 this.photoEl.classList.add("hidden");
 this.videoEl.classList.remove("hidden");
-this.onStatus?.("camera", "Đã bật Cam sau");
+if (this.onStatus) this.onStatus("camera", "Đã bật Cam sau");
 return true;
 } catch (err) {
 this.wanted = false;
-this.onStatus?.("error", ⁠Không bật được cam: ${err.name}⁠);
+if (this.onStatus) this.onStatus("error", "Không bật được cam: " + err.name);
 return false;
 }
 }
-stop(resetWant = true) {
+stop(resetWant) {
+if (resetWant === undefined) resetWant = true;
 if (resetWant) this.wanted = false;
 if (this.stream) {
 this.stream.getTracks().forEach((t) => t.stop());
@@ -1121,7 +1100,7 @@ this.photoEl.src = this.photoUrl;
 await this.photoEl.decode();
 this.photoEl.classList.remove("hidden");
 this.videoEl.classList.add("hidden");
-this.onStatus?.("photo", "Đã nạp ảnh toàn cảnh");
+if (this.onStatus) this.onStatus("photo", "Đã nạp ảnh toàn cảnh");
 return this.photoEl;
 }
 backToLive() {
@@ -1129,13 +1108,12 @@ this.photoEl.classList.add("hidden");
 this.videoEl.classList.remove("hidden");
 if (!this.stream) {
 this.start();
-} else {
-this.onStatus?.("camera", "Đang xem Cam live");
+} else if (this.onStatus) {
+this.onStatus("camera", "Đang xem Cam live");
 }
 }
-/ Xuất Thẻ nháp (Snapshot Card) gồm nền + EV/Mood + lưới bố cục + dòng thông số + watermark */
-exportSnapshot({ stageEl, compCanvas, filterCss, scenario, state, authorText }) {
-const rect = stageEl.getBoundingClientRect();
+exportSnapshot(opts) {
+const rect = opts.stageEl.getBoundingClientRect();
 const outW = 1080;
 const outH = Math.round((outW * rect.height) / rect.width);
 const c = document.createElement("canvas");
@@ -1144,13 +1122,12 @@ c.height = outH;
 const ctx = c.getContext("2d");
 ctx.fillStyle = "#09090b";
 ctx.fillRect(0, 0, outW, outH);
-// Draw background media with object-fit: cover + EV/Mood filter
-const srcEl = state.sourceType === "photo" ? this.photoEl : this.videoEl;
+const srcEl = opts.state.sourceType === "photo" ? this.photoEl : this.videoEl;
 const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
 const sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
 if (sw > 0 && sh > 0) {
 ctx.save();
-ctx.filter = filterCss || "none";
+ctx.filter = opts.filterCss || "none";
 const srcRatio = sw / sh;
 const dstRatio = outW / outH;
 let sx = 0, sy = 0, sWidth = sw, sHeight = sh;
@@ -1164,11 +1141,9 @@ sy = (sh - sHeight) / 2;
 ctx.drawImage(srcEl, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
 ctx.restore();
 }
-// Draw composition canvas overlay
-if (compCanvas && state.viewMode !== "pose") {
-ctx.drawImage(compCanvas, 0, 0, outW, outH);
+if (opts.compCanvas && opts.state.viewMode !== "pose") {
+ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
 }
-// Bottom info banner
 const pad = 34;
 const barH = 148;
 const grad = ctx.createLinearGradient(0, outH - barH - 40, 0, outH);
@@ -1177,39 +1152,37 @@ grad.addColorStop(0.45, "rgba(9,9,11,0.78)");
 grad.addColorStop(1, "rgba(9,9,11,0.92)");
 ctx.fillStyle = grad;
 ctx.fillRect(0, outH - barH - 40, outW, barH + 40);
-const title = scenario ? scenario.name : "Lens Shot";
-const evStr = state.ev >= 0 ? ⁠+${state.ev.toFixed(1)}⁠ : state.ev.toFixed(1);
-const meta = ⁠Cam ${state.zoom} · ${state.aspectRatio} · EV ${evStr}⁠;
+const title = opts.scenario ? opts.scenario.name : "Lens Shot";
+const evStr = opts.state.ev >= 0 ? "+" + opts.state.ev.toFixed(1) : opts.state.ev.toFixed(1);
+const meta = "Cam " + opts.state.zoom + " · " + opts.state.aspectRatio + " · EV " + evStr;
 ctx.fillStyle = "#f5c542";
 ctx.font = "700 32px -apple-system, BlinkMacSystemFont, sans-serif";
 ctx.fillText(title, pad, outH - 86);
 ctx.fillStyle = "#ffffff";
 ctx.font = "600 26px -apple-system, BlinkMacSystemFont, sans-serif";
 ctx.fillText(meta, pad, outH - 44);
-if (state.watermark) {
+if (opts.state.watermark) {
 ctx.textAlign = "right";
 ctx.fillStyle = "rgba(255,255,255,0.82)";
 ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-ctx.fillText(⁠LS · ${authorText}⁠, outW - pad, outH - 44);
+ctx.fillText("LS · " + opts.authorText, outW - pad, outH - 44);
 ctx.textAlign = "left";
 }
 const link = document.createElement("a");
-link.download = ⁠lens-shot-${Date.now()}.jpg⁠;
+link.download = "lens-shot-" + Date.now() + ".jpg";
 link.href = c.toDataURL("image/jpeg", 0.92);
 link.click();
 }
 }
 // ================= MODULE 7: COMPOSITION CANVAS 2D =================
-// Canvas 2D: Khung crop 0.5x-3x, 5 hệ bố cục tham số kéo chỉnh điểm nút & thanh cân bằng Gyro
 class CompositionOverlay {
-constructor(canvas, stageEl, state) {
+constructor(canvas, stageEl, appState) {
 this.canvas = canvas;
 this.ctx = canvas.getContext("2d");
 this.stageEl = stageEl;
-this.state = state;
-this.type = "triangle"; // 'triangle' | 'thirds' | 'horizon' | 'vanishing' | 'portrait_box'
+this.state = appState;
+this.type = "triangle";
 this.nodes = [];
-this.draggingIndex = -1;
 this.cropRect = { x: 0, y: 0, w: 0, h: 0 };
 this.resize();
 window.addEventListener("resize", () => this.resize());
@@ -1265,9 +1238,7 @@ const px = clientX - rect.left;
 const py = clientY - rect.top;
 for (let i = 0; i < this.nodes.length; i++) {
 const p = this.toCanvas(this.nodes[i].x, this.nodes[i].y);
-if (Math.hypot(px - p.x, py - p.y) <= 34) {
-return i;
-}
+if (Math.hypot(px - p.x, py - p.y) <= 34) return i;
 }
 return -1;
 }
@@ -1288,7 +1259,6 @@ const ctx = this.ctx;
 ctx.clearRect(0, 0, this.width, this.height);
 const r = this.computeCropRect();
 const alpha = this.state.overlayOpacity;
-// 1. Dim outside crop frame (subtle framing mask)
 if (this.state.viewMode !== "pose") {
 ctx.save();
 ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
@@ -1296,12 +1266,10 @@ ctx.beginPath();
 ctx.rect(0, 0, this.width, this.height);
 ctx.rect(r.x, r.y, r.w, r.h);
 ctx.fill("evenodd");
-// Crop border
-ctx.strokeStyle = ⁠rgba(255, 255, 255, ${alpha * 0.85})⁠;
+ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
 ctx.lineWidth = 1.25;
 ctx.strokeRect(r.x, r.y, r.w, r.h);
-// Subtle rule-of-thirds grid inside crop
-ctx.strokeStyle = ⁠rgba(255, 255, 255, ${alpha * 0.28})⁠;
+ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
 ctx.lineWidth = 0.8;
 for (let i = 1; i <= 2; i++) {
 ctx.beginPath();
@@ -1313,19 +1281,20 @@ ctx.moveTo(r.x, r.y + (r.h * i) / 3);
 ctx.lineTo(r.x + r.w, r.y + (r.h * i) / 3);
 ctx.stroke();
 }
-// Draw active parametric composition
 this.drawPattern(ctx, r, alpha);
 ctx.restore();
 }
-// 2. Gyroscope Horizon Level (available in all modes when enabled)
 if (this.state.gyroEnabled) {
 this.drawGyroLevel(ctx);
 }
 }
 drawPattern(ctx, r, alpha) {
-const pts = this.nodes.map((n) => ({ ...this.toCanvas(n.x, n.y), r: n.r * Math.min(r.w, r.h), label: n.label }));
+const pts = this.nodes.map((n) => {
+const p = this.toCanvas(n.x, n.y);
+return { x: p.x, y: p.y, r: n.r * Math.min(r.w, r.h), label: n.label };
+});
 if (this.type === "triangle" && pts.length >= 3) {
-ctx.strokeStyle = ⁠rgba(255, 255, 255, ${alpha})⁠;
+ctx.strokeStyle = "rgba(255, 255, 255, " + alpha + ")";
 ctx.lineWidth = 1.6;
 ctx.beginPath();
 ctx.moveTo(pts[0].x, pts[0].y);
@@ -1336,7 +1305,7 @@ ctx.stroke();
 pts.forEach((p, idx) => this.drawCircleNode(ctx, p.x, p.y, Math.max(18, p.r), alpha, idx === 0));
 } else if (this.type === "horizon" && pts.length >= 1) {
 const y = pts[0].y;
-ctx.strokeStyle = ⁠rgba(245, 197, 66, ${alpha})⁠;
+ctx.strokeStyle = "rgba(245, 197, 66, " + alpha + ")";
 ctx.lineWidth = 1.8;
 ctx.setLineDash([7, 5]);
 ctx.beginPath();
@@ -1348,17 +1317,17 @@ this.drawHandle(ctx, r.x + r.w * 0.5, y, "Chân trời");
 if (pts[1]) this.drawCircleNode(ctx, pts[1].x, pts[1].y, 20, alpha, true);
 } else if (this.type === "vanishing" && pts.length >= 1) {
 const vp = pts[0];
-ctx.strokeStyle = ⁠rgba(245, 197, 66, ${alpha * 0.8})⁠;
+ctx.strokeStyle = "rgba(245, 197, 66, " + (alpha * 0.8) + ")";
 ctx.lineWidth = 1.25;
 const targets = [
 [r.x, r.y], [r.x + r.w, r.y],
 [r.x, r.y + r.h], [r.x + r.w, r.y + r.h],
 [r.x, r.y + r.h * 0.5], [r.x + r.w, r.y + r.h * 0.5]
 ];
-targets.forEach(([tx, ty]) => {
+targets.forEach((t) => {
 ctx.beginPath();
 ctx.moveTo(vp.x, vp.y);
-ctx.lineTo(tx, ty);
+ctx.lineTo(t[0], t[1]);
 ctx.stroke();
 });
 this.drawCircleNode(ctx, vp.x, vp.y, 16, alpha, true);
@@ -1369,14 +1338,17 @@ const bw = r.w * 0.44;
 const bh = r.h * 0.68;
 const bx = c.x - bw / 2;
 const by = c.y - bh / 2;
-ctx.strokeStyle = ⁠rgba(255, 255, 255, ${alpha})⁠;
+ctx.strokeStyle = "rgba(255, 255, 255, " + alpha + ")";
 ctx.lineWidth = 2;
 ctx.beginPath();
+if (ctx.roundRect) {
 ctx.roundRect(bx, by, bw, bh, 18);
+} else {
+ctx.rect(bx, by, bw, bh);
+}
 ctx.stroke();
-// Hack dáng 1/3 bottom line
 const footY = r.y + r.h * 0.92;
-ctx.strokeStyle = ⁠rgba(245, 197, 66, ${alpha * 0.85})⁠;
+ctx.strokeStyle = "rgba(245, 197, 66, " + (alpha * 0.85) + ")";
 ctx.setLineDash([5, 5]);
 ctx.beginPath();
 ctx.moveTo(r.x + 12, footY);
@@ -1385,14 +1357,13 @@ ctx.stroke();
 ctx.setLineDash([]);
 this.drawHandle(ctx, c.x, c.y, "Chủ thể");
 } else {
-// thirds / negative space
 pts.forEach((p, idx) => this.drawCircleNode(ctx, p.x, p.y, 22, alpha, idx === 0));
 }
 }
 drawCircleNode(ctx, x, y, radius, alpha, isPrimary) {
 ctx.beginPath();
 ctx.arc(x, y, radius, 0, Math.PI * 2);
-ctx.strokeStyle = isPrimary ? ⁠rgba(245, 197, 66, ${alpha})⁠ : ⁠rgba(255, 255, 255, ${alpha})⁠;
+ctx.strokeStyle = isPrimary ? "rgba(245, 197, 66, " + alpha + ")" : "rgba(255, 255, 255, " + alpha + ")";
 ctx.lineWidth = isPrimary ? 2.2 : 1.6;
 ctx.stroke();
 ctx.beginPath();
@@ -1487,10 +1458,9 @@ els.toast.classList.remove("hidden");
 clearTimeout(toastTimer);
 toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 2200);
 }
-// 1. Setup Brand & Entry Gate
 els.btnGetKey.href = APP_CONFIG.aiStudioKeyUrl;
 els.gateSocials.innerHTML = APP_CONFIG.socials
-.map((s) => ⁠&lt;a href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;${s.label} · ${s.handle}&lt;/a&gt;⁠)
+.map((s) => '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.label + ' · ' + s.handle + '</a>')
 .join("");
 function syncKeyStatus() {
 const key = storage.getApiKey();
@@ -1527,12 +1497,10 @@ storage.clearApiKey();
 syncKeyStatus();
 showToast("Đã xóa API Key khỏi máy");
 });
-// Show gate immediately on first visit if no key & not skipped
 syncKeyStatus();
 if (!storage.getApiKey() && !storage.hasSkippedGate()) {
 openGate();
 }
-// 2. Camera & Composition
 const cam = new CameraController(els.video, els.photo, (type, msg) => {
 if (type === "camera") {
 state.sourceType = "camera";
@@ -1557,36 +1525,33 @@ await cam.start();
 });
 els.btnBackLive.addEventListener("click", () => cam.backToLive());
 els.inputLibrary.addEventListener("change", async (e) => {
-const file = e.target.files?.[0];
+const file = e.target.files ? e.target.files[0] : null;
 if (!file) return;
 try {
 await cam.loadPhotoFile(file);
-} catch {
+} catch (err) {
 showToast("Không đọc được ảnh này");
 }
 e.target.value = "";
 });
-// 3. Apply Media Filter (EV + Mood)
 function applyVisualState() {
-const moodKey = state.activeScenario?.mood || "clean_cafe";
+const moodKey = state.activeScenario ? state.activeScenario.mood : "clean_cafe";
 const cssFilter = buildMediaFilter(state.ev, moodKey, state.moodPreview);
 els.mediaLayer.style.filter = cssFilter;
-const evTxt = state.ev > 0 ? ⁠+${state.ev.toFixed(1)}⁠ : state.ev.toFixed(1);
+const evTxt = state.ev > 0 ? "+" + state.ev.toFixed(1) : state.ev.toFixed(1);
 els.evReadout.textContent = evTxt;
 els.evSlider.value = String(state.ev);
-// Sync mode visibility
-const showPose = (state.viewMode === "pose" || state.viewMode === "combo") && Boolean(state.activeScenario?.hasPerson);
+const showPose = (state.viewMode === "pose" || state.viewMode === "combo") && Boolean(state.activeScenario && state.activeScenario.hasPerson);
 renderPosePlaceholder(
 els.poseSvg,
 els.poseWidget,
-state.activeScenario?.poseId || "stand_casual",
+state.activeScenario ? state.activeScenario.poseId : "stand_casual",
 state.poseTransform,
 showPose
 );
 els.touchLockBar.classList.toggle("hidden", state.viewMode !== "combo");
 comp.render();
 }
-// 4. Mode Switch (Bố cục | Dáng | Gộp)
 document.querySelectorAll(".mode-btn").forEach((btn) => {
 btn.addEventListener("click", () => {
 document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
@@ -1597,7 +1562,6 @@ else if (state.viewMode === "pose") state.touchTarget = "pose";
 applyVisualState();
 });
 });
-// Touch target lock in Combo mode
 document.querySelectorAll(".lock-btn").forEach((btn) => {
 btn.addEventListener("click", () => {
 document.querySelectorAll(".lock-btn").forEach((b) => b.classList.remove("active"));
@@ -1605,12 +1569,10 @@ btn.classList.add("active");
 state.touchTarget = btn.dataset.target;
 });
 });
-// EV Slider
 els.evSlider.addEventListener("input", () => {
 state.ev = parseFloat(els.evSlider.value);
 applyVisualState();
 });
-// Lens zoom buttons
 function syncLensButtons() {
 document.querySelectorAll(".lens-btn").forEach((b) => {
 b.classList.toggle("active", b.dataset.zoom === state.zoom);
@@ -1623,7 +1585,6 @@ syncLensButtons();
 comp.render();
 });
 });
-// Ratio & Opacity cycles
 const RATIOS = ["3:4", "9:16", "1:1"];
 els.btnRatio.addEventListener("click", () => {
 const next = RATIOS[(RATIOS.indexOf(state.aspectRatio) + 1) % RATIOS.length];
@@ -1635,24 +1596,19 @@ const OPACITIES = [0.4, 0.65, 0.92];
 els.btnOpacity.addEventListener("click", () => {
 const idx = OPACITIES.findIndex((o) => Math.abs(o - state.overlayOpacity) < 0.05);
 state.overlayOpacity = OPACITIES[(idx + 1) % OPACITIES.length];
-els.btnOpacity.textContent = ⁠Mờ ${Math.round(state.overlayOpacity * 100)}%⁠;
+els.btnOpacity.textContent = "Mờ " + Math.round(state.overlayOpacity * 100) + "%";
 comp.render();
 });
-// Reset overlay
 els.btnResetOverlay.addEventListener("click", () => {
 state.poseTransform = { x: 0, y: 12, scale: 1, flipX: false };
-if (state.activeScenario) {
-comp.setComposition(state.activeScenario.composition);
-}
+if (state.activeScenario) comp.setComposition(state.activeScenario.composition);
 applyVisualState();
 showToast("Đã đặt lại khung & dáng");
 });
-// Tips collapse
 els.btnTipToggle.addEventListener("click", () => {
 const collapsed = els.tipStrip.classList.toggle("collapsed");
 els.btnTipToggle.textContent = collapsed ? "Mở rộng" : "Thu gọn";
 });
-// Clean view (Đưa mẫu xem)
 els.btnCleanView.addEventListener("click", () => {
 els.appMain.classList.add("clean-mode");
 els.btnExitClean.classList.remove("hidden");
@@ -1663,7 +1619,6 @@ els.appMain.classList.remove("clean-mode");
 els.btnExitClean.classList.add("hidden");
 setTimeout(() => comp.resize(), 50);
 });
-// 5. Gyroscope Level
 function onDeviceOrient(e) {
 if (e.gamma === null) return;
 state.gyroGamma = e.gamma;
@@ -1691,11 +1646,10 @@ state.gyroEnabled = true;
 window.addEventListener("deviceorientation", onDeviceOrient, true);
 els.btnGyro.classList.add("active");
 showToast("Đã bật cân bằng thủy ngân ✓");
-} catch {
+} catch (err) {
 showToast("Thiết bị không hỗ trợ cảm biến nghiêng");
 }
 });
-// 6. Stage Multi-touch (Isolated between Grid & Pose to prevent conflict)
 const pointers = new Map();
 let activeGridNode = -1;
 let prevPinchDist = null;
@@ -1743,16 +1697,15 @@ prevPinchDist = null;
 };
 els.stage.addEventListener("pointerup", endPointer);
 els.stage.addEventListener("pointercancel", endPointer);
-// 7. Color Mood Sheet & Recipe
 function renderColorRecipe(moodKey) {
 const mood = MOOD_PRESETS[moodKey] || MOOD_PRESETS.clean_cafe;
 els.moodName.textContent = mood.name;
 els.recipeGrid.innerHTML = mood.recipe
-.map((r) => ⁠&lt;div class=&quot;recipe-item&quot;&gt;&lt;div class=&quot;recipe-label&quot;&gt;${r.k}&lt;/div&gt;&lt;div class=&quot;recipe-val&quot;&gt;${r.v}&lt;/div&gt;&lt;/div&gt;⁠)
+.map((r) => '<div class="recipe-item"><div class="recipe-label">' + r.k + '</div><div class="recipe-val">' + r.v + '</div></div>')
 .join("");
 }
 els.btnColorSheet.addEventListener("click", () => {
-renderColorRecipe(state.activeScenario?.mood || "clean_cafe");
+renderColorRecipe(state.activeScenario ? state.activeScenario.mood : "clean_cafe");
 els.colorSheet.classList.remove("hidden");
 });
 document.querySelectorAll("[data-close-sheet]").forEach((el) => {
@@ -1765,26 +1718,23 @@ applyVisualState();
 els.toggleWatermark.addEventListener("change", () => {
 state.watermark = els.toggleWatermark.checked;
 });
-// Snapshot Card Export
 els.btnSnapshot.addEventListener("click", () => {
 if (state.sourceType === "none") {
 showToast("Hãy bật Cam hoặc nạp ảnh trước khi lưu Thẻ nháp");
 return;
 }
-const moodKey = state.activeScenario?.mood || "clean_cafe";
+const moodKey = state.activeScenario ? state.activeScenario.mood : "clean_cafe";
 const filterCss = buildMediaFilter(state.ev, moodKey, state.moodPreview);
 cam.exportSnapshot({
 stageEl: els.stage,
 compCanvas: els.compCanvas,
-filterCss,
+filterCss: filterCss,
 scenario: state.activeScenario,
-state,
+state: state,
 authorText: APP_CONFIG.author
 });
 showToast("Đã xuất Thẻ nháp (Snapshot Card) ✓");
 });
-// 8. Load Scenarios Dynamically by Category
-const scenarioCache = new Map();
 function selectScenario(sc) {
 state.activeScenario = sc;
 state.zoom = sc.zoom || "1x";
@@ -1811,29 +1761,26 @@ b.classList.toggle("active", b.dataset.id === cat.id);
 });
 const list = SCENARIOS_BY_CAT[cat.id] || [];
 els.scenarioStrip.innerHTML = list
-.map(
-(sc) => ⁠&lt;button class=&quot;sc-card&quot; data-id=&quot;${sc.id}&quot; type=&quot;button&quot;&gt; &lt;div class=&quot;sc-name&quot;&gt;${sc.name}&lt;/div&gt; &lt;div class=&quot;sc-meta&quot;&gt;${sc.zoom} · EV ${sc.ev &gt; 0 ? &quot;+&quot; + sc.ev : sc.ev}&lt;/div&gt; &lt;/button&gt;⁠
-)
+.map((sc) => {
+const evStr = sc.ev > 0 ? "+" + sc.ev : String(sc.ev);
+return '<button class="sc-card" data-id="' + sc.id + '" type="button"><div class="sc-name">' + sc.name + '</div><div class="sc-meta">' + sc.zoom + ' · EV ' + evStr + '</div></button>';
+})
 .join("");
 els.scenarioStrip.querySelectorAll(".sc-card").forEach((card, i) => {
 card.addEventListener("click", () => selectScenario(list[i]));
 });
-if (list.length > 0) {
-selectScenario(list[0]);
-}
+if (list.length > 0) selectScenario(list[0]);
 }
 function initLibrary() {
 try {
 const cats = CATEGORIES;
 els.catTabs.innerHTML = cats
-.map((c) => ⁠&lt;button class=&quot;cat-btn&quot; data-id=&quot;${c.id}&quot; type=&quot;button&quot;&gt;${c.name}&lt;/button&gt;⁠)
+.map((c) => '<button class="cat-btn" data-id="' + c.id + '" type="button">' + c.name + '</button>')
 .join("");
 els.catTabs.querySelectorAll(".cat-btn").forEach((btn, i) => {
 btn.addEventListener("click", () => loadCategory(cats[i]));
 });
-if (cats.length > 0) {
-loadCategory(cats[0]);
-}
+if (cats.length > 0) loadCategory(cats[0]);
 } catch (err) {
 showToast("Lỗi tải kho kịch bản: " + err.message);
 }
