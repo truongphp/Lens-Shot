@@ -398,6 +398,11 @@ font-size: 11px;
 font-weight: 600;
 cursor: pointer;
 }
+.chip-pill.accent {
+background: var(--accent);
+color: #09090b;
+border-color: var(--accent);
+}
 /* EV Vertical Slider */
 .ev-rail {
 position: absolute;
@@ -810,8 +815,10 @@ font-variant-numeric: tabular-nums;
 <!-- Nút bật Cam nếu chưa mở hoặc đang xem ảnh tĩnh -->
 <div id="stage-top-pills" class="stage-top-pills">
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
-<button id="btn-back-live" class="chip-pill hidden" type="button">← Quay lại Cam</button>
-<button id="btn-reset-overlay" class="chip-pill" type="button">Reset khung</button>
+<button id="btn-back-live" class="chip-pill hidden" type="button">← Chụp lại</button>
+<button id="btn-save-photo" class="chip-pill accent hidden" type="button">Lưu ảnh</button>
+<button id="btn-save-card" class="chip-pill hidden" type="button">Lưu Thẻ nháp</button>
+<button id="btn-reset-overlay" class="chip-pill" type="button">Reset</button>
 </div>
 <!-- Thanh trượt dọc EV (Mép phải) -->
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
@@ -1103,6 +1110,23 @@ this.videoEl.classList.add("hidden");
 if (this.onStatus) this.onStatus("photo", "Đã nạp ảnh toàn cảnh");
 return this.photoEl;
 }
+captureFrame() {
+const sw = this.videoEl.videoWidth || 0;
+const sh = this.videoEl.videoHeight || 0;
+if (!sw || !sh) return false;
+const c = document.createElement("canvas");
+c.width = sw;
+c.height = sh;
+const ctx = c.getContext("2d");
+ctx.drawImage(this.videoEl, 0, 0, sw, sh);
+if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
+this.photoUrl = null;
+this.photoEl.src = c.toDataURL("image/jpeg", 0.94);
+this.photoEl.classList.remove("hidden");
+this.videoEl.classList.add("hidden");
+if (this.onStatus) this.onStatus("photo", "Đã chụp · Chỉnh EV/Màu rồi bấm Lưu nếu cần");
+return true;
+}
 backToLive() {
 this.photoEl.classList.add("hidden");
 this.videoEl.classList.remove("hidden");
@@ -1141,10 +1165,11 @@ sy = (sh - sHeight) / 2;
 ctx.drawImage(srcEl, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
 ctx.restore();
 }
+const pad = 34;
+if (opts.includeOverlay) {
 if (opts.compCanvas && opts.state.viewMode !== "pose") {
 ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
 }
-const pad = 34;
 const barH = 148;
 const grad = ctx.createLinearGradient(0, outH - barH - 40, 0, outH);
 grad.addColorStop(0, "rgba(9,9,11,0)");
@@ -1161,11 +1186,15 @@ ctx.fillText(title, pad, outH - 86);
 ctx.fillStyle = "#ffffff";
 ctx.font = "600 26px -apple-system, BlinkMacSystemFont, sans-serif";
 ctx.fillText(meta, pad, outH - 44);
+}
 if (opts.state.watermark) {
 ctx.textAlign = "right";
-ctx.fillStyle = "rgba(255,255,255,0.82)";
+ctx.fillStyle = "rgba(255,255,255,0.85)";
 ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
-ctx.fillText("LS · " + opts.authorText, outW - pad, outH - 44);
+ctx.shadowColor = "rgba(0,0,0,0.65)";
+ctx.shadowBlur = 8;
+ctx.fillText("LS · " + opts.authorText, outW - pad, outH - 36);
+ctx.shadowBlur = 0;
 ctx.textAlign = "left";
 }
 const link = document.createElement("a");
@@ -1424,6 +1453,8 @@ poseWidget: $("pose-widget"),
 poseSvg: $("pose-svg"),
 btnToggleCam: $("btn-toggle-cam"),
 btnBackLive: $("btn-back-live"),
+btnSavePhoto: $("btn-save-photo"),
+btnSaveCard: $("btn-save-card"),
 btnResetOverlay: $("btn-reset-overlay"),
 btnGyro: $("btn-gyro"),
 btnCleanView: $("btn-clean-view"),
@@ -1476,6 +1507,14 @@ function closeGate() {
 els.gate.classList.add("hidden");
 }
 els.btnOpenGate.addEventListener("click", openGate);
+async function bootstrapSensors(fromUserTap) {
+if (state.sourceType === "none") {
+cam.start();
+}
+if (!state.gyroEnabled) {
+await enableGyro(fromUserTap);
+}
+}
 els.btnSaveKey.addEventListener("click", () => {
 const val = els.inputKey.value.trim();
 if (!val) {
@@ -1486,11 +1525,13 @@ storage.setApiKey(val);
 syncKeyStatus();
 closeGate();
 showToast("Đã lưu API Key cục bộ ✓");
+bootstrapSensors(true);
 });
 els.btnSkipKey.addEventListener("click", () => {
 storage.markGateSkipped();
 closeGate();
-showToast("Đang dùng chế độ Offline / Dự phòng");
+showToast("Đang bật Camera & Cân bằng...");
+bootstrapSensors(true);
 });
 els.btnClearKey.addEventListener("click", () => {
 storage.clearApiKey();
@@ -1506,9 +1547,13 @@ if (type === "camera") {
 state.sourceType = "camera";
 els.btnToggleCam.textContent = "Tắt Cam";
 els.btnBackLive.classList.add("hidden");
+els.btnSavePhoto.classList.add("hidden");
+els.btnSaveCard.classList.add("hidden");
 } else if (type === "photo") {
 state.sourceType = "photo";
 els.btnBackLive.classList.remove("hidden");
+els.btnSavePhoto.classList.remove("hidden");
+els.btnSaveCard.classList.remove("hidden");
 }
 if (msg) showToast(msg);
 });
@@ -1625,30 +1670,36 @@ state.gyroGamma = e.gamma;
 state.gyroBeta = e.beta || 0;
 comp.render();
 }
+async function enableGyro(silentIfBlocked) {
+try {
+if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+const p = await DeviceOrientationEvent.requestPermission();
+if (p !== "granted") {
+if (!silentIfBlocked) showToast("Bạn đã từ chối quyền cảm biến");
+return false;
+}
+}
+state.gyroEnabled = true;
+window.addEventListener("deviceorientation", onDeviceOrient, true);
+els.btnGyro.classList.add("active");
+comp.render();
+return true;
+} catch (err) {
+if (!silentIfBlocked) showToast("Chạm nút cân bằng để bật thủy ngân");
+return false;
+}
+}
 els.btnGyro.addEventListener("click", async () => {
 if (state.gyroEnabled) {
 state.gyroEnabled = false;
 window.removeEventListener("deviceorientation", onDeviceOrient, true);
 els.btnGyro.classList.remove("active");
 comp.render();
-showToast("Đã tắt cân bằng Gyro");
+showToast("Đã tắt cân bằng thủy ngân");
 return;
 }
-try {
-if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-const p = await DeviceOrientationEvent.requestPermission();
-if (p !== "granted") {
-showToast("Bạn đã từ chối quyền cảm biến");
-return;
-}
-}
-state.gyroEnabled = true;
-window.addEventListener("deviceorientation", onDeviceOrient, true);
-els.btnGyro.classList.add("active");
-showToast("Đã bật cân bằng thủy ngân ✓");
-} catch (err) {
-showToast("Thiết bị không hỗ trợ cảm biến nghiêng");
-}
+const ok = await enableGyro(false);
+if (ok) showToast("Đã bật cân bằng thủy ngân ✓");
 });
 const pointers = new Map();
 let activeGridNode = -1;
@@ -1718,9 +1769,9 @@ applyVisualState();
 els.toggleWatermark.addEventListener("change", () => {
 state.watermark = els.toggleWatermark.checked;
 });
-els.btnSnapshot.addEventListener("click", () => {
+function saveCurrentImage(includeOverlay) {
 if (state.sourceType === "none") {
-showToast("Hãy bật Cam hoặc nạp ảnh trước khi lưu Thẻ nháp");
+showToast("Chưa có ảnh để lưu");
 return;
 }
 const moodKey = state.activeScenario ? state.activeScenario.mood : "clean_cafe";
@@ -1731,10 +1782,27 @@ compCanvas: els.compCanvas,
 filterCss: filterCss,
 scenario: state.activeScenario,
 state: state,
-authorText: APP_CONFIG.author
+authorText: APP_CONFIG.author,
+includeOverlay: includeOverlay
 });
-showToast("Đã xuất Thẻ nháp (Snapshot Card) ✓");
+showToast(includeOverlay ? "Đã lưu Thẻ nháp kèm bố cục ✓" : "Đã lưu ảnh ✓");
+}
+els.btnSnapshot.addEventListener("click", async () => {
+if (state.sourceType === "none") {
+await cam.start();
+return;
+}
+if (state.sourceType === "photo") {
+// Đang xem ảnh vừa chụp -> bấm lại nút chụp để quay về Cam chụp tiếp
+cam.backToLive();
+return;
+}
+// Đang ở Cam live -> Chụp và giữ lại xử lý trực tiếp trên web (chưa tự tải về)
+const ok = cam.captureFrame();
+if (!ok) showToast("Camera chưa sẵn sàng, thử lại sau 1 giây");
 });
+els.btnSavePhoto.addEventListener("click", () => saveCurrentImage(false));
+els.btnSaveCard.addEventListener("click", () => saveCurrentImage(true));
 function selectScenario(sc) {
 state.activeScenario = sc;
 state.zoom = sc.zoom || "1x";
@@ -1786,6 +1854,15 @@ showToast("Lỗi tải kho kịch bản: " + err.message);
 }
 }
 initLibrary();
+if (storage.getApiKey() || storage.hasSkippedGate()) {
+cam.start();
+// Trên iOS Safari, Gyro cần 1 cú chạm đầu tiên để hiện hộp thoại xin quyền
+const oneTapGyro = async () => {
+if (!state.gyroEnabled) await enableGyro(true);
+window.removeEventListener("pointerdown", oneTapGyro, true);
+};
+window.addEventListener("pointerdown", oneTapGyro, true);
+}
 </script>
 </body>
 </html>
