@@ -135,7 +135,8 @@ font-weight: 700;
 cursor: pointer;
 text-align: center;
 }
-.mini-tool:active {
+.mini-tool:active,
+.mini-tool.active {
 border-color: var(--accent);
 color: var(--accent);
 }
@@ -410,9 +411,15 @@ color: var(--accent);
 position: absolute;
 top: 10px;
 left: 10px;
-z-index: 10;
+right: 10px;
+z-index: 13;
 display: flex;
-gap: 6px;
+flex-wrap: wrap;
+gap: 5px;
+pointer-events: none;
+}
+.stage-top-pills > * {
+pointer-events: auto;
 }
 .chip-pill {
 background: var(--glass);
@@ -430,6 +437,16 @@ cursor: pointer;
 background: var(--accent);
 color: #09090b;
 border-color: var(--accent);
+}
+.chip-pill.ai-pill {
+background: linear-gradient(135deg, #f5c542 0%, #f59e0b 100%);
+color: #09090b;
+border-color: #f5c542;
+font-weight: 700;
+}
+.chip-pill.ai-pill.busy {
+opacity: 0.72;
+pointer-events: none;
 }
 /* EV Vertical Slider */
 .ev-rail {
@@ -471,7 +488,7 @@ color: var(--accent);
 /* Touch Lock Bar (Combo mode) */
 .touch-lock-bar {
 position: absolute;
-top: 10px;
+top: 44px;
 right: 10px;
 z-index: 12;
 display: flex;
@@ -838,6 +855,7 @@ font-variant-numeric: tabular-nums;
 <!-- Thanh điều khiển nhanh Tượng 3D (chỉ hiện khi có tượng) -->
 <div id="pose-tools" class="pose-tools hidden">
 <button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">Dáng ↻</button>
+<button id="btn-pose-gesture" class="mini-tool active" type="button" title="Đổi thao tác 1 ngón: Xoay 3D hoặc Kéo vị trí">1 ngón: Xoay</button>
 <button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">Lật ⇄</button>
 <button id="btn-pose-rot" class="mini-tool" type="button" title="Xoay 45°">+45°</button>
 <label class="mini-tool" for="input-glb" title="Nạp tượng .glb riêng">.GLB</label>
@@ -845,10 +863,11 @@ font-variant-numeric: tabular-nums;
 </div>
 <!-- Nút bật Cam nếu chưa mở hoặc đang xem ảnh tĩnh -->
 <div id="stage-top-pills" class="stage-top-pills">
+<button id="btn-ai-scan" class="chip-pill ai-pill" type="button" title="Quét cảnh bằng AI Gemini Vision">✦ Quét AI</button>
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
-<button id="btn-back-live" class="chip-pill hidden" type="button">← Chụp lại</button>
+<button id="btn-back-live" class="chip-pill hidden" type="button">← Lại</button>
 <button id="btn-save-photo" class="chip-pill accent hidden" type="button">Lưu ảnh</button>
-<button id="btn-save-card" class="chip-pill hidden" type="button">Lưu Thẻ nháp</button>
+<button id="btn-save-card" class="chip-pill hidden" type="button">Thẻ nháp</button>
 <button id="btn-reset-overlay" class="chip-pill" type="button">Reset</button>
 </div>
 <!-- Thanh trượt dọc EV (Mép phải) -->
@@ -979,9 +998,9 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "2.0.0-phase2-3d",
+version: "3.0.1-audited",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
-workerProxyUrl: "",
+workerProxyUrl: "/api/analyze",
 socials: [
 {
 id: "tiktok",
@@ -1025,6 +1044,7 @@ gyroBeta: 0,
 sourceType: "none",
 activeCategory: "cafe_food",
 activeScenario: null,
+poseGestureMode: "rotate",
 poseTransform: { x: 0, y: 0, scale: 1, rotY: 0, flipX: false }
 };
 // ================= MODULE 3: DATA (4 NHÓM · 16 KỊCH BẢN) =================
@@ -1306,26 +1326,26 @@ this.renderer.setPixelRatio(dpr);
 this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
 this.renderer.toneMappingExposure = 1.08;
 this.scene = new THREE.Scene();
-this.camera = new THREE.PerspectiveCamera(40, 3 / 4, 0.1, 40);
-this.camera.position.set(0, 0.25, 4.35);
-this.hemi = new THREE.HemisphereLight(0xffffff, 0x3b3b44, 0.95);
+this.camera = new THREE.PerspectiveCamera(38, 3 / 4, 0.1, 40);
+this.camera.position.set(0, 0.08, 4.75);
+this.hemi = new THREE.HemisphereLight(0xffffff, 0x2c2f3a, 1.05);
 this.scene.add(this.hemi);
-this.keyLight = new THREE.DirectionalLight(0xfff6e5, 1.75);
+this.keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85);
 this.keyLight.position.set(-2.4, 3.2, 2.8);
 this.scene.add(this.keyLight);
-this.rimLight = new THREE.DirectionalLight(0xdbeafe, 0.95);
-this.rimLight.position.set(2.2, 2.4, -3.2);
+this.rimLight = new THREE.DirectionalLight(0xc7dfff, 1.05);
+this.rimLight.position.set(2.4, 2.2, -3.2);
 this.scene.add(this.rimLight);
 this.stageRoot = new THREE.Group();
+this.stageRoot.position.y = 0.22;
 this.scene.add(this.stageRoot);
 this.plasterMat = new THREE.MeshPhysicalMaterial({
-color: 0xf4f4f6,
-roughness: 0.36,
-metalness: 0.04,
-clearcoat: 0.14,
-clearcoatRoughness: 0.38,
-transparent: true,
-opacity: 0.78
+color: 0xf5f4f0,
+roughness: 0.42,
+metalness: 0.02,
+clearcoat: 0.12,
+clearcoatRoughness: 0.45,
+transparent: false
 });
 this.buildSculptedRig();
 this.ready = true;
@@ -1391,13 +1411,13 @@ const buildArm = (side) => {
 const s = side === "L" ? -1 : 1;
 const shoulder = new THREE.Group();
 shoulder.position.set(s * 0.23, 0.27, 0);
-shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.066, 18, 18), m));
+shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 18, 18), m));
 shoulder.add(new THREE.Mesh(makeLathePart([
 [0.052, 0], [0.056, -0.10], [0.048, -0.24], [0.042, -0.32]
 ], 18), m));
 const forearm = new THREE.Group();
 forearm.position.set(0, -0.32, 0);
-forearm.add(new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 14), m));
+forearm.add(new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), m));
 forearm.add(new THREE.Mesh(makeLathePart([
 [0.044, 0], [0.042, -0.10], [0.032, -0.24], [0.026, -0.30]
 ], 16), m));
@@ -1416,13 +1436,13 @@ const buildLeg = (side) => {
 const s = side === "L" ? -1 : 1;
 const thigh = new THREE.Group();
 thigh.position.set(s * 0.108, -0.06, 0);
-thigh.add(new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 18), m));
+thigh.add(new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 18), m));
 thigh.add(new THREE.Mesh(makeLathePart([
 [0.088, 0], [0.092, -0.12], [0.076, -0.30], [0.058, -0.46]
 ], 20), m));
 const shin = new THREE.Group();
 shin.position.set(0, -0.47, 0);
-shin.add(new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 16), m));
+shin.add(new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), m));
 shin.add(new THREE.Mesh(makeLathePart([
 [0.056, 0], [0.062, -0.14], [0.048, -0.30], [0.036, -0.45]
 ], 18), m));
@@ -1464,6 +1484,11 @@ this.joints[k].rotation.set(j[0], j[1], j[2]);
 return pose.name;
 }
 nextPose() {
+if (this.customModel && this.stageRoot) {
+this.stageRoot.remove(this.customModel);
+this.customModel = null;
+if (this.rig) this.rig.visible = true;
+}
 const idx = (POSE_KEYS.indexOf(this.currentPoseKey) + 1) % POSE_KEYS.length;
 return this.applyPose(POSE_KEYS[idx], false);
 }
@@ -1506,7 +1531,8 @@ reject(err);
 }
 setVisible(v) {
 this.visible = Boolean(v);
-this.canvas.style.opacity = this.visible ? "1" : "0";
+const visAlpha = Math.min(0.95, Math.max(0.32, (this.opacityVal || 0.65) + 0.15));
+this.canvas.style.opacity = this.visible ? String(visAlpha) : "0";
 if (!this.ready) return;
 this.stageRoot.visible = this.visible;
 if (this.visible && (this.canvas.width === 0 || this.canvas.height === 0)) {
@@ -1515,14 +1541,16 @@ this.resize();
 }
 setOpacity(alpha) {
 this.opacityVal = alpha;
-if (!this.ready || !this.plasterMat) return;
-this.plasterMat.opacity = Math.min(0.95, Math.max(0.28, alpha + 0.12));
+if (this.visible) {
+const visAlpha = Math.min(0.95, Math.max(0.32, alpha + 0.15));
+this.canvas.style.opacity = String(visAlpha);
+}
 }
 syncTransform(t) {
 this.lastTransform = t;
 if (!this.ready || !this.stageRoot) return;
 const flip = t.flipX ? -1 : 1;
-this.stageRoot.position.set(t.x * 0.0075, -t.y * 0.0075, 0);
+this.stageRoot.position.set(t.x * 0.0075, 0.22 - t.y * 0.0075, 0);
 this.stageRoot.scale.set(t.scale * flip, t.scale, t.scale);
 this.stageRoot.rotation.y = t.rotY || 0;
 }
@@ -1684,7 +1712,10 @@ if (opts.compCanvas && opts.state.viewMode !== "pose") {
 ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
 }
 if (opts.glCanvas && opts.glCanvas.width > 0 && opts.glCanvas.height > 0 && opts.state.viewMode !== "composition") {
+ctx.save();
+ctx.globalAlpha = Math.min(0.95, Math.max(0.32, (opts.state.overlayOpacity || 0.65) + 0.15));
 ctx.drawImage(opts.glCanvas, 0, 0, outW, outH);
+ctx.restore();
 }
 const barH = 148;
 const grad = ctx.createLinearGradient(0, outH - barH - 40, 0, outH);
@@ -1716,7 +1747,9 @@ ctx.textAlign = "left";
 const link = document.createElement("a");
 link.download = "lens-shot-" + Date.now() + ".jpg";
 link.href = c.toDataURL("image/jpeg", 0.92);
+document.body.appendChild(link);
 link.click();
+link.remove();
 }
 }
 // ================= MODULE 7: COMPOSITION CANVAS 2D =================
@@ -1968,9 +2001,11 @@ compCanvas: $("comp-canvas"),
 glCanvas: $("gl-canvas"),
 poseTools: $("pose-tools"),
 btnPoseNext: $("btn-pose-next"),
+btnPoseGesture: $("btn-pose-gesture"),
 btnPoseFlip: $("btn-pose-flip"),
 btnPoseRot: $("btn-pose-rot"),
 inputGlb: $("input-glb"),
+btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
 btnBackLive: $("btn-back-live"),
 btnSavePhoto: $("btn-save-photo"),
@@ -2066,11 +2101,13 @@ const cam = new CameraController(els.video, els.photo, (type, msg) => {
 if (type === "camera") {
 state.sourceType = "camera";
 els.btnToggleCam.textContent = "Tắt Cam";
+els.btnToggleCam.classList.remove("hidden");
 els.btnBackLive.classList.add("hidden");
 els.btnSavePhoto.classList.add("hidden");
 els.btnSaveCard.classList.add("hidden");
 } else if (type === "photo") {
 state.sourceType = "photo";
+els.btnToggleCam.classList.add("hidden");
 els.btnBackLive.classList.remove("hidden");
 els.btnSavePhoto.classList.remove("hidden");
 els.btnSaveCard.classList.remove("hidden");
@@ -2230,13 +2267,16 @@ return;
 }
 const target = state.viewMode === "composition" ? "grid" : state.viewMode === "pose" ? "pose" : state.touchTarget;
 if (target === "lock") return;
-els.stage.setPointerCapture(e.pointerId);
+try { els.stage.setPointerCapture(e.pointerId); } catch (_) {}
 pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 prevPinchDist = null; prevPinchX = null;
 if (target === "grid" && pointers.size === 1) {
 activeGridNode = comp.hitTestNode(e.clientX, e.clientY);
 }
 });
+els.stage.addEventListener("touchmove", (e) => {
+if (!e.target.closest("input, .tip-strip")) e.preventDefault();
+}, { passive: false });
 els.stage.addEventListener("pointermove", (e) => {
 if (!pointers.has(e.pointerId)) return;
 const prev = pointers.get(e.pointerId);
@@ -2248,8 +2288,13 @@ if (target === "grid" && activeGridNode >= 0) {
 comp.moveNode(activeGridNode, e.clientX, e.clientY);
 } else if (target === "pose") {
 if (pointers.size === 1) {
+if (state.poseGestureMode === "rotate") {
+state.poseTransform.rotY = (state.poseTransform.rotY || 0) + dx * 0.015;
+state.poseTransform.y += dy * 0.6;
+} else {
 state.poseTransform.x += dx;
 state.poseTransform.y += dy;
+}
 } else if (pointers.size === 2) {
 const pts = Array.from(pointers.values());
 const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -2386,6 +2431,11 @@ els.btnPoseNext.addEventListener("click", () => {
 const poseName = mannequin.nextPose();
 showToast("Dáng 3D: " + poseName);
 });
+els.btnPoseGesture.addEventListener("click", () => {
+state.poseGestureMode = state.poseGestureMode === "rotate" ? "move" : "rotate";
+els.btnPoseGesture.textContent = state.poseGestureMode === "rotate" ? "1 ngón: Xoay" : "1 ngón: Kéo";
+showToast(state.poseGestureMode === "rotate" ? "1 ngón vuốt ngang để xoay 3D 360°" : "1 ngón kéo để đổi vị trí tượng");
+});
 els.btnPoseFlip.addEventListener("click", () => {
 state.poseTransform.flipX = !state.poseTransform.flipX;
 applyVisualState();
@@ -2406,6 +2456,208 @@ showToast("Lỗi đọc file .GLB");
 }
 e.target.value = "";
 });
+// ================= MODULE 9: GEMINI VISION AI (BYOK + WORKER PROXY) =================
+const AI_SYSTEM_PROMPT = [
+"Bạn là đạo diễn nhiếp ảnh iPhone chuyên nghiệp (Lens Shot by Văn Trường).",
+"Phân tích ảnh khung cảnh được gửi lên và trả về DUY NHẤT 1 JSON hợp lệ (không markdown, không giải thích ngoài JSON) theo đúng cấu trúc:",
+"{",
+'  "title": "Tên góc chụp tiếng Việt ngắn gọn tối đa 26 ký tự",',
+'  "zoom": "0.5x hoặc 1x hoặc 2x hoặc 3x",',
+'  "ratio": "3:4 hoặc 9:16 hoặc 1:1",',
+'  "ev": -0.3,',
+'  "mood": "clean_cafe hoặc moody_night hoặc y2k_flash hoặc golden_sunset hoặc silhouette_bold hoặc airy_japan",',
+'  "hasPerson": true,',
+'  "poseId": "stand_casual hoặc sit_ledge hoặc sit_cafe hoặc walk_candid hoặc high_angle hoặc silhouette_side hoặc back_horizon hoặc lean_wall hoặc douyin_chair hoặc fanho_stroll",',
+'  "composition": {',
+'    "type": "triangle hoặc thirds hoặc horizon hoặc vanishing hoặc portrait_box",',
+'    "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]',
+"  },",
+'  "tips": {',
+'    "cam": "Gợi ý ống kính, góc cầm máy và EV cụ thể cho cảnh này (<= 75 ký tự)",',
+'    "pose": "Gợi ý dáng mẫu hoặc vị trí đặt chủ thể cụ thể (<= 75 ký tự)",',
+'    "light": "Gợi ý ánh sáng, khóa nét hoặc bật/tắt Flash (<= 75 ký tự)"',
+"  }",
+"}",
+"Lưu ý: Nếu là cảnh đồ ăn/tĩnh vật không có người, đặt hasPerson=false và poseId=null. Nếu cảnh có không gian để người đứng/ngồi chụp, đặt hasPerson=true và chọn poseId phù hợp nhất."
+].join("\n");
+function captureCompactBase64(maxWidth) {
+const srcEl = state.sourceType === "photo" ? els.photo : els.video;
+const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
+const sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
+if (!sw || !sh) return null;
+const scale = Math.min(1, (maxWidth || 512) / sw);
+const w = Math.max(64, Math.round(sw * scale));
+const h = Math.max(64, Math.round(sh * scale));
+const c = document.createElement("canvas");
+c.width = w;
+c.height = h;
+const ctx = c.getContext("2d");
+ctx.drawImage(srcEl, 0, 0, w, h);
+const dataUrl = c.toDataURL("image/jpeg", 0.72);
+const idx = dataUrl.indexOf(",");
+return idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+}
+function extractJsonObject(rawText) {
+if (!rawText) throw new Error("AI trả về rỗng");
+const trimmed = rawText.trim();
+try {
+return JSON.parse(trimmed);
+} catch (_) {}
+const first = trimmed.indexOf("{");
+const last = trimmed.lastIndexOf("}");
+if (first >= 0 && last > first) {
+return JSON.parse(trimmed.slice(first, last + 1));
+}
+throw new Error("Không đọc được JSON từ AI");
+}
+function sanitizeAiScenario(raw) {
+const validZooms = ["0.5x", "1x", "2x", "3x"];
+const validRatios = ["3:4", "9:16", "1:1"];
+const validTypes = ["triangle", "thirds", "horizon", "vanishing", "portrait_box"];
+const evNum = typeof raw.ev === "number" && isFinite(raw.ev) ? Math.max(-2, Math.min(2, Math.round(raw.ev * 10) / 10)) : -0.2;
+const moodKey = MOOD_PRESETS[raw.mood] ? raw.mood : "clean_cafe";
+const hasPerson = Boolean(raw.hasPerson);
+const poseId = hasPerson ? (POSE_LIBRARY[raw.poseId] ? raw.poseId : "stand_casual") : null;
+const compType = raw.composition && validTypes.includes(raw.composition.type) ? raw.composition.type : "thirds";
+let nodes = Array.isArray(raw.composition && raw.composition.nodes) ? raw.composition.nodes : [];
+nodes = nodes
+.filter((n) => n && typeof n.x === "number" && typeof n.y === "number")
+.slice(0, 4)
+.map((n) => ({
+x: Math.min(0.92, Math.max(0.08, n.x)),
+y: Math.min(0.92, Math.max(0.08, n.y)),
+r: typeof n.r === "number" ? Math.min(0.16, Math.max(0.06, n.r)) : 0.09
+}));
+if (nodes.length === 0) {
+nodes = compType === "triangle"
+? [{ x: 0.5, y: 0.34, r: 0.09 }, { x: 0.3, y: 0.68, r: 0.09 }, { x: 0.7, y: 0.68, r: 0.09 }]
+: [{ x: 0.5, y: 0.52, r: 0.1 }];
+}
+return {
+id: "ai_live_" + Date.now(),
+name: "✦ " + String(raw.title || "Gợi ý AI").slice(0, 30),
+zoom: validZooms.includes(raw.zoom) ? raw.zoom : "1x",
+ratio: validRatios.includes(raw.ratio) ? raw.ratio : "3:4",
+ev: evNum,
+mood: moodKey,
+hasPerson: hasPerson,
+poseId: poseId,
+composition: { type: compType, nodes: nodes },
+tips: {
+cam: String((raw.tips && raw.tips.cam) || ("Cam " + (raw.zoom || "1x") + " · EV " + evNum)),
+pose: String((raw.tips && raw.tips.pose) || "Căn chủ thể theo khung sáng"),
+light: String((raw.tips && raw.tips.light) || "Khóa nét chủ thể trước khi chụp")
+}
+};
+}
+async function callGeminiDirect(apiKey, base64Jpeg) {
+const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+let lastErr = null;
+for (let i = 0; i < models.length; i++) {
+const url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(apiKey);
+const resp = await fetch(url, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+contents: [{
+parts: [
+{ text: AI_SYSTEM_PROMPT },
+{ inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
+]
+}],
+generationConfig: {
+temperature: 0.35,
+responseMimeType: "application/json"
+}
+})
+});
+if (resp.ok) {
+const data = await resp.json();
+const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : "";
+return extractJsonObject(text);
+}
+const errTxt = await resp.text().catch(() => "");
+lastErr = new Error("Gemini HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 80) : ""));
+if (resp.status === 400 || resp.status === 403) break;
+}
+throw lastErr || new Error("Không gọi được Gemini");
+}
+async function callWorkerProxy(base64Jpeg) {
+if (!APP_CONFIG.workerProxyUrl) throw new Error("Chưa cấu hình Proxy");
+const resp = await fetch(APP_CONFIG.workerProxyUrl, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+imageBase64: base64Jpeg,
+mimeType: "image/jpeg",
+prompt: AI_SYSTEM_PROMPT
+})
+});
+if (!resp.ok) {
+throw new Error("Proxy HTTP " + resp.status);
+}
+const data = await resp.json();
+if (data && data.result) return data.result;
+if (data && data.text) return extractJsonObject(data.text);
+return data;
+}
+let aiBusy = false;
+async function runAiSceneScan() {
+if (aiBusy) return;
+if (state.sourceType === "none") {
+showToast("Hãy bật Cam hoặc nạp ảnh trước khi Quét AI");
+return;
+}
+const b64 = captureCompactBase64(512);
+if (!b64) {
+showToast("Khung hình chưa sẵn sàng, thử lại sau 1 giây");
+return;
+}
+const userKey = storage.getApiKey();
+aiBusy = true;
+els.btnAiScan.classList.add("busy");
+els.btnAiScan.textContent = "Đang quét...";
+try {
+let rawJson = null;
+if (userKey) {
+try {
+rawJson = await callGeminiDirect(userKey, b64);
+} catch (directErr) {
+// Thử dự phòng qua Cloudflare Worker nếu có
+try {
+rawJson = await callWorkerProxy(b64);
+} catch () {
+throw directErr;
+}
+}
+} else {
+try {
+rawJson = await callWorkerProxy(b64);
+} catch () {
+showToast("Dán Gemini API Key miễn phí để dùng Quét AI");
+openGate();
+return;
+}
+}
+const aiScenario = sanitizeAiScenario(rawJson);
+selectScenario(aiScenario);
+if (aiScenario.hasPerson && state.viewMode === "composition") {
+state.viewMode = "combo";
+document.querySelectorAll(".mode-btn").forEach((b) => {
+b.classList.toggle("active", b.dataset.mode === "combo");
+});
+applyVisualState();
+}
+showToast("AI đã dựng bố cục & dáng ✓");
+} catch (err) {
+showToast("Lỗi Quét AI: " + (err.message || "Thử lại"));
+} finally {
+aiBusy = false;
+els.btnAiScan.classList.remove("busy");
+els.btnAiScan.textContent = "✦ Quét AI";
+}
+}
+els.btnAiScan.addEventListener("click", runAiSceneScan);
 initLibrary();
 if (storage.getApiKey() || storage.hasSkippedGate()) {
 cam.start();
