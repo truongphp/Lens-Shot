@@ -145,30 +145,6 @@ color: var(--accent);
 .app-main.clean-mode .pose-tools {
 display: none !important;
 }
-.pose-widget {
-position: absolute;
-width: 150px;
-display: flex;
-flex-direction: column;
-align-items: center;
-transform-origin: center center;
-opacity: 0.72;
-}
-.pose-svg {
-width: 100%;
-height: auto;
-filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55));
-}
-.pose-tag {
-margin-top: 2px;
-font-size: 10px;
-font-weight: 600;
-color: var(--accent);
-background: rgba(9, 9, 11, 0.72);
-padding: 2px 7px;
-border-radius: 999px;
-border: 1px solid rgba(245, 197, 66, 0.35);
-}
 .bottom-dock {
 flex: 0 0 auto;
 background: var(--bg);
@@ -490,7 +466,7 @@ color: var(--accent);
 /* Touch Lock Bar (Combo mode) */
 .touch-lock-bar {
 position: absolute;
-top: 44px;
+top: 10px;
 right: 10px;
 z-index: 12;
 display: flex;
@@ -613,67 +589,7 @@ font-size: 11px;
 font-weight: 600;
 cursor: pointer;
 }
-/* Bottom Dock */
-.cat-tabs {
-display: flex;
-gap: 6px;
-overflow-x: auto;
-scrollbar-width: none;
-}
-.cat-tabs::-webkit-scrollbar { display: none; }
-.cat-btn {
-flex: 0 0 auto;
-border: 1px solid var(--border);
-background: var(--surface);
-color: var(--muted);
-border-radius: 999px;
-padding: 5px 11px;
-font-size: 11px;
-font-weight: 600;
-cursor: pointer;
-}
-.cat-btn.active {
-background: var(--surface-2);
-color: var(--accent);
-border-color: rgba(245, 197, 66, 0.5);
-}
-.scenario-strip {
-display: flex;
-gap: 7px;
-overflow-x: auto;
-scrollbar-width: none;
-padding-bottom: 2px;
-}
-.scenario-strip::-webkit-scrollbar { display: none; }
-.sc-card {
-flex: 0 0 auto;
-min-width: 118px;
-max-width: 136px;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 7px 9px;
-text-align: left;
-color: var(--text);
-cursor: pointer;
-}
-.sc-card.active {
-border-color: var(--accent);
-background: rgba(245, 197, 66, 0.12);
-}
-.sc-name {
-font-size: 11px;
-font-weight: 700;
-white-space: nowrap;
-overflow: hidden;
-text-overflow: ellipsis;
-}
-.sc-meta {
-font-size: 10px;
-color: var(--muted);
-margin-top: 2px;
-white-space: nowrap;
-}
+/* Bottom Dock (iOS Pro Hardware) */
 .shutter-row {
 display: flex;
 align-items: center;
@@ -798,6 +714,141 @@ color: var(--accent);
 margin-top: 2px;
 font-variant-numeric: tabular-nums;
 }
+/* === v5.0 iOS PRO HARDWARE & UIVERSE TACTILE STYLES === */
+.mode-switch, .lens-group, .touch-lock-bar {
+background: #0c0c0f;
+border: 1px solid rgba(255, 255, 255, 0.08);
+box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.mode-btn, .lens-btn, .lock-btn {
+transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.mode-btn.active, .lens-btn.active {
+background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
+color: #09090b;
+box-shadow: 0 2px 8px rgba(245, 197, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.lock-btn.active {
+background: linear-gradient(180deg, #27272e 0%, #1b1b20 100%);
+color: #ffffff;
+box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.chip-pill, .mini-tool, .mini-pill, .icon-btn, .icon-pill {
+background: linear-gradient(180deg, rgba(32, 32, 38, 0.88) 0%, rgba(18, 18, 22, 0.92) 100%);
+border: 1px solid rgba(255, 255, 255, 0.11);
+box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.chip-pill:active, .mini-tool:active, .mini-pill:active, .icon-btn:active, .dock-btn:active {
+transform: scale(0.94);
+}
+.chip-pill.accent, .chip-pill.ai-pill {
+background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
+color: #09090b;
+border-color: rgba(255, 232, 163, 0.65);
+box-shadow: 0 4px 14px rgba(245, 197, 66, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+font-weight: 700;
+}
+.chip-pill.active {
+border-color: var(--accent);
+color: var(--accent);
+}
+.ev-rail {
+background: linear-gradient(180deg, rgba(22, 22, 28, 0.88) 0%, rgba(12, 12, 15, 0.92) 100%);
+border: 1px solid rgba(255, 255, 255, 0.1);
+box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.ev-readout {
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-size: 10px;
+}
+.tip-strip {
+background: linear-gradient(180deg, rgba(20, 20, 26, 0.86) 0%, rgba(11, 11, 14, 0.92) 100%);
+border: 1px solid rgba(255, 255, 255, 0.11);
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.tip-body {
+display: grid;
+gap: 3px;
+}
+.tip-line {
+display: flex;
+align-items: flex-start;
+gap: 6px;
+}
+.tip-badge {
+flex: 0 0 auto;
+font-size: 9px;
+font-weight: 700;
+letter-spacing: 0.3px;
+text-transform: uppercase;
+color: var(--accent);
+background: rgba(245, 197, 66, 0.12);
+border: 1px solid rgba(245, 197, 66, 0.28);
+border-radius: 5px;
+padding: 1px 5px;
+margin-top: 1px;
+}
+.post-action-bar {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+flex-wrap: nowrap;
+padding: 0 2px 2px;
+}
+.post-action-bar .chip-pill {
+flex: 1 1 0;
+padding: 7px 6px;
+font-size: 11px;
+white-space: nowrap;
+}
+/* Tactile Pro Shutter + Conic AI Scanning Ring */
+.shutter-btn {
+position: relative;
+width: 60px;
+height: 60px;
+border-radius: 50%;
+border: 2.5px solid rgba(255, 255, 255, 0.92);
+background: radial-gradient(circle at 30% 30%, #27272e, #09090b);
+padding: 4px;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(0, 0, 0, 0.8);
+transition: transform 0.12s ease;
+}
+.shutter-btn:active {
+transform: scale(0.93);
+}
+.shutter-inner {
+background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.shutter-btn.scanning {
+border-color: transparent;
+}
+.shutter-btn.scanning::before {
+content: "";
+position: absolute;
+inset: -3px;
+border-radius: 50%;
+background: conic-gradient(from 0deg, #f5c542, rgba(245, 197, 66, 0.1) 65%, #f5c542);
+-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+animation: ls-spin 0.85s linear infinite;
+}
+.shutter-btn.scanning .shutter-inner {
+background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
+transform: scale(0.84);
+}
+@keyframes ls-spin {
+to { transform: rotate(360deg); }
+}
+.app-main.clean-mode .post-action-bar {
+display: none !important;
+}
 </style>
 </head>
 <body>
@@ -856,26 +907,31 @@ font-variant-numeric: tabular-nums;
 <canvas id="gl-canvas" class="gl-canvas"></canvas>
 <!-- Thanh điều khiển nhanh Tượng 3D (chỉ hiện khi có tượng) -->
 <div id="pose-tools" class="pose-tools hidden">
-<button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">Dáng ↻</button>
+<button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+<span>Dáng</span>
+</button>
 <button id="btn-pose-gesture" class="mini-tool active" type="button" title="Đổi thao tác 1 ngón: Xoay 3D hoặc Kéo vị trí">1 ngón: Xoay</button>
-<button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">Lật ⇄</button>
+<button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+<span>Lật</span>
+</button>
 <button id="btn-pose-rot" class="mini-tool" type="button" title="Xoay 45°">+45°</button>
 <label class="mini-tool" for="input-glb" title="Nạp tượng .glb riêng">.GLB</label>
 <input id="input-glb" type="file" accept=".glb,.gltf" class="hidden" />
 </div>
-<!-- Nút bật Cam nếu chưa mở hoặc đang xem ảnh tĩnh -->
+<!-- Thanh góc trên tối giản (chỉ giữ nút điều khiển nhẹ) -->
 <div id="stage-top-pills" class="stage-top-pills">
-<button id="btn-ai-scan" class="chip-pill ai-pill" type="button" title="Quét cảnh bằng AI Gemini Vision">✦ Quét AI</button>
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
-<button id="btn-back-live" class="chip-pill hidden" type="button">← Lại</button>
-<button id="btn-zoom-spot" class="chip-pill hidden" type="button">Phóng góc đẹp</button>
-<button id="btn-save-photo" class="chip-pill accent hidden" type="button">Lưu ảnh</button>
-<button id="btn-save-card" class="chip-pill hidden" type="button">Thẻ nháp</button>
+<button id="btn-ai-scan" class="chip-pill ai-pill hidden" type="button" title="Quét lại bằng AI">
+<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+<span>Quét lại</span>
+</button>
 <button id="btn-reset-overlay" class="chip-pill" type="button">Reset</button>
 </div>
 <!-- Thanh trượt dọc EV (Mép phải) -->
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
-<span class="ev-sun">☀</span>
+<span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
 <input id="ev-slider" class="ev-slider" type="range" min="-2" max="2" step="0.1" value="0" orient="vertical" />
 <span id="ev-readout" class="ev-readout">0.0</span>
 </aside>
@@ -894,10 +950,10 @@ font-variant-numeric: tabular-nums;
 <button id="btn-tip-toggle" class="tip-toggle" type="button">Thu gọn</button>
 </div>
 <div id="tip-body" class="tip-body">
-<div><b>Máy & Góc:</b> <span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
-<div><b>Di chuyển:</b> <span id="tip-move">AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy</span></div>
-<div><b>Tạo dáng:</b> <span id="tip-pose">Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người</span></div>
-<div><b>Ánh sáng:</b> <span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
+<div class="tip-line"><span class="tip-badge">Máy</span><span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
+<div class="tip-line"><span class="tip-badge">Hướng</span><span id="tip-move">AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy</span></div>
+<div class="tip-line"><span class="tip-badge">Dáng</span><span id="tip-pose">Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người</span></div>
+<div class="tip-line"><span class="tip-badge">Sáng</span><span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
 </div>
 </div>
 <!-- Hàng chọn tiêu cự 0.5x–3x, tỷ lệ, opacity -->
@@ -919,6 +975,12 @@ font-variant-numeric: tabular-nums;
 </section>
 <!-- Cụm đáy siêu gọn (Chỉ giữ Thư viện · Nút chụp tự Quét AI · Màu iPhone) -->
 <footer class="bottom-dock">
+<div id="post-action-bar" class="post-action-bar hidden">
+<button id="btn-back-live" class="chip-pill" type="button">← Chụp lại</button>
+<button id="btn-zoom-spot" class="chip-pill" type="button">Phóng góc đẹp</button>
+<button id="btn-save-photo" class="chip-pill accent" type="button">Lưu ảnh</button>
+<button id="btn-save-card" class="chip-pill" type="button">Thẻ nháp</button>
+</div>
 <div class="shutter-row">
 <label class="dock-btn" for="input-library" title="Nạp ảnh toàn cảnh từ Thư viện">
 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
@@ -1000,7 +1062,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "4.1.0-smart-crop",
+version: "5.0.0-ios-pro",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -1050,9 +1112,6 @@ zoomedToSpot: false,
 poseGestureMode: "rotate",
 poseTransform: { x: 0, y: 0, scale: 1, rotY: 0, flipX: false }
 };
-// ================= MODULE 3: DATA (4 NHÓM · 16 KỊCH BẢN) =================
-const CATEGORIES = [{"id": "cafe_food", "name": "Cà phê & Đồ ăn", "file": "./data/scenarios/cafe_food.json"}, {"id": "night_street", "name": "Đêm & Đèn đường", "file": "./data/scenarios/night_street.json"}, {"id": "sunset_beach", "name": "Hoàng hôn · Biển · Núi", "file": "./data/scenarios/sunset_beach.json"}, {"id": "street_portrait", "name": "Phố · Góc rộng · Gen Z", "file": "./data/scenarios/street_portrait.json"}];
-const SCENARIOS_BY_CAT = {"cafe_food": [{"id": "cafe_tri_3", "name": "Tam giác 3 món", "zoom": "3x", "ratio": "3:4", "ev": -0.4, "mood": "clean_cafe", "hasPerson": false, "poseId": null, "composition": {"type": "triangle", "nodes": [{"x": 0.7, "y": 0.34, "r": 0.11}, {"x": 0.28, "y": 0.62, "r": 0.09}, {"x": 0.44, "y": 0.72, "r": 0.09}]}, "tips": {"cam": "Cam 2x–3x · 3:4 · EV -0.4 · Góc chéo 45°", "pose": "Đặt ly cao ở đỉnh trên phải, 2 đĩa bánh thấp hơn ở đáy trái", "light": "Đặt bàn cạnh cửa sổ đón sáng ngang, tắt Flash hoàn toàn"}}, {"id": "cafe_one_cup", "name": "1 ly cạnh cửa sổ", "zoom": "2x", "ratio": "3:4", "ev": -0.3, "mood": "clean_cafe", "hasPerson": false, "poseId": null, "composition": {"type": "thirds", "nodes": [{"x": 0.66, "y": 0.56, "r": 0.12}]}, "tips": {"cam": "Cam 2x · Chân dung f/2.8–f/4 · EV -0.3", "pose": "Đặt ly ở giao điểm 1/3 phải, chừa khoảng thở bóng nắng bên trái", "light": "Ánh sáng xiên từ cửa sổ tạo khối cho bọt kem và mặt bàn gỗ"}}, {"id": "cafe_flatlay", "name": "Flatlay 90° toàn bàn", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "airy_japan", "hasPerson": false, "poseId": null, "composition": {"type": "triangle", "nodes": [{"x": 0.32, "y": 0.32, "r": 0.1}, {"x": 0.7, "y": 0.44, "r": 0.11}, {"x": 0.42, "y": 0.74, "r": 0.1}]}, "tips": {"cam": "Cam 1x (tránh 0.5x méo đĩa) · Góc thẳng 90° từ trên xuống", "pose": "Bật Gyro căn thật phẳng, đưa nhẹ 1 bàn tay cầm ly từ mép dưới", "light": "Đứng lệch nguồn sáng để thân người không đổ bóng lên đồ ăn"}}, {"id": "cafe_sit_window", "name": "Ngồi bàn cầm ly", "zoom": "2x", "ratio": "3:4", "ev": 0.2, "mood": "airy_japan", "hasPerson": true, "poseId": "sit_cafe", "composition": {"type": "portrait_box", "nodes": [{"x": 0.52, "y": 0.54}]}, "tips": {"cam": "Cam 2x · 3:4 · EV +0.2 · Ngang tầm mắt người ngồi", "pose": "Nghiêng vai 30°, một tay chạm nhẹ quai ly, mắt nhìn ra cửa sổ", "light": "Đón sáng mềm từ cửa sổ bên cạnh để da sáng mịn tự nhiên"}}], "night_street": [{"id": "night_lamp_lead", "name": "Đèn đường Moody", "zoom": "2x", "ratio": "3:4", "ev": -0.8, "mood": "moody_night", "hasPerson": true, "poseId": "walk_candid", "composition": {"type": "vanishing", "nodes": [{"x": 0.54, "y": 0.4}, {"x": 0.36, "y": 0.64}]}, "tips": {"cam": "Cam 2x · Night Mode / Chân dung · EV -0.8 · Tắt Flash", "pose": "Bước chậm lệch 1/3 trái, ngoái đầu nhẹ, đứng yên 1s khi bấm", "light": "Lấy đèn đường/biển neon chiếu xiên tạo viền sáng vai và tóc"}}, {"id": "night_y2k_flash", "name": "Flash Đêm Y2K (CCD)", "zoom": "1x", "ratio": "3:4", "ev": -0.3, "mood": "y2k_flash", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "portrait_box", "nodes": [{"x": 0.5, "y": 0.52}]}, "tips": {"cam": "Cam 1x · Bật FLASH ON · 3:4 · EV -0.3", "pose": "Đứng cách máy ~1.2m, tay che nhẹ hoặc cầm phụ kiện, nhìn lệch cam", "light": "Chọn nền phía sau thật tối để Flash đánh bật chủ thể đúng chất CCD"}}, {"id": "night_neon_back", "name": "Ngược sáng biển Neon", "zoom": "2x", "ratio": "9:16", "ev": -1.0, "mood": "moody_night", "hasPerson": true, "poseId": "lean_wall", "composition": {"type": "thirds", "nodes": [{"x": 0.64, "y": 0.55}]}, "tips": {"cam": "Cam 2x · 9:16 · EV -1.0 (giữ chữ Neon không bị cháy trắng)", "pose": "Đứng nghiêng 45° lệch phải, để ánh đèn hắt viền sống mũi và tóc", "light": "Chạm khóa nét vào biển đèn sáng rồi kéo mặt trời xuống"}}, {"id": "night_wide_city", "name": "Phố đêm góc rộng", "zoom": "0.5x", "ratio": "9:16", "ev": -0.6, "mood": "moody_night", "hasPerson": false, "poseId": null, "composition": {"type": "vanishing", "nodes": [{"x": 0.5, "y": 0.46}]}, "tips": {"cam": "Cam 0.5x · 9:16 · EV -0.6 · Tựa khuỷu tay giữ chắc máy", "pose": "Đặt điểm tụ hàng đèn/con đường vào tâm, bật cân bằng Gyro", "light": "Giảm EV để trời đêm đen sâu và ánh đèn xe không bị loang"}}], "sunset_beach": [{"id": "sunset_silhouette", "name": "Hoàng hôn Silhouette", "zoom": "2x", "ratio": "3:4", "ev": -1.3, "mood": "silhouette_bold", "hasPerson": true, "poseId": "silhouette_side", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.68}, {"x": 0.38, "y": 0.56}]}, "tips": {"cam": "Cam 2x · 3:4 · EV -1.3 (tắt HDR để lấy bóng đen đặc)", "pose": "Đứng nghiêng hẳn góc mặt cho rõ mũi/cằm, tách tay khỏi thân người", "light": "Đứng chắn giữa máy và mặt trời lặn để tạo viền sáng quanh tóc"}}, {"id": "sunrise_beach_13", "name": "Bình minh biển 1/3", "zoom": "1x", "ratio": "3:4", "ev": -0.6, "mood": "golden_sunset", "hasPerson": true, "poseId": "walk_candid", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.66}, {"x": 0.66, "y": 0.62}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.6 · Bật cân bằng Gyro thẳng mép biển", "pose": "Bước dọc mép nước lệch 1/3 phải, ưu tiên 2/3 khung trên cho mây trời", "light": "Nắng bình minh dịu — giữ EV âm nhẹ để màu hồng/cam không bị bạc"}}, {"id": "mountain_wide", "name": "Núi & Khoảng âm 0.5x", "zoom": "0.5x", "ratio": "9:16", "ev": -0.3, "mood": "golden_sunset", "hasPerson": true, "poseId": "back_horizon", "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.62}, {"x": 0.32, "y": 0.72}]}, "tips": {"cam": "Cam 0.5x · 9:16 · EV -0.3 · Hạ máy thấp ngang đầu gối", "pose": "Người nhỏ ở góc 1/3 dưới, quay lưng nhìn núi để tạo cảm giác hùng vĩ", "light": "Chụp nắng xiên sáng sớm hoặc chiều muộn để dãy núi có khối sáng tối"}}, {"id": "water_mirror", "name": "Phản chiếu mặt nước 1/2", "zoom": "1x", "ratio": "3:4", "ev": -0.7, "mood": "golden_sunset", "hasPerson": false, "poseId": null, "composition": {"type": "horizon", "nodes": [{"x": 0.5, "y": 0.5}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.7 · Hạ máy sát mặt nước", "pose": "Khóa đường chân trời đúng giữa khung 1/2 để nhân đôi bầu trời", "light": "Kéo EV xuống giữ màu hoàng hôn đậm cả trên trời lẫn bóng nước"}}], "street_portrait": [{"id": "storefront_kr", "name": "Mặt tiền quán (Style Hàn)", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "clean_cafe", "hasPerson": true, "poseId": "stand_casual", "composition": {"type": "portrait_box", "nodes": [{"x": 0.5, "y": 0.56}]}, "tips": {"cam": "Cam 1x–1.3x · 3:4 · EV -0.2 · Hạ máy ngang ngực", "pose": "Chân chạm gần vạch vàng đáy khung, mắt nhìn lệch sang bên tự nhiên", "light": "Đứng dưới bóng râm mái hiên, tránh nắng gắt đổ bóng hốc mắt"}}, {"id": "genz_high_05", "name": "Góc cao 0.5x (Gen Z)", "zoom": "0.5x", "ratio": "3:4", "ev": 0.0, "mood": "airy_japan", "hasPerson": true, "poseId": "high_angle", "composition": {"type": "thirds", "nodes": [{"x": 0.56, "y": 0.52}]}, "tips": {"cam": "Cam 0.5x · Cầm máy cao hơn đầu, nghiêng nhẹ xuống ~20°", "pose": "Đứng lệch tâm, 1 chân bước lên trước, tay cầm túi/ly, nhìn lệch", "light": "Khóa nét vào mặt trước khi nâng máy để không bị chói trán"}}, {"id": "ledge_long_legs", "name": "Ngồi bậc thềm hack chân", "zoom": "1x", "ratio": "3:4", "ev": -0.2, "mood": "clean_cafe", "hasPerson": true, "poseId": "sit_ledge", "composition": {"type": "triangle", "nodes": [{"x": 0.62, "y": 0.36, "r": 0.08}, {"x": 0.78, "y": 0.62, "r": 0.08}, {"x": 0.24, "y": 0.86, "r": 0.09}]}, "tips": {"cam": "Cam 1x · 3:4 · EV -0.2 · Hạ máy ngang mặt bậc thềm", "pose": "Duỗi chéo chân về góc dưới trái, tay sau chống nhẹ mép đá, thẳng lưng", "light": "Nắng nhẹ chếch bên tạo khối chân và hậu cảnh kiến trúc phía sau"}}, {"id": "fanho_shadow", "name": "Khung hẻm bóng đổ (Fan Ho)", "zoom": "2x", "ratio": "3:4", "ev": -1.0, "mood": "moody_night", "hasPerson": true, "poseId": "fanho_stroll", "composition": {"type": "vanishing", "nodes": [{"x": 0.5, "y": 0.44}, {"x": 0.5, "y": 0.66}]}, "tips": {"cam": "Cam 2x–3x · 3:4 · EV -1.0 (tăng tương phản mảng sáng-tối)", "pose": "Đặt người nhỏ đứng đúng vệt nắng cắt ngang hẻm hoặc cầu thang", "light": "Chụp lúc nắng xiên thấp (7–8h sáng hoặc 16–17h chiều) cho bóng dài"}}]};
 // ================= MODULE 4: COLOR MOOD & IPHONE RECIPE =================
 const MOOD_PRESETS = {
 clean_cafe: {
@@ -1706,6 +1765,25 @@ sx = (sw - sWidth) / 2;
 sHeight = sw / dstRatio;
 sy = (sh - sHeight) / 2;
 }
+const cb = opts.state.zoomedToSpot && opts.scenario ? opts.scenario.cropBox : null;
+if (cb && typeof cb.w === "number") {
+const subX = sx + cb.x * sWidth;
+const subY = sy + cb.y * sHeight;
+const subW = Math.max(32, cb.w * sWidth);
+const subH = Math.max(32, cb.h * sHeight);
+const cx = subX + subW / 2;
+const cy = subY + subH / 2;
+let cropW = subW;
+let cropH = cropW / dstRatio;
+if (cropH > subH) {
+cropH = subH;
+cropW = cropH * dstRatio;
+}
+sx = Math.max(0, Math.min(sw - cropW, cx - cropW / 2));
+sy = Math.max(0, Math.min(sh - cropH, cy - cropH / 2));
+sWidth = cropW;
+sHeight = cropH;
+}
 ctx.drawImage(srcEl, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
 ctx.restore();
 }
@@ -1878,7 +1956,7 @@ ctx.moveTo(r.x + r.w - b, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.line
 ctx.stroke();
 ctx.fillStyle = "rgba(245, 197, 66, 0.92)";
 ctx.font = "700 10px -apple-system, sans-serif";
-ctx.fillText("✦ VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, Math.max(12, r.y - 6));
+ctx.fillText("VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, Math.max(12, r.y - 6));
 }
 ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
 ctx.lineWidth = 0.8;
@@ -2040,6 +2118,7 @@ btnPoseRot: $("btn-pose-rot"),
 inputGlb: $("input-glb"),
 btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
+postActionBar: $("post-action-bar"),
 btnBackLive: $("btn-back-live"),
 btnZoomSpot: $("btn-zoom-spot"),
 btnSavePhoto: $("btn-save-photo"),
@@ -2135,21 +2214,17 @@ if (type === "camera") {
 state.sourceType = "camera";
 els.btnToggleCam.textContent = "Tắt Cam";
 els.btnToggleCam.classList.remove("hidden");
+els.btnAiScan.classList.add("hidden");
+els.postActionBar.classList.add("hidden");
 state.zoomedToSpot = false;
 els.photo.style.transform = "";
-els.btnBackLive.classList.add("hidden");
-els.btnZoomSpot.classList.add("hidden");
-els.btnSavePhoto.classList.add("hidden");
-els.btnSaveCard.classList.add("hidden");
+els.photo.style.transformOrigin = "center center";
 } else if (type === "photo") {
 state.sourceType = "photo";
 els.btnToggleCam.classList.add("hidden");
-els.btnBackLive.classList.remove("hidden");
-els.btnSavePhoto.classList.remove("hidden");
-els.btnSaveCard.classList.remove("hidden");
-if (state.activeScenario && state.activeScenario.cropBox) {
-els.btnZoomSpot.classList.remove("hidden");
-}
+els.btnAiScan.classList.remove("hidden");
+els.postActionBar.classList.remove("hidden");
+els.btnZoomSpot.classList.toggle("hidden", !(state.activeScenario && state.activeScenario.cropBox));
 }
 if (msg) showToast(msg);
 });
@@ -2185,19 +2260,19 @@ e.target.value = "";
 function applySpotZoom() {
 const cb = state.activeScenario && state.activeScenario.cropBox;
 if (!state.zoomedToSpot || !cb || state.sourceType !== "photo") {
+els.photo.style.transformOrigin = "center center";
 els.photo.style.transform = "";
 els.btnZoomSpot.classList.remove("active");
 els.btnZoomSpot.textContent = "Phóng góc đẹp";
 return;
 }
 const scale = Math.min(3.2, Math.max(1.25, 0.88 / Math.max(0.28, cb.w)));
-const cx = cb.x + cb.w * 0.5;
-const cy = cb.y + cb.h * 0.5;
-const tx = (0.5 - cx) * 100;
-const ty = (0.5 - cy) * 100;
-els.photo.style.transform = "scale(" + scale.toFixed(2) + ") translate(" + tx.toFixed(1) + "%, " + ty.toFixed(1) + "%)";
+const ox = Math.min(98, Math.max(2, (cb.x + cb.w * 0.5) * 100));
+const oy = Math.min(98, Math.max(2, (cb.y + cb.h * 0.5) * 100));
+els.photo.style.transformOrigin = ox.toFixed(1) + "% " + oy.toFixed(1) + "%";
+els.photo.style.transform = "scale(" + scale.toFixed(2) + ")";
 els.btnZoomSpot.classList.add("active");
-els.btnZoomSpot.textContent = "Xem toàn cảnh";
+els.btnZoomSpot.textContent = "Toàn cảnh";
 }
 function applyVisualState() {
 const moodKey = state.activeScenario ? state.activeScenario.mood : "clean_cafe";
@@ -2598,7 +2673,7 @@ cropBox = { x: 0.18, y: 0.16, w: 0.64, h: 0.68 };
 }
 return {
 id: "ai_live_" + Date.now(),
-name: "✦ " + String(raw.title || "Gợi ý AI").slice(0, 30),
+name: String(raw.title || "Gợi ý AI").slice(0, 30),
 zoom: validZooms.includes(raw.zoom) ? raw.zoom : "2x",
 ratio: validRatios.includes(raw.ratio) ? raw.ratio : "3:4",
 ev: evNum,
@@ -2739,8 +2814,8 @@ return;
 const userKey = storage.getApiKey();
 aiBusy = true;
 els.btnAiScan.classList.add("busy");
-els.btnAiScan.textContent = "Đang quét...";
-els.tipTitle.textContent = "✦ AI đang phân tích khung cảnh...";
+els.btnSnapshot.classList.add("scanning");
+els.tipTitle.textContent = "Đang phân tích vùng đẹp nhất...";
 try {
 let rawJson = null;
 if (userKey) {
@@ -2780,7 +2855,7 @@ showToast("Lỗi Quét AI: " + (err.message || "Thử lại"));
 } finally {
 aiBusy = false;
 els.btnAiScan.classList.remove("busy");
-els.btnAiScan.textContent = "✦ Quét lại";
+els.btnSnapshot.classList.remove("scanning");
 }
 }
 els.btnAiScan.addEventListener("click", runAiSceneScan);
