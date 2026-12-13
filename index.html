@@ -818,6 +818,112 @@ color: var(--accent-ink);
 border-color: transparent;
 padding: 0 13px;
 }
+.quick-settings {
+position: absolute;
+top: 10px;
+right: 10px;
+z-index: 35;
+width: 212px;
+padding: 10px;
+border-radius: 16px;
+background: rgba(14, 15, 20, 0.92);
+border: 1px solid rgba(255, 255, 255, 0.14);
+backdrop-filter: blur(22px);
+-webkit-backdrop-filter: blur(22px);
+box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+display: flex;
+flex-direction: column;
+gap: 8px;
+transform-origin: top right;
+transition: transform 0.22s var(--spring), opacity 0.18s ease;
+}
+.quick-settings.hidden {
+display: none !important;
+}
+.qs-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+font-size: 12px;
+color: rgba(255, 255, 255, 0.82);
+}
+.qs-actions {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 6px;
+padding-top: 4px;
+border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.qs-btn {
+height: 30px;
+border-radius: 10px;
+border: 1px solid rgba(255, 255, 255, 0.12);
+background: rgba(255, 255, 255, 0.06);
+color: #f4f4f6;
+font-size: 11px;
+font-weight: 600;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+cursor: pointer;
+}
+.qs-btn.active {
+background: rgba(245, 197, 66, 0.18);
+border-color: rgba(245, 197, 66, 0.45);
+color: #f5c542;
+}
+.score-bars {
+display: flex;
+flex-direction: column;
+gap: 5px;
+padding: 6px 2px 2px;
+}
+.score-bars.hidden {
+display: none;
+}
+.sbar-row {
+display: grid;
+grid-template-columns: 58px 28px 1fr;
+align-items: center;
+gap: 8px;
+font-size: 11px;
+}
+.sbar-label {
+color: rgba(255, 255, 255, 0.65);
+font-weight: 500;
+}
+.sbar-val {
+color: #ffffff;
+font-weight: 700;
+font-variant-numeric: tabular-nums;
+text-align: right;
+}
+.sbar-track {
+height: 5px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.12);
+overflow: hidden;
+}
+.sbar-fill {
+height: 100%;
+width: 0%;
+border-radius: 999px;
+background: linear-gradient(90deg, #f5c542 0%, #34d399 100%);
+transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tip-strip.reveal-pop {
+animation: hudReveal 0.38s var(--spring);
+}
+@keyframes hudReveal {
+0% { transform: translateY(8px) scale(0.985); opacity: 0.72; }
+100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.lens-row {
+justify-content: center !important;
+}
+.app-main.clean-mode .quick-settings,
 .app-main.clean-mode .top-bar,
 .app-main.clean-mode .bottom-dock,
 .app-main.clean-mode .stage-top-pills,
@@ -1061,14 +1167,11 @@ text-align: left;
 <button id="btn-grid-toggle" class="mode-btn active" type="button">Lưới: Bật</button>
 </div>
 <div class="top-right">
+<button id="btn-quick-settings" class="icon-btn" type="button" title="Tùy chỉnh khung &amp; công cụ">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</button>
 <button id="btn-flip-cam" class="icon-btn" type="button" title="Đảo Cam trước/sau">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><polyline points="15 8 15 11 12 11"/></svg>
-</button>
-<button id="btn-gyro" class="icon-btn" type="button" title="Cân bằng thủy ngân">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
-</button>
-<button id="btn-clean-view" class="icon-btn" type="button" title="Ẩn nút đưa mẫu xem">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 </div>
 </header>
@@ -1086,9 +1189,21 @@ text-align: left;
 <div id="compare-divider" class="compare-divider hidden"><div class="compare-handle">◂▸</div></div>
 <div id="stage-top-pills" class="stage-top-pills">
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
-<button id="btn-reset-overlay" class="chip-pill icon-only" type="button" title="Đặt lại khung &amp; dáng">
-<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
-</button>
+</div>
+<div id="quick-settings" class="quick-settings hidden" role="dialog" aria-label="Tùy chỉnh nhanh">
+<div class="qs-row">
+<span>Tỷ lệ khung</span>
+<button id="btn-ratio" class="mini-pill" type="button">3:4</button>
+</div>
+<div class="qs-row">
+<span>Độ rõ lưới</span>
+<button id="btn-opacity" class="mini-pill" type="button">65%</button>
+</div>
+<div class="qs-actions">
+<button id="btn-gyro" class="qs-btn" type="button">Thủy ngân</button>
+<button id="btn-clean-view" class="qs-btn" type="button">Xem sạch</button>
+<button id="btn-reset-overlay" class="qs-btn" type="button" style="grid-column: span 2;">Đặt lại khung lưới</button>
+</div>
 </div>
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
 <span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
@@ -1110,6 +1225,11 @@ text-align: left;
 </div>
 <button id="btn-tip-toggle" class="tip-toggle" type="button">Xem 4 bước</button>
 </div>
+<div id="score-bars" class="score-bars hidden">
+<div class="sbar-row"><span class="sbar-label">Bố cục</span><span id="val-comp" class="sbar-val">8.8</span><div class="sbar-track"><div id="bar-comp" class="sbar-fill"></div></div></div>
+<div class="sbar-row"><span class="sbar-label">Ánh sáng</span><span id="val-light" class="sbar-val">8.5</span><div class="sbar-track"><div id="bar-light" class="sbar-fill"></div></div></div>
+<div class="sbar-row"><span class="sbar-label">Thần thái</span><span id="val-vibe" class="sbar-val">8.9</span><div class="sbar-track"><div id="bar-vibe" class="sbar-fill"></div></div></div>
+</div>
 <div id="tip-body" class="tip-body">
 <div class="tip-line"><span class="tip-badge">Máy</span><span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
 <div class="tip-line"><span class="tip-badge">Hướng</span><span id="tip-move">AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy</span></div>
@@ -1123,10 +1243,6 @@ text-align: left;
 <button class="lens-btn active" data-zoom="1x" type="button">1x</button>
 <button class="lens-btn" data-zoom="2x" type="button">2x</button>
 <button class="lens-btn" data-zoom="3x" type="button">3x</button>
-</div>
-<div class="ratio-group">
-<button id="btn-ratio" class="mini-pill" type="button">3:4</button>
-<button id="btn-opacity" class="mini-pill" type="button">65%</button>
 </div>
 </div>
 </div>
@@ -1191,7 +1307,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "5.0.0-ios-pro",
+version: "10.0.0-editorial-pro",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -1515,23 +1631,80 @@ this.onStatus("camera", "Đang xem Cam live");
 }
 }
 exportSnapshot(opts) {
-const rect = opts.stageEl.getBoundingClientRect();
-const outW = 1080;
-const outH = Math.round((outW * rect.height) / rect.width);
-const c = document.createElement("canvas");
-c.width = outW;
-c.height = outH;
-const ctx = c.getContext("2d");
-ctx.fillStyle = "#09090b";
-ctx.fillRect(0, 0, outW, outH);
+const drawRoundedRect = (ctx, x, y, w, h, r) => {
+const rr = Math.min(r, w / 2, h / 2);
+ctx.beginPath();
+if (typeof ctx.roundRect === "function") {
+ctx.roundRect(x, y, w, h, rr);
+} else {
+ctx.moveTo(x + rr, y);
+ctx.lineTo(x + w - rr, y);
+ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+ctx.lineTo(x + w, y + h - rr);
+ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+ctx.lineTo(x + rr, y + h);
+ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+ctx.lineTo(x, y + rr);
+ctx.quadraticCurveTo(x, y, x + rr, y);
+ctx.closePath();
+}
+};
+const wrapCanvasText = (ctx, text, maxW, maxLines) => {
+const words = String(text || "").trim().split(" ").filter(Boolean);
+const lines = [];
+let cur = "";
+for (let i = 0; i < words.length; i++) {
+const test = cur ? (cur + " " + words[i]) : words[i];
+if (ctx.measureText(test).width <= maxW || !cur) {
+cur = test;
+} else {
+if (lines.length === maxLines - 1) {
+let trimmed = cur;
+while (trimmed.length > 1 && ctx.measureText(trimmed + "...").width > maxW) {
+trimmed = trimmed.slice(0, -1).trim();
+}
+lines.push(trimmed + "...");
+cur = "";
+break;
+}
+lines.push(cur);
+cur = words[i];
+}
+}
+if (cur && lines.length < maxLines) lines.push(cur);
+return lines;
+};
+const triggerDownload = (canvas, filename) => {
+if (typeof canvas.toBlob === "function") {
+canvas.toBlob((blob) => {
+if (!blob) return;
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.download = filename;
+link.href = url;
+document.body.appendChild(link);
+link.click();
+link.remove();
+setTimeout(() => URL.revokeObjectURL(url), 1500);
+}, "image/jpeg", 0.92);
+} else {
+const link = document.createElement("a");
+link.download = filename;
+link.href = canvas.toDataURL("image/jpeg", 0.92);
+document.body.appendChild(link);
+link.click();
+link.remove();
+}
+};
 const srcEl = opts.state.sourceType === "photo" ? this.photoEl : this.videoEl;
 const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
 const sh = srcEl.naturalHeight || srcEl.videoHeight || 0;
-if (sw > 0 && sh > 0) {
+const drawCroppedSource = (ctx, dx, dy, dw, dh, filterCss) => {
+if (sw <= 0 || sh <= 0) return;
 ctx.save();
-ctx.filter = opts.filterCss || "none";
+ctx.filter = filterCss || "none";
 const srcRatio = sw / sh;
-const dstRatio = outW / outH;
+const dstRatio = dw / dh;
 let sx = 0, sy = 0, sWidth = sw, sHeight = sh;
 if (srcRatio > dstRatio) {
 sWidth = sh * dstRatio;
@@ -1559,32 +1732,154 @@ sy = Math.max(0, Math.min(sh - cropH, cy - cropH / 2));
 sWidth = cropW;
 sHeight = cropH;
 }
-ctx.drawImage(srcEl, sx, sy, sWidth, sHeight, 0, 0, outW, outH);
+ctx.drawImage(srcEl, sx, sy, sWidth, sHeight, dx, dy, dw, dh);
+ctx.restore();
+};
+if (opts.includeOverlay) {
+const outW = 1080;
+const outH = 1920;
+const c = document.createElement("canvas");
+c.width = outW;
+c.height = outH;
+const ctx = c.getContext("2d");
+ctx.fillStyle = "#0b0b0f";
+ctx.fillRect(0, 0, outW, outH);
+if (sw > 0 && sh > 0) {
+const blurC = document.createElement("canvas");
+blurC.width = 36;
+blurC.height = 64;
+const bctx = blurC.getContext("2d");
+bctx.drawImage(srcEl, 0, 0, 36, 64);
+ctx.save();
+ctx.imageSmoothingEnabled = true;
+ctx.globalAlpha = 0.42;
+ctx.drawImage(blurC, -60, -60, outW + 120, outH + 120);
 ctx.restore();
 }
-const pad = 34;
-if (opts.includeOverlay) {
-if (opts.compCanvas && opts.state.showGrid) {
-ctx.drawImage(opts.compCanvas, 0, 0, outW, outH);
-}
-const barH = 148;
-const grad = ctx.createLinearGradient(0, outH - barH - 40, 0, outH);
-grad.addColorStop(0, "rgba(9,9,11,0)");
-grad.addColorStop(0.45, "rgba(9,9,11,0.78)");
-grad.addColorStop(1, "rgba(9,9,11,0.92)");
-ctx.fillStyle = grad;
-ctx.fillRect(0, outH - barH - 40, outW, barH + 40);
-const title = (opts.scenario && typeof opts.scenario.score === "number" ? ("[" + opts.scenario.score.toFixed(1) + "/10] ") : "") + (opts.scenario ? (opts.scenario.verdict || opts.scenario.name) : "Lens Shot");
-const evStr = opts.state.ev >= 0 ? "+" + opts.state.ev.toFixed(1) : opts.state.ev.toFixed(1);
-const meta = "Cam " + opts.state.zoom + " · " + opts.state.aspectRatio + " · EV " + evStr;
+const bgGrad = ctx.createLinearGradient(0, 0, 0, outH);
+bgGrad.addColorStop(0, "rgba(10,10,14,0.28)");
+bgGrad.addColorStop(0.62, "rgba(10,10,14,0.68)");
+bgGrad.addColorStop(1, "rgba(8,8,11,0.96)");
+ctx.fillStyle = bgGrad;
+ctx.fillRect(0, 0, outW, outH);
+const frameX = 76;
+const frameY = 92;
+const frameW = outW - 152;
+const frameH = 1170;
+ctx.save();
+drawRoundedRect(ctx, frameX, frameY, frameW, frameH, 42);
+ctx.clip();
+drawCroppedSource(ctx, frameX, frameY, frameW, frameH, opts.filterCss);
+ctx.restore();
+ctx.save();
+drawRoundedRect(ctx, frameX, frameY, frameW, frameH, 42);
+ctx.strokeStyle = "rgba(245, 197, 66, 0.72)";
+ctx.lineWidth = 3;
+ctx.stroke();
+const tLen = 46;
+const tPad = 26;
+ctx.strokeStyle = "rgba(245, 197, 66, 0.9)";
+ctx.lineWidth = 4;
+ctx.beginPath();
+ctx.moveTo(frameX + tPad, frameY + tPad + tLen); ctx.lineTo(frameX + tPad, frameY + tPad); ctx.lineTo(frameX + tPad + tLen, frameY + tPad);
+ctx.moveTo(frameX + frameW - tPad - tLen, frameY + tPad); ctx.lineTo(frameX + frameW - tPad, frameY + tPad); ctx.lineTo(frameX + frameW - tPad, frameY + tPad + tLen);
+ctx.moveTo(frameX + tPad, frameY + frameH - tPad - tLen); ctx.lineTo(frameX + tPad, frameY + frameH - tPad); ctx.lineTo(frameX + tPad + tLen, frameY + frameH - tPad);
+ctx.moveTo(frameX + frameW - tPad - tLen, frameY + frameH - tPad); ctx.lineTo(frameX + frameW - tPad, frameY + frameH - tPad); ctx.lineTo(frameX + frameW - tPad, frameY + frameH - tPad - tLen);
+ctx.stroke();
+ctx.restore();
+const sc = opts.scenario || {};
+const totalScore = typeof sc.score === "number" ? sc.score : 8.6;
+const safeSub = (val, fb) => {
+const n = Number(val);
+return isFinite(n) && n > 0 ? Math.min(10, Math.max(1, n)) : Math.min(9.9, Math.max(5.5, +fb.toFixed(1)));
+};
+const rawSub = sc.scores && typeof sc.scores === "object" ? sc.scores : {};
+const sub = {
+comp: safeSub(rawSub.comp, totalScore + 0.1),
+light: safeSub(rawSub.light, totalScore - 0.2),
+vibe: safeSub(rawSub.vibe, totalScore + 0.2)
+};
+const scoreY = 1412;
 ctx.fillStyle = "#f5c542";
-ctx.font = "700 32px -apple-system, BlinkMacSystemFont, sans-serif";
-ctx.fillText(title, pad, outH - 86);
+ctx.font = "800 132px -apple-system, BlinkMacSystemFont, sans-serif";
+ctx.fillText(totalScore.toFixed(1), frameX, scoreY);
+const scoreW = ctx.measureText(totalScore.toFixed(1)).width;
+ctx.fillStyle = "rgba(255,255,255,0.48)";
+ctx.font = "600 36px -apple-system, BlinkMacSystemFont, sans-serif";
+ctx.fillText("/ 10", frameX + scoreW + 12, scoreY - 6);
+const quoteX = frameX + Math.max(300, scoreW + 108);
+const quoteMaxW = outW - quoteX - frameX;
+const verdictText = "“" + (sc.verdict || sc.name || "Góc này lên hình cực nét!") + "”";
 ctx.fillStyle = "#ffffff";
-ctx.font = "600 26px -apple-system, BlinkMacSystemFont, sans-serif";
-ctx.fillText(meta, pad, outH - 44);
+ctx.font = "700 40px -apple-system, BlinkMacSystemFont, sans-serif";
+const lines = wrapCanvasText(ctx, verdictText, quoteMaxW, 3);
+lines.forEach((ln, idx) => {
+ctx.fillText(ln, quoteX, 1344 + idx * 52);
+});
+const metrics = [
+{ label: "BỐ CỤC", val: sub.comp },
+{ label: "ÁNH SÁNG", val: sub.light },
+{ label: "THẦN THÁI", val: sub.vibe }
+];
+let barY = 1528;
+const trackX = frameX + 205;
+const trackW = frameW - 300;
+for (let i = 0; i < metrics.length; i++) {
+const m = metrics[i];
+ctx.fillStyle = "rgba(255,255,255,0.72)";
+ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
+ctx.fillText(m.label, frameX, barY + 18);
+ctx.fillStyle = "rgba(255,255,255,0.14)";
+drawRoundedRect(ctx, trackX, barY, trackW, 20, 10);
+ctx.fill();
+const pct = Math.min(1, Math.max(0.12, m.val / 10));
+const fillGrad = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
+fillGrad.addColorStop(0, "#f5c542");
+fillGrad.addColorStop(1, "#34d399");
+ctx.fillStyle = fillGrad;
+drawRoundedRect(ctx, trackX, barY, trackW * pct, 20, 10);
+ctx.fill();
+ctx.textAlign = "right";
+ctx.fillStyle = "#ffffff";
+ctx.font = "700 30px -apple-system, BlinkMacSystemFont, sans-serif";
+ctx.fillText(m.val.toFixed(1), frameX + frameW, barY + 20);
+ctx.textAlign = "left";
+barY += 66;
 }
+ctx.strokeStyle = "rgba(255,255,255,0.16)";
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(frameX, 1774);
+ctx.lineTo(frameX + frameW, 1774);
+ctx.stroke();
+const evStr = opts.state.ev >= 0 ? "+" + opts.state.ev.toFixed(1) : opts.state.ev.toFixed(1);
+const moodLabel = (MOOD_PRESETS[sc.mood] ? MOOD_PRESETS[sc.mood].name : "Clean Cafe").toUpperCase();
+ctx.fillStyle = "rgba(255,255,255,0.62)";
+ctx.font = "600 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+ctx.fillText("CAM " + String(opts.state.zoom || "1x").toUpperCase() + " · EV " + evStr + " · " + moodLabel, frameX, 1836);
 if (opts.state.watermark) {
+ctx.textAlign = "right";
+ctx.fillStyle = "rgba(245,197,66,0.88)";
+ctx.font = "700 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+ctx.fillText("LENS SHOT · " + String(opts.authorText || "BY VĂN TRƯỜNG").toUpperCase(), frameX + frameW, 1836);
+ctx.textAlign = "left";
+}
+triggerDownload(c, "lens-shot-card-" + Date.now() + ".jpg");
+return;
+}
+const ratioMap = { "3:4": [1080, 1440], "9:16": [1080, 1920], "1:1": [1080, 1080] };
+const dims = ratioMap[opts.state.aspectRatio] || [1080, 1440];
+const outW = dims[0];
+const outH = dims[1];
+const c = document.createElement("canvas");
+c.width = outW;
+c.height = outH;
+const ctx = c.getContext("2d");
+ctx.fillStyle = "#09090b";
+ctx.fillRect(0, 0, outW, outH);
+drawCroppedSource(ctx, 0, 0, outW, outH, opts.filterCss);
+if (opts.state.watermark) {
+const pad = 34;
 ctx.textAlign = "right";
 ctx.fillStyle = "rgba(255,255,255,0.85)";
 ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1594,12 +1889,7 @@ ctx.fillText("LS · " + opts.authorText, outW - pad, outH - 36);
 ctx.shadowBlur = 0;
 ctx.textAlign = "left";
 }
-const link = document.createElement("a");
-link.download = "lens-shot-" + Date.now() + ".jpg";
-link.href = c.toDataURL("image/jpeg", 0.92);
-document.body.appendChild(link);
-link.click();
-link.remove();
+triggerDownload(c, "lens-shot-" + Date.now() + ".jpg");
 }
 }
 // ================= MODULE 7: COMPOSITION CANVAS 2D =================
@@ -1887,6 +2177,15 @@ mediaLayer: $("media-layer"),
 video: $("cam-video"),
 photo: $("photo-img"),
 btnGridToggle: $("btn-grid-toggle"),
+btnQuickSettings: $("btn-quick-settings"),
+quickSettings: $("quick-settings"),
+scoreBars: $("score-bars"),
+valComp: $("val-comp"),
+valLight: $("val-light"),
+valVibe: $("val-vibe"),
+barComp: $("bar-comp"),
+barLight: $("bar-light"),
+barVibe: $("bar-vibe"),
 compCanvas: $("comp-canvas"),
 btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
@@ -2116,6 +2415,19 @@ state.showGrid = !state.showGrid;
 storage.savePrefs(state);
 applyVisualState();
 });
+els.btnQuickSettings.addEventListener("click", (e) => {
+e.stopPropagation();
+const isOpen = !els.quickSettings.classList.contains("hidden");
+els.quickSettings.classList.toggle("hidden", isOpen);
+els.btnQuickSettings.classList.toggle("active", !isOpen);
+});
+document.addEventListener("click", (e) => {
+if (els.quickSettings.classList.contains("hidden")) return;
+if (!e.target.closest("#quick-settings, #btn-quick-settings")) {
+els.quickSettings.classList.add("hidden");
+els.btnQuickSettings.classList.remove("active");
+}
+});
 function updateEvFromClientY(clientY) {
 const rect = els.evTrack.getBoundingClientRect();
 const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
@@ -2196,6 +2508,8 @@ if (focusTimer) clearTimeout(focusTimer);
 focusTimer = setTimeout(() => els.focusRing.classList.remove("show"), 900);
 });
 els.btnCleanView.addEventListener("click", () => {
+els.quickSettings.classList.add("hidden");
+els.btnQuickSettings.classList.remove("active");
 els.appMain.classList.add("clean-mode");
 els.btnExitClean.classList.remove("hidden");
 setTimeout(() => { comp.resize(); }, 50);
@@ -2246,7 +2560,7 @@ const pointers = new Map();
 let activeGridNode = -1;
 els.stage.addEventListener("pointerdown", (e) => {
 if (!state.showGrid) return;
-if (e.target.closest("button, input, label, .tip-strip, .lens-row, .ev-rail, .stage-top-pills, .compare-divider")) {
+if (e.target.closest("button, input, label, .tip-strip, .lens-row, .ev-rail, .stage-top-pills, .compare-divider, .quick-settings")) {
 return;
 }
 try { els.stage.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2372,8 +2686,34 @@ if (sc.score >= 8.5) els.scoreBadge.classList.add("high");
 else if (sc.score < 7.0) els.scoreBadge.classList.add("low");
 els.tipIndicator.classList.add("hidden");
 els.tipTitle.textContent = sc.verdict || sc.name;
+const safeSub = (val, fb) => {
+const n = Number(val);
+return isFinite(n) && n > 0 ? Math.min(10, Math.max(1, n)) : Math.min(9.9, Math.max(5.0, +fb.toFixed(1)));
+};
+const rawSub = sc.scores && typeof sc.scores === "object" ? sc.scores : {};
+const sub = {
+comp: safeSub(rawSub.comp, sc.score + 0.1),
+light: safeSub(rawSub.light, sc.score - 0.2),
+vibe: safeSub(rawSub.vibe, sc.score + 0.2)
+};
+els.scoreBars.classList.remove("hidden");
+els.valComp.textContent = sub.comp.toFixed(1);
+els.valLight.textContent = sub.light.toFixed(1);
+els.valVibe.textContent = sub.vibe.toFixed(1);
+els.barComp.style.width = "0%";
+els.barLight.style.width = "0%";
+els.barVibe.style.width = "0%";
+requestAnimationFrame(() => {
+els.barComp.style.width = Math.min(100, Math.max(10, sub.comp * 10)).toFixed(0) + "%";
+els.barLight.style.width = Math.min(100, Math.max(10, sub.light * 10)).toFixed(0) + "%";
+els.barVibe.style.width = Math.min(100, Math.max(10, sub.vibe * 10)).toFixed(0) + "%";
+});
+els.tipStrip.classList.remove("reveal-pop");
+void els.tipStrip.offsetWidth;
+els.tipStrip.classList.add("reveal-pop");
 } else {
 els.scoreBadge.classList.add("hidden");
+els.scoreBars.classList.add("hidden");
 els.tipIndicator.classList.remove("hidden");
 els.tipTitle.textContent = sc.name;
 }
@@ -2409,6 +2749,7 @@ const AI_SYSTEM_PROMPT = [
 "Hãy tìm KHU VỰC ĐẸP NHẤT trong ảnh để zoom/crop vào (hoặc chọn vị trí đẹp nhất để đặt chủ thể), và trả về DUY NHẤT 1 JSON:",
 "{",
 '  "score": 8.6,',
+'  "scores": {"comp": 8.8, "light": 8.4, "vibe": 8.7},',
 '  "verdict": "Nhận xét cực gắt hoặc chất kiểu Gen Z <= 42 ký tự",',
 '  "title": "Tên góc chụp <= 24 ký tự",',
 '  "zoom": "0.5x|1x|2x|3x",',
@@ -2521,10 +2862,18 @@ if (hasExactEv) return src;
 return src + " (EV " + evText + ")";
 }
 const rawScore = typeof raw.score === "number" && isFinite(raw.score) ? Math.min(10, Math.max(1, Math.round(raw.score * 10) / 10)) : 8.4;
+const clampSub = (v, fb) => (typeof v === "number" && isFinite(v) ? Math.min(10, Math.max(1, Math.round(v * 10) / 10)) : Math.min(10, Math.max(1, Math.round(fb * 10) / 10)));
+const rs = raw.scores && typeof raw.scores === "object" ? raw.scores : {};
+const subScores = {
+comp: clampSub(rs.comp, rawScore + 0.1),
+light: clampSub(rs.light, rawScore - 0.2),
+vibe: clampSub(rs.vibe, rawScore + 0.2)
+};
 const verdictTxt = String(raw.verdict || raw.title || "Góc này ổn, chỉnh nhẹ là nét").trim().slice(0, 56);
 return {
 id: "ai_live_" + Date.now(),
 score: rawScore,
+scores: subScores,
 verdict: verdictTxt,
 name: String(raw.title || "Gợi ý AI").slice(0, 30),
 zoom: finalZoom,
