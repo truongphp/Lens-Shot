@@ -96,6 +96,8 @@ inset: 0;
 width: 100%;
 height: 100%;
 object-fit: cover;
+transform-origin: center center;
+transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .overlay-canvas {
 position: absolute;
@@ -866,6 +868,7 @@ font-variant-numeric: tabular-nums;
 <button id="btn-ai-scan" class="chip-pill ai-pill" type="button" title="Quét cảnh bằng AI Gemini Vision">✦ Quét AI</button>
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
 <button id="btn-back-live" class="chip-pill hidden" type="button">← Lại</button>
+<button id="btn-zoom-spot" class="chip-pill hidden" type="button">Phóng góc đẹp</button>
 <button id="btn-save-photo" class="chip-pill accent hidden" type="button">Lưu ảnh</button>
 <button id="btn-save-card" class="chip-pill hidden" type="button">Thẻ nháp</button>
 <button id="btn-reset-overlay" class="chip-pill" type="button">Reset</button>
@@ -891,9 +894,10 @@ font-variant-numeric: tabular-nums;
 <button id="btn-tip-toggle" class="tip-toggle" type="button">Thu gọn</button>
 </div>
 <div id="tip-body" class="tip-body">
-<div><b>Máy:</b> <span id="tip-cam">Cam 1x · 3:4 · EV 0.0</span></div>
-<div><b>Dáng:</b> <span id="tip-pose">Chụp khung cảnh hoặc nạp ảnh để AI gợi ý</span></div>
-<div><b>Sáng:</b> <span id="tip-light">Bật Cam sau và bấm nút tròn ở giữa</span></div>
+<div><b>Máy & Góc:</b> <span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
+<div><b>Di chuyển:</b> <span id="tip-move">AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy</span></div>
+<div><b>Tạo dáng:</b> <span id="tip-pose">Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người</span></div>
+<div><b>Ánh sáng:</b> <span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
 </div>
 </div>
 <!-- Hàng chọn tiêu cự 0.5x–3x, tỷ lệ, opacity -->
@@ -996,7 +1000,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "4.0.0-fast-ai",
+version: "4.1.0-smart-crop",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -1042,6 +1046,7 @@ gyroBeta: 0,
 sourceType: "none",
 activeCategory: "cafe_food",
 activeScenario: null,
+zoomedToSpot: false,
 poseGestureMode: "rotate",
 poseTransform: { x: 0, y: 0, scale: 1, rotY: 0, flipX: false }
 };
@@ -1759,6 +1764,7 @@ this.stageEl = stageEl;
 this.state = appState;
 this.type = "triangle";
 this.nodes = [];
+this.customCrop = null;
 this.cropRect = { x: 0, y: 0, w: 0, h: 0 };
 this.resize();
 window.addEventListener("resize", () => this.resize());
@@ -1773,19 +1779,34 @@ this.canvas.height = Math.max(1, Math.round(rect.height * dpr));
 this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 this.render();
 }
-setComposition(comp) {
+setComposition(comp, cropBox) {
 if (!comp) return;
 this.type = comp.type || "thirds";
 this.nodes = (comp.nodes || []).map((n) => ({ x: n.x, y: n.y, r: n.r || 0.08, label: n.label || "" }));
+this.customCrop = cropBox && typeof cropBox.w === "number" ? cropBox : null;
 this.render();
 }
 computeCropRect() {
 const W = this.width;
 const H = this.height;
 const ratioMap = { "3:4": 3 / 4, "9:16": 9 / 16, "1:1": 1 };
-const zoomScaleMap = { "0.5x": 0.94, "1x": 0.88, "2x": 0.72, "3x": 0.58 };
+const zoomScaleMap = { "0.5x": 0.94, "1x": 0.88, "2x": 0.70, "3x": 0.56 };
 const targetRatio = ratioMap[this.state.aspectRatio] || 3 / 4;
-const scale = zoomScaleMap[this.state.zoom] || 0.88;
+if (this.customCrop && !this.state.zoomedToSpot) {
+let cw = Math.max(W * 0.34, Math.min(W * 0.92, this.customCrop.w * W));
+let ch = cw / targetRatio;
+if (ch > H * 0.80) {
+ch = H * 0.80;
+cw = ch * targetRatio;
+}
+const centerX = (this.customCrop.x + this.customCrop.w * 0.5) * W;
+const centerY = (this.customCrop.y + this.customCrop.h * 0.5) * H;
+const cx = Math.max(8, Math.min(W - cw - 8, centerX - cw / 2));
+const cy = Math.max(14, Math.min(H - ch - 14, centerY - ch / 2));
+this.cropRect = { x: cx, y: cy, w: cw, h: ch };
+return this.cropRect;
+}
+const scale = this.state.zoomedToSpot ? 0.90 : (zoomScaleMap[this.state.zoom] || 0.88);
 let cw = W * scale;
 let ch = cw / targetRatio;
 if (ch > H * 0.82) {
@@ -1842,9 +1863,23 @@ ctx.beginPath();
 ctx.rect(0, 0, this.width, this.height);
 ctx.rect(r.x, r.y, r.w, r.h);
 ctx.fill("evenodd");
-ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
-ctx.lineWidth = 1.25;
+ctx.strokeStyle = this.customCrop ? "rgba(245, 197, 66, " + Math.min(1, alpha + 0.15) + ")" : "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
+ctx.lineWidth = this.customCrop ? 2 : 1.25;
 ctx.strokeRect(r.x, r.y, r.w, r.h);
+if (this.customCrop) {
+const b = 16;
+ctx.strokeStyle = "#f5c542";
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(r.x, r.y + b); ctx.lineTo(r.x, r.y); ctx.lineTo(r.x + b, r.y);
+ctx.moveTo(r.x + r.w - b, r.y); ctx.lineTo(r.x + r.w, r.y); ctx.lineTo(r.x + r.w, r.y + b);
+ctx.moveTo(r.x, r.y + r.h - b); ctx.lineTo(r.x, r.y + r.h); ctx.lineTo(r.x + b, r.y + r.h);
+ctx.moveTo(r.x + r.w - b, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h - b);
+ctx.stroke();
+ctx.fillStyle = "rgba(245, 197, 66, 0.92)";
+ctx.font = "700 10px -apple-system, sans-serif";
+ctx.fillText("✦ VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, Math.max(12, r.y - 6));
+}
 ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
 ctx.lineWidth = 0.8;
 for (let i = 1; i <= 2; i++) {
@@ -2006,6 +2041,7 @@ inputGlb: $("input-glb"),
 btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
 btnBackLive: $("btn-back-live"),
+btnZoomSpot: $("btn-zoom-spot"),
 btnSavePhoto: $("btn-save-photo"),
 btnSaveCard: $("btn-save-card"),
 btnResetOverlay: $("btn-reset-overlay"),
@@ -2018,6 +2054,7 @@ touchLockBar: $("touch-lock-bar"),
 tipStrip: $("tip-strip"),
 tipTitle: $("tip-title"),
 tipCam: $("tip-cam"),
+tipMove: $("tip-move"),
 tipPose: $("tip-pose"),
 tipLight: $("tip-light"),
 btnTipToggle: $("btn-tip-toggle"),
@@ -2098,7 +2135,10 @@ if (type === "camera") {
 state.sourceType = "camera";
 els.btnToggleCam.textContent = "Tắt Cam";
 els.btnToggleCam.classList.remove("hidden");
+state.zoomedToSpot = false;
+els.photo.style.transform = "";
 els.btnBackLive.classList.add("hidden");
+els.btnZoomSpot.classList.add("hidden");
 els.btnSavePhoto.classList.add("hidden");
 els.btnSaveCard.classList.add("hidden");
 } else if (type === "photo") {
@@ -2107,6 +2147,9 @@ els.btnToggleCam.classList.add("hidden");
 els.btnBackLive.classList.remove("hidden");
 els.btnSavePhoto.classList.remove("hidden");
 els.btnSaveCard.classList.remove("hidden");
+if (state.activeScenario && state.activeScenario.cropBox) {
+els.btnZoomSpot.classList.remove("hidden");
+}
 }
 if (msg) showToast(msg);
 });
@@ -2123,6 +2166,11 @@ await cam.start();
 }
 });
 els.btnBackLive.addEventListener("click", () => cam.backToLive());
+els.btnZoomSpot.addEventListener("click", () => {
+state.zoomedToSpot = !state.zoomedToSpot;
+applySpotZoom();
+comp.render();
+});
 els.inputLibrary.addEventListener("change", async (e) => {
 const file = e.target.files ? e.target.files[0] : null;
 if (!file) return;
@@ -2134,6 +2182,23 @@ showToast("Không đọc được ảnh này");
 }
 e.target.value = "";
 });
+function applySpotZoom() {
+const cb = state.activeScenario && state.activeScenario.cropBox;
+if (!state.zoomedToSpot || !cb || state.sourceType !== "photo") {
+els.photo.style.transform = "";
+els.btnZoomSpot.classList.remove("active");
+els.btnZoomSpot.textContent = "Phóng góc đẹp";
+return;
+}
+const scale = Math.min(3.2, Math.max(1.25, 0.88 / Math.max(0.28, cb.w)));
+const cx = cb.x + cb.w * 0.5;
+const cy = cb.y + cb.h * 0.5;
+const tx = (0.5 - cx) * 100;
+const ty = (0.5 - cy) * 100;
+els.photo.style.transform = "scale(" + scale.toFixed(2) + ") translate(" + tx.toFixed(1) + "%, " + ty.toFixed(1) + "%)";
+els.btnZoomSpot.classList.add("active");
+els.btnZoomSpot.textContent = "Xem toàn cảnh";
+}
 function applyVisualState() {
 const moodKey = state.activeScenario ? state.activeScenario.mood : "clean_cafe";
 const cssFilter = buildMediaFilter(state.ev, moodKey, state.moodPreview);
@@ -2199,7 +2264,7 @@ comp.render();
 });
 els.btnResetOverlay.addEventListener("click", () => {
 state.poseTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
-if (state.activeScenario) comp.setComposition(state.activeScenario.composition);
+state.zoomedToSpot = false; applySpotZoom(); if (state.activeScenario) comp.setComposition(state.activeScenario.composition, state.activeScenario.cropBox || null);
 applyVisualState();
 showToast("Đã đặt lại khung & dáng");
 });
@@ -2379,14 +2444,18 @@ state.zoom = sc.zoom || "1x";
 state.aspectRatio = sc.ratio || "3:4";
 state.ev = typeof sc.ev === "number" ? sc.ev : 0;
 state.poseTransform = { x: 0, y: 0, scale: 1, rotY: 0, flipX: false };
+state.zoomedToSpot = false;
 if (sc.poseId) {
 mannequin.applyPose(sc.poseId, false);
 }
 els.btnRatio.textContent = state.aspectRatio;
 syncLensButtons();
-comp.setComposition(sc.composition);
+comp.setComposition(sc.composition, sc.cropBox || null);
+els.btnZoomSpot.classList.toggle("hidden", !(sc.cropBox && state.sourceType === "photo"));
+applySpotZoom();
 els.tipTitle.textContent = sc.name;
 els.tipCam.textContent = sc.tips.cam;
+els.tipMove.textContent = sc.tips.move || "Đưa máy vào đúng vùng khung vàng vừa khoanh";
 els.tipPose.textContent = sc.tips.pose;
 els.tipLight.textContent = sc.tips.light;
 renderColorRecipe(sc.mood);
@@ -2403,9 +2472,10 @@ hasPerson: false,
 poseId: null,
 composition: { type: "thirds", nodes: [{ x: 0.5, y: 0.5, r: 0.1 }] },
 tips: {
-cam: "Cam 1x · 3:4 · EV 0.0 (Bấm nút chụp để AI tự chỉnh)",
-pose: "Đưa khung cảnh vào màn hình rồi bấm nút tròn",
-light: "AI sẽ tự chọn góc, dáng 3D & thông số cho cam iPhone"
+cam: "Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất",
+move: "AI sẽ khoanh vùng đẹp và chỉ hướng tiến/lùi/nghiêng máy",
+pose: "Tự bật tượng 3D & cách tạo dáng nếu hợp đặt người",
+light: "Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone"
 }
 };
 function initDefaultState() {
@@ -2442,19 +2512,26 @@ e.target.value = "";
 });
 // ================= MODULE 9: GEMINI VISION AI SIÊU TỐC (AUTO ON CAPTURE) =================
 const AI_SYSTEM_PROMPT = [
-"Đạo diễn ảnh iPhone (Lens Shot). Phân tích ảnh và trả về DUY NHẤT 1 JSON ngắn:",
+"Bạn là đạo diễn nhiếp ảnh iPhone. Ảnh đầu vào là ảnh góc rộng toàn cảnh.",
+"Hãy tìm KHU VỰC ĐẸP NHẤT trong ảnh để zoom/crop vào (hoặc chọn vị trí đẹp nhất để đặt người mẫu), và trả về DUY NHẤT 1 JSON:",
 "{",
-'  "title": "Tên góc <= 24 ký tự",',
+'  "title": "Tên góc chụp <= 26 ký tự",',
 '  "zoom": "0.5x|1x|2x|3x",',
 '  "ratio": "3:4|9:16|1:1",',
-'  "ev": -0.3,',
+'  "ev": -0.4,',
 '  "mood": "clean_cafe|moody_night|y2k_flash|golden_sunset|silhouette_bold|airy_japan",',
+'  "cropBox": {"x": 0.25, "y": 0.20, "w": 0.50, "h": 0.62},',
 '  "hasPerson": true,',
 '  "poseId": "stand_casual|sit_ledge|sit_cafe|walk_candid|high_angle|silhouette_side|back_horizon|lean_wall|douyin_chair|fanho_stroll",',
 '  "composition": {"type": "triangle|thirds|horizon|vanishing|portrait_box", "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]},',
-'  "tips": {"cam": "Ống kính + góc máy + EV <= 60 ký tự", "pose": "Dáng mẫu hoặc vị trí đặt <= 60 ký tự", "light": "Ánh sáng / khóa nét <= 60 ký tự"}',
+'  "tips": {',
+'    "cam": "Ống kính + độ cao đặt máy + góc nghiêng iPhone <= 68 ký tự",',
+'    "move": "Hướng di chuyển tiến/lùi/sang trái-phải để vào vùng đẹp <= 68 ký tự",',
+'    "pose": "Cách tạo dáng cụ thể (tay/chân/mặt) hoặc cách sắp xếp vật <= 68 ký tự",',
+'    "light": "Điểm chạm khóa nét + kéo EV + bật/tắt Flash trên iPhone <= 68 ký tự"',
+"  }",
 "}",
-"Nếu là đồ ăn/tĩnh vật/phong cảnh không người: hasPerson=false, poseId=null. Nếu hợp đặt người vào cảnh: hasPerson=true, chọn poseId đẹp nhất."
+"Quy tắc: cropBox (x,y là góc trên-trái, w,h là rộng-cao từ 0.28..0.90) phải khoanh đúng vào chủ thể hoặc nền đẹp nhất trong ảnh. Nếu là tĩnh vật/đồ ăn thì hasPerson=false, poseId=null nhưng tips.pose vẫn phải hướng dẫn cách sắp xếp vật cho đẹp."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 const srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -2509,20 +2586,32 @@ nodes = compType === "triangle"
 ? [{ x: 0.5, y: 0.34, r: 0.09 }, { x: 0.3, y: 0.68, r: 0.09 }, { x: 0.7, y: 0.68, r: 0.09 }]
 : [{ x: 0.5, y: 0.52, r: 0.1 }];
 }
+let cropBox = null;
+if (raw.cropBox && typeof raw.cropBox.x === "number" && typeof raw.cropBox.y === "number" && typeof raw.cropBox.w === "number" && typeof raw.cropBox.h === "number") {
+const cw = Math.min(0.92, Math.max(0.28, raw.cropBox.w));
+const ch = Math.min(0.92, Math.max(0.28, raw.cropBox.h));
+const cx = Math.min(1 - cw, Math.max(0.02, raw.cropBox.x));
+const cy = Math.min(1 - ch, Math.max(0.02, raw.cropBox.y));
+cropBox = { x: cx, y: cy, w: cw, h: ch };
+} else {
+cropBox = { x: 0.18, y: 0.16, w: 0.64, h: 0.68 };
+}
 return {
 id: "ai_live_" + Date.now(),
 name: "✦ " + String(raw.title || "Gợi ý AI").slice(0, 30),
-zoom: validZooms.includes(raw.zoom) ? raw.zoom : "1x",
+zoom: validZooms.includes(raw.zoom) ? raw.zoom : "2x",
 ratio: validRatios.includes(raw.ratio) ? raw.ratio : "3:4",
 ev: evNum,
 mood: moodKey,
+cropBox: cropBox,
 hasPerson: hasPerson,
 poseId: poseId,
 composition: { type: compType, nodes: nodes },
 tips: {
-cam: String((raw.tips && raw.tips.cam) || ("Cam " + (raw.zoom || "1x") + " · EV " + evNum)),
-pose: String((raw.tips && raw.tips.pose) || "Căn chủ thể theo khung sáng"),
-light: String((raw.tips && raw.tips.light) || "Khóa nét chủ thể trước khi chụp")
+cam: String((raw.tips && raw.tips.cam) || ("Bật Cam " + (raw.zoom || "2x") + " · EV " + evNum + " · Đặt máy ngang tầm chủ thể")),
+move: String((raw.tips && raw.tips.move) || "Tiến gần hơn vào vùng khung vàng vừa khoanh để loại bỏ nền thừa"),
+pose: String((raw.tips && raw.tips.pose) || "Đặt chủ thể lệch điểm 1/3, nghiêng vai 30° nhìn lệch nhẹ khỏi cam"),
+light: String((raw.tips && raw.tips.light) || "Chạm giữ khóa nét vào chủ thể, kéo thanh sáng xuống EV " + evNum)
 }
 };
 }
@@ -2572,7 +2661,7 @@ const tryModel = async (modelId, disableThinking) => {
 const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent";
 const genCfg = {
 temperature: 0.3,
-maxOutputTokens: 340,
+maxOutputTokens: 480,
 responseMimeType: "application/json"
 };
 if (disableThinking && !modelId.includes("lite")) {
@@ -2682,7 +2771,9 @@ b.classList.toggle("active", b.dataset.mode === "combo");
 });
 applyVisualState();
 }
-showToast("Đã xong hướng dẫn chụp ✓");
+els.tipStrip.classList.remove("collapsed");
+els.btnTipToggle.textContent = "Thu gọn";
+showToast("Đã khoanh vùng đẹp & hướng dẫn ✓");
 } catch (err) {
 els.tipTitle.textContent = "Lỗi Quét AI — bấm ✦ Quét AI thử lại";
 showToast("Lỗi Quét AI: " + (err.message || "Thử lại"));
