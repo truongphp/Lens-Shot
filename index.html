@@ -5,26 +5,793 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Lens Shot" />
   <meta name="theme-color" content="#09090b" />
-  <title>Lens Shot — by Văn Trường</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./assets/icon-ls.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon-ls.svg" />
-  <link rel="stylesheet" href="./styles/base.css" />
-  <link rel="stylesheet" href="./styles/controls.css" />
+  <title>Lens Shot — Kiểm Thử Thực Chiến</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1e1e24;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #f5c542;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 14px calc(28px + var(--safe-bottom));
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #141418;
+      border: 1.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .back-link {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    /* Visual Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-bottom: 14px;
+    }
+
+    #cam-video, #photo-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #photo-preview {
+      display: none;
+      z-index: 2;
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      background: rgba(9, 9, 11, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Gyro Level Line */
+    .gyro-level {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 56%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.7);
+      transform: translate(-50%, -50%) rotate(0deg);
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+      transition: background 0.12s ease;
+    }
+
+    .gyro-level.aligned {
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+    }
+
+    .gyro-level::before, .gyro-level::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 2px;
+      height: 10px;
+      background: inherit;
+    }
+    .gyro-level::before { left: 0; }
+    .gyro-level::after { right: 0; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.ok { background: rgba(74, 222, 128, 0.16); color: var(--ok); }
+    .badge.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .badge.err { background: rgba(248, 113, 113, 0.16); color: var(--err); }
+
+    .metrics {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .metrics b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-btn, .link-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.primary, .file-btn.primary {
+      background: var(--accent);
+      color: #09090b;
+      border-color: var(--accent);
+    }
+
+    button:active, .file-btn:active {
+      opacity: 0.8;
+      transform: scale(0.98);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .copy-box {
+      margin-top: 14px;
+    }
+
+    .copy-box button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+  </style>
 </head>
 <body>
-  <main id="app-shell" class="boot-shell">
-    <div class="boot-card">
-      <img src="./assets/icon-ls.svg" alt="Lens Shot Logo" class="boot-logo" />
-      <h1>Lens Shot</h1>
-      <p class="boot-author">by Văn Trường</p>
-      <div id="boot-status" class="boot-status">Đang kiểm tra khung sườn module...</div>
-      <div id="social-links" class="boot-socials"></div>
-    </div>
-  </main>
+  <div class="wrap">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">LS</div>
+        <div>
+          <div class="brand-title">Kiểm Thử Thực Chiến</div>
+          <div class="brand-sub">Lens Shot · by Văn Trường</div>
+        </div>
+      </div>
+      <a class="back-link" href="./index.html">← Trang chính</a>
+    </header>
 
-  <script type="module" src="./js/main.js"></script>
+    <!-- Live Test Stage -->
+    <section id="stage" class="stage-wrap">
+      <video id="cam-video" autoplay playsinline muted></video>
+      <img id="photo-preview" alt="Preview ảnh nạp" />
+      <canvas id="webgl-canvas"></canvas>
+      <div id="gyro-level" class="gyro-level"></div>
+
+      <div class="stage-hud">
+        <div id="hud-fps" class="hud-pill">FPS: --</div>
+        <div id="hud-res" class="hud-pill">Cam: Tắt</div>
+      </div>
+      <div id="stage-hint" class="stage-hint">Chạm 1 ngón kéo · 2 ngón chụm zoom/xoay 3D</div>
+    </section>
+
+    <!-- Test 1: Camera -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">1. Camera sau & Tự hồi phục</div>
+        <span id="badge-cam" class="badge">Chưa test</span>
+      </div>
+      <div id="log-cam" class="metrics">Bấm bật cam, sau đó thoát ra Camera iPhone 3 giây rồi quay lại để test tự hồi phục.</div>
+      <div class="btn-row">
+        <button id="btn-cam-start" class="primary">Bật Cam Sau</button>
+        <button id="btn-cam-stop">Tắt Cam</button>
+      </div>
+    </section>
+
+    <!-- Test 2: Photo Upload + 512px Compress -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">2. Nạp ảnh iPhone & Nén 512px (AI)</div>
+        <span id="badge-photo" class="badge">Chưa test</span>
+      </div>
+      <div id="log-photo" class="metrics">Chọn 1 tấm ảnh gốc chụp bằng Camera iPhone để test chiều EXIF và dung lượng nén.</div>
+      <div class="btn-row">
+        <label class="file-btn primary" for="input-photo">Chọn ảnh từ Thư viện</label>
+        <input id="input-photo" type="file" accept="image/*" />
+        <button id="btn-photo-clear">Xóa ảnh nạp</button>
+      </div>
+    </section>
+
+    <!-- Test 3: Gyroscope -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">3. Cảm biến cân bằng (Gyroscope)</div>
+        <span id="badge-gyro" class="badge">Chưa test</span>
+      </div>
+      <div id="log-gyro" class="metrics">Xin quyền cảm biến iOS để chạy thanh cân bằng thủy ngân trên khung hình.</div>
+      <div class="btn-row">
+        <button id="btn-gyro" class="primary">Xin quyền & Bật cân bằng</button>
+      </div>
+    </section>
+
+    <!-- Test 4: WebGL2 / Three.js -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">4. WebGL2 & Three.js PBR đè Cam</div>
+        <span id="badge-3d" class="badge">Đang kiểm tra</span>
+      </div>
+      <div id="log-3d" class="metrics">Đang khởi tạo Three.js PBR...</div>
+      <div class="btn-row">
+        <button id="btn-3d-toggle">Ẩn / Hiện khối 3D</button>
+        <button id="btn-3d-reset">Reset vị trí 3D</button>
+      </div>
+    </section>
+
+    <!-- Test 5: Multi-touch -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">5. Cảm ứng đa điểm (Chặn cuộn Safari)</div>
+        <span id="badge-touch" class="badge">Chờ chạm</span>
+      </div>
+      <div id="log-touch" class="metrics">Thử dùng 1 ngón kéo và 2 ngón chụm zoom/xoay ngay trên khung sân khấu phía trên.</div>
+    </section>
+
+    <!-- Test 6: Storage & PWA -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">6. Lưu trữ Key & Link AI Studio</div>
+        <span id="badge-storage" class="badge">Đang kiểm tra</span>
+      </div>
+      <div id="log-storage" class="metrics">Đang kiểm tra localStorage, IndexedDB và chế độ PWA...</div>
+      <div class="btn-row">
+        <a class="link-btn primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Mở thử AI Studio Get Key ↗</a>
+      </div>
+    </section>
+
+    <div class="copy-box">
+      <button id="btn-copy-report" class="primary">Copy Báo Cáo 6 Bài Test gửi lại</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.165.0/build/three.module.js";
+
+    const report = {
+      ua: navigator.userAgent,
+      dpr: window.devicePixelRatio || 1,
+      pwa: window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true,
+      cam: "Chưa test",
+      camResumeCount: 0,
+      photo: "Chưa test",
+      gyro: "Chưa test",
+      webgl: "Chưa test",
+      fps: 0,
+      touch: "Chưa test",
+      storage: "Chưa test"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const setBadge = (id, text, cls) => {
+      const el = $(id);
+      el.textContent = text;
+      el.className = "badge" + (cls ? " " + cls : "");
+    };
+
+    // ================= 1. CAMERA =================
+    const videoEl = $("cam-video");
+    let camStream = null;
+    let camWanted = false;
+
+    async function startCamera(isResume = false) {
+      try {
+        stopCamera(false);
+        camWanted = true;
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        });
+        camStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        const track = stream.getVideoTracks()[0];
+        const settings = track.getSettings ? track.getSettings() : {};
+        const resText = `${videoEl.videoWidth || settings.width || "?"}×${videoEl.videoHeight || settings.height || "?"}`;
+
+        if (isResume) report.camResumeCount++;
+        report.cam = `OK (${resText}, label: ${track.label || "n/a"}, resume: ${report.camResumeCount})`;
+        $("hud-res").textContent = `Cam: ${resText}`;
+        setBadge("badge-cam", "OK", "ok");
+        $("log-cam").innerHTML =
+          `Độ phân giải thực: <b>${resText}</b> · FPS cam: <b>${settings.frameRate ? Math.round(settings.frameRate) : "?"}</b><br>` +
+          `Ống kính: <b>${track.label || "Mặc định"}</b> · Hồi phục sau chuyển app: <b>${report.camResumeCount} lần</b>`;
+      } catch (err) {
+        report.cam = `LỖI: ${err.name} - ${err.message}`;
+        setBadge("badge-cam", "Lỗi", "err");
+        $("hud-res").textContent = "Cam: Lỗi";
+        $("log-cam").innerHTML = `Không mở được cam: <b>${err.name}</b> (${err.message})`;
+      }
+    }
+
+    function stopCamera(resetWant = true) {
+      if (resetWant) camWanted = false;
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      videoEl.srcObject = null;
+      $("hud-res").textContent = "Cam: Tắt";
+    }
+
+    $("btn-cam-start").addEventListener("click", () => startCamera(false));
+    $("btn-cam-stop").addEventListener("click", () => {
+      stopCamera(true);
+      setBadge("badge-cam", "Đã tắt", "");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && camWanted) {
+        const track = camStream?.getVideoTracks?.()[0];
+        if (!track || track.readyState !== "live") {
+          startCamera(true);
+        } else {
+          report.camResumeCount++;
+          videoEl.play().catch(() => startCamera(true));
+        }
+      }
+    });
+
+    // ================= 2. PHOTO UPLOAD + 512PX COMPRESS =================
+    const photoPreview = $("photo-preview");
+    $("input-photo").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const t0 = performance.now();
+      try {
+        const imgUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.src = imgUrl;
+        await img.decode();
+
+        const maxSide = 512;
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.round(img.naturalWidth * scale);
+        const h = Math.round(img.naturalHeight * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
+        const ms = Math.round(performance.now() - t0);
+
+        photoPreview.src = imgUrl;
+        photoPreview.style.display = "block";
+
+        const origMB = (file.size / (1024 * 1024)).toFixed(2);
+        report.photo = `OK (${img.naturalWidth}x${img.naturalHeight} ${origMB}MB -> ${w}x${h} ${approxKB}KB trong ${ms}ms)`;
+        setBadge("badge-photo", `OK · ${approxKB}KB`, "ok");
+        $("log-photo").innerHTML =
+          `Ảnh gốc: <b>${img.naturalWidth}×${img.naturalHeight}</b> (${origMB} MB, ${file.type || "unknown"})<br>` +
+          `Sau nén gửi AI: <b>${w}×${h}</b> (~<b>${approxKB} KB</b> · ${ms}ms). Kiểm tra ảnh trên sân khấu xem có đúng chiều đứng không.`;
+      } catch (err) {
+        report.photo = `LỖI: ${err.message}`;
+        setBadge("badge-photo", "Lỗi", "err");
+        $("log-photo").innerHTML = `Lỗi đọc ảnh: <b>${err.message}</b>`;
+      }
+      e.target.value = "";
+    });
+
+    $("btn-photo-clear").addEventListener("click", () => {
+      photoPreview.style.display = "none";
+      photoPreview.src = "";
+    });
+
+    // ================= 3. GYROSCOPE =================
+    const gyroLine = $("gyro-level");
+    let gyroActive = false;
+
+    function onOrient(e) {
+      if (e.gamma === null && e.beta === null) return;
+      const beta = e.beta ?? 0;
+      const gamma = e.gamma ?? 0;
+      const aligned = Math.abs(gamma) <= 1.8;
+
+      gyroLine.style.display = "block";
+      gyroLine.style.transform = `translate(-50%, -50%) rotate(${-gamma}deg)`;
+      gyroLine.classList.toggle("aligned", aligned);
+
+      if (!gyroActive) {
+        gyroActive = true;
+        setBadge("badge-gyro", "Đang chạy", "ok");
+      }
+      report.gyro = `OK (beta:${beta.toFixed(1)}, gamma:${gamma.toFixed(1)})`;
+      $("log-gyro").innerHTML =
+        `Nghiêng trái/phải (gamma): <b>${gamma.toFixed(1)}°</b> · Ngửa/cúi (beta): <b>${beta.toFixed(1)}°</b>` +
+        (aligned ? ` · <b style="color:var(--ok)">CÂN BẰNG ✓</b>` : "");
+    }
+
+    $("btn-gyro").addEventListener("click", async () => {
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== "granted") {
+            report.gyro = `Bị từ chối (${perm})`;
+            setBadge("badge-gyro", "Từ chối", "warn");
+            $("log-gyro").textContent = "Bạn đã từ chối quyền cảm biến trên Safari.";
+            return;
+          }
+        }
+        window.addEventListener("deviceorientation", onOrient, true);
+        setBadge("badge-gyro", "Đang chờ dữ liệu", "warn");
+      } catch (err) {
+        report.gyro = `LỖI: ${err.message}`;
+        setBadge("badge-gyro", "Lỗi", "err");
+        $("log-gyro").innerHTML = `Lỗi cảm biến: <b>${err.message}</b>`;
+      }
+    });
+
+    // ================= 4. THREE.JS WEBGL2 PBR =================
+    const stageEl = $("stage");
+    const glCanvas = $("webgl-canvas");
+    let renderer, scene, camera3d, rigGroup;
+    let show3D = true;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: glCanvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance"
+      });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+
+      const gl = renderer.getContext();
+      const isWebGL2 = gl instanceof WebGL2RenderingContext;
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "Ẩn bởi trình duyệt";
+
+      scene = new THREE.Scene();
+      camera3d = new THREE.PerspectiveCamera(42, 3 / 4, 0.1, 50);
+      camera3d.position.set(0, 0.2, 4.2);
+
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x3f3f46, 1.1);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xfff4d6, 1.8);
+      dir.position.set(-2.5, 3.5, 3.0);
+      scene.add(dir);
+
+      // Stand-in plaster PBR dummy silhouette
+      rigGroup = new THREE.Group();
+      const plasterMat = new THREE.MeshStandardMaterial({
+        color: 0xf4f4f5,
+        roughness: 0.42,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.78
+      });
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), plasterMat);
+      head.position.y = 0.95;
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.55, 12, 20), plasterMat);
+      torso.position.y = 0.25;
+      const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.72, 10, 16), plasterMat);
+      legL.position.set(-0.14, -0.55, 0);
+      const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.72, 10, 16), plasterMat);
+      legR.position.set(0.16, -0.53, 0.08);
+      legR.rotation.z = 0.14;
+      rigGroup.add(head, torso, legL, legR);
+      scene.add(rigGroup);
+
+      function resize3D() {
+        const rect = stageEl.getBoundingClientRect();
+        renderer.setSize(rect.width, rect.height, false);
+        camera3d.aspect = rect.width / rect.height;
+        camera3d.updateProjectionMatrix();
+      }
+      resize3D();
+      window.addEventListener("resize", resize3D);
+
+      let frames = 0;
+      let lastFpsTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        frames++;
+        if (now - lastFpsTime >= 600) {
+          const fps = Math.round((frames * 1000) / (now - lastFpsTime));
+          report.fps = fps;
+          $("hud-fps").textContent = `FPS: ${fps}`;
+          frames = 0;
+          lastFpsTime = now;
+        }
+        rigGroup.visible = show3D;
+        renderer.render(scene, camera3d);
+      }
+      requestAnimationFrame(animate);
+
+      report.webgl = `OK (WebGL2:${isWebGL2}, DPR:${dpr}, MaxTex:${maxTex}, GPU:${gpuName})`;
+      setBadge("badge-3d", isWebGL2 ? "WebGL2 OK" : "WebGL1", isWebGL2 ? "ok" : "warn");
+      $("log-3d").innerHTML =
+        `WebGL2: <b>${isWebGL2 ? "Có" : "Không"}</b> · DPR khóa: <b>${dpr}</b> · MaxTexture: <b>${maxTex}</b><br>` +
+        `GPU: <b>${gpuName}</b>`;
+    } catch (err) {
+      report.webgl = `LỖI: ${err.message}`;
+      setBadge("badge-3d", "Lỗi 3D", "err");
+      $("log-3d").innerHTML = `Lỗi WebGL: <b>${err.message}</b>`;
+    }
+
+    $("btn-3d-toggle").addEventListener("click", () => { show3D = !show3D; });
+    $("btn-3d-reset").addEventListener("click", () => {
+      if (!rigGroup) return;
+      rigGroup.position.set(0, 0, 0);
+      rigGroup.rotation.set(0, 0, 0);
+      rigGroup.scale.set(1, 1, 1);
+    });
+
+    // ================= 5. MULTI-TOUCH (DRAG + PINCH + ROTATE) =================
+    let activePointers = new Map();
+    let prevCenter = null;
+    let prevDist = null;
+    let touchTested = false;
+
+    stageEl.addEventListener("pointerdown", (e) => {
+      stageEl.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      prevCenter = null;
+      prevDist = null;
+    });
+
+    stageEl.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      const prev = activePointers.get(e.pointerId);
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (!rigGroup) return;
+
+      if (activePointers.size === 1) {
+        // 1 finger: drag X/Y
+        rigGroup.position.x += dx * 0.008;
+        rigGroup.position.y -= dy * 0.008;
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const cx = (pts[0].x + pts[1].x) / 2;
+        if (prevDist !== null) {
+          const factor = dist / prevDist;
+          const nextScale = Math.min(2.4, Math.max(0.4, rigGroup.scale.x * factor));
+          rigGroup.scale.setScalar(nextScale);
+        }
+        if (prevCenter !== null) {
+          rigGroup.rotation.y += (cx - prevCenter) * 0.015;
+        }
+        prevDist = dist;
+        prevCenter = cx;
+      }
+
+      if (!touchTested) {
+        touchTested = true;
+        setBadge("badge-touch", "Đa điểm OK", "ok");
+      }
+      report.touch = `OK (ngón:${activePointers.size}, scale:${rigGroup.scale.x.toFixed(2)}, rotY:${(rigGroup.rotation.y * 57.3).toFixed(0)}°)`;
+      $("log-touch").innerHTML =
+        `Đang chạm: <b>${activePointers.size} ngón</b> · Vị trí: <b>(${rigGroup.position.x.toFixed(2)}, ${rigGroup.position.y.toFixed(2)})</b><br>` +
+        `Zoom: <b>${rigGroup.scale.x.toFixed(2)}x</b> · Xoay Y: <b>${(rigGroup.rotation.y * 57.3).toFixed(0)}°</b> (Trang không bị trôi là đạt)`;
+    });
+
+    const clearPtr = (e) => {
+      activePointers.delete(e.pointerId);
+      prevDist = null;
+      prevCenter = null;
+    };
+    stageEl.addEventListener("pointerup", clearPtr);
+    stageEl.addEventListener("pointercancel", clearPtr);
+
+    // ================= 6. STORAGE & PWA =================
+    try {
+      const k = "__ls_diag_test__";
+      localStorage.setItem(k, "ok");
+      const lsOk = localStorage.getItem(k) === "ok";
+      localStorage.removeItem(k);
+      const idbOk = typeof indexedDB !== "undefined";
+
+      report.storage = `localStorage:${lsOk ? "OK" : "FAIL"}, IndexedDB:${idbOk ? "OK" : "FAIL"}, PWA:${report.pwa ? "Standalone" : "Safari Tab"}`;
+      setBadge("badge-storage", lsOk && idbOk ? "OK" : "Cảnh báo", lsOk && idbOk ? "ok" : "warn");
+      $("log-storage").innerHTML =
+        `localStorage: <b>${lsOk ? "OK" : "Lỗi"}</b> · IndexedDB: <b>${idbOk ? "OK" : "Lỗi"}</b><br>` +
+        `Chế độ chạy: <b>${report.pwa ? "PWA toàn màn hình" : "Tab Safari thường"}</b>`;
+    } catch (err) {
+      report.storage = `LỖI: ${err.message}`;
+      setBadge("badge-storage", "Lỗi", "err");
+      $("log-storage").innerHTML = `Lỗi lưu trữ: <b>${err.message}</b>`;
+    }
+
+    // ================= COPY REPORT =================
+    $("btn-copy-report").addEventListener("click", async () => {
+      const text = [
+        "=== LENS SHOT DIAGNOSTIC ===",
+        `DPR: ${report.dpr} | PWA: ${report.pwa}`,
+        `1. Cam: ${report.cam}`,
+        `2. Photo 512px: ${report.photo}`,
+        `3. Gyro: ${report.gyro}`,
+        `4. WebGL: ${report.webgl} | FPS: ${report.fps}`,
+        `5. Touch: ${report.touch}`,
+        `6. Storage: ${report.storage}`
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        $("btn-copy-report").textContent = "Đã copy! Dán gửi lại cho tôi ✓";
+        setTimeout(() => {
+          $("btn-copy-report").textContent = "Copy Báo Cáo 6 Bài Test gửi lại";
+        }, 2500);
+      } catch {
+        prompt("Copy đoạn báo cáo dưới đây:", text);
+      }
+    });
+  </script>
 </body>
 </html>
