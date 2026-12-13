@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "categories": [
+    {
+      "id": "cafe_food",
+      "name": "Cà phê & Đồ ăn",
+      "file": "./data/scenarios/cafe_food.json"
+    },
+    {
+      "id": "night_street",
+      "name": "Đêm & Đèn đường",
+      "file": "./data/scenarios/night_street.json"
+    },
+    {
+      "id": "sunset_beach",
+      "name": "Hoàng hôn, Bình minh & Biển/Núi",
+      "file": "./data/scenarios/sunset_beach.json"
+    },
+    {
+      "id": "street_portrait",
+      "name": "Đường phố & Góc rộng",
+      "file": "./data/scenarios/street_portrait.json"
+    }
+  ]
+}
