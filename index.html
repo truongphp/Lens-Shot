@@ -998,7 +998,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "3.0.2-ios-safe",
+version: "3.0.3-gemini38",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "/api/analyze",
 socials: [
@@ -2550,11 +2550,38 @@ light: String((raw.tips && raw.tips.light) || "Khóa nét chủ thể trước k
 }
 };
 }
+let discoveredGeminiModel = "";
+async function discoverFlashModel(apiKey) {
+if (discoveredGeminiModel) return discoveredGeminiModel;
+try {
+const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+if (!resp.ok) return "";
+const data = await resp.json();
+const list = Array.isArray(data && data.models) ? data.models : [];
+const candidates = list
+.filter((m) => {
+const name = String(m.name || "");
+const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+return methods.includes("generateContent") && name.includes("gemini-") && name.includes("flash") && !name.includes("tts") && !name.includes("audio") && !name.includes("image") && !name.includes("live");
+})
+.map((m) => String(m.name).replace(/^models//, ""))
+.sort()
+.reverse();
+if (candidates.length > 0) {
+discoveredGeminiModel = candidates[0];
+return discoveredGeminiModel;
+}
+} catch (e) {}
+return "";
+}
 async function callGeminiDirect(apiKey, base64Jpeg) {
-const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+if (discoveredGeminiModel && !models.includes(discoveredGeminiModel)) {
+models.unshift(discoveredGeminiModel);
+}
 let lastErr = null;
-for (let i = 0; i < models.length; i++) {
-const url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(apiKey);
+const tryModel = async (modelId) => {
+const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent?key=" + encodeURIComponent(apiKey);
 const resp = await fetch(url, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
@@ -2574,11 +2601,23 @@ responseMimeType: "application/json"
 if (resp.ok) {
 const data = await resp.json();
 const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : "";
-return extractJsonObject(text);
+return { ok: true, data: extractJsonObject(text) };
 }
 const errTxt = await resp.text().catch(() => "");
-lastErr = new Error("Gemini HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 80) : ""));
-if (resp.status === 400 || resp.status === 403) break;
+return { ok: false, status: resp.status, err: new Error("Gemini HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 80) : "")) };
+};
+for (let i = 0; i < models.length; i++) {
+const res = await tryModel(models[i]);
+if (res.ok) return res.data;
+lastErr = res.err;
+if (res.status === 400 || res.status === 403) break;
+}
+// Tự động dò model Flash mới nhất từ Google nếu toàn bộ danh sách trả 404
+const autoModel = await discoverFlashModel(apiKey);
+if (autoModel && !models.includes(autoModel)) {
+const res = await tryModel(autoModel);
+if (res.ok) return res.data;
+lastErr = res.err;
 }
 throw lastErr || new Error("Không gọi được Gemini");
 }
