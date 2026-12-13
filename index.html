@@ -1987,7 +1987,8 @@ ctx.moveTo(r.x + r.w - b, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.line
 ctx.stroke();
 ctx.fillStyle = "rgba(245, 197, 66, 0.92)";
 ctx.font = "700 10px -apple-system, sans-serif";
-ctx.fillText("VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, Math.max(12, r.y - 6));
+const labelY = r.y >= 96 ? (r.y - 7) : (r.y + r.h - 8);
+ctx.fillText("VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, labelY);
 }
 ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
 ctx.lineWidth = 0.8;
@@ -2657,7 +2658,7 @@ const AI_SYSTEM_PROMPT = [
 '    "light": "Điểm chạm khóa nét + kéo EV khớp số ev + bật/tắt Flash <= 68 ký tự"',
 "  }",
 "}",
-"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Nếu là tĩnh vật/đồ ăn thì hasPerson=false, poseId=null nhưng tips.pose vẫn phải chỉ cách đặt vật."
+"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Nếu là tĩnh vật, đồ ăn, HOẶC chân dung cận mặt/selfie (chỉ thấy đầu-vai) thì BẮT BUỘC hasPerson=false, poseId=null (chỉ bật hasPerson=true khi chụp nửa người trở lên hoặc toàn thân), nhưng tips.pose vẫn phải hướng dẫn góc mặt/cách đặt vật."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -2706,7 +2707,10 @@ const validRatios = ["3:4", "9:16", "1:1"];
 const validTypes = ["triangle", "thirds", "horizon", "vanishing", "portrait_box"];
 const evNum = typeof raw.ev === "number" && isFinite(raw.ev) ? Math.max(-2, Math.min(2, Math.round(raw.ev * 10) / 10)) : -0.2;
 const moodKey = MOOD_PRESETS[raw.mood] ? raw.mood : "clean_cafe";
-const hasPerson = Boolean(raw.hasPerson);
+const rawTitleLow = String(raw.title || "").toLowerCase();
+const rawPoseLow = String((raw.tips && raw.tips.pose) || "").toLowerCase();
+const isCloseUpFace = ["cận mặt", "cận cảnh mặt", "selfie", "headshot", "khuôn mặt", "góc mặt"].some((k) => rawTitleLow.includes(k) || rawPoseLow.includes(k));
+const hasPerson = Boolean(raw.hasPerson) && !isCloseUpFace;
 const poseId = hasPerson ? (POSE_LIBRARY[raw.poseId] ? raw.poseId : "stand_casual") : null;
 const compType = raw.composition && validTypes.includes(raw.composition.type) ? raw.composition.type : "thirds";
 let nodes = Array.isArray(raw.composition && raw.composition.nodes) ? raw.composition.nodes : [];
@@ -2751,7 +2755,8 @@ return "Cam " + finalZoom + " (" + finalRatio + ") · " + detail;
 function syncLightTip(rawText) {
 const src = String(rawText || "").trim();
 if (!src) return "Chạm khóa nét vào chủ thể, kéo sáng EV " + evText;
-if (src.toLowerCase().includes("ev")) return src;
+const hasExactEv = src.includes(evText) || (evNum === 0 && src.includes("0.0")) || (evNum > 0 && src.includes(evNum.toFixed(1)));
+if (hasExactEv) return src;
 return src + " (EV " + evText + ")";
 }
 return {
