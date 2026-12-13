@@ -12,536 +12,567 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" />
 <style>
 :root {
---bg: #09090b;
---surface: #141418;
---surface-2: #1e1e24;
---glass: rgba(14, 14, 18, 0.72);
---border: rgba(255, 255, 255, 0.12);
---text: #fafafa;
---muted: #a1a1aa;
---accent: #f5c542;
---ok: #4ade80;
---danger: #f87171;
+--bg: #000000;
+--chassis: #0a0b0e;
+--surface: #14161b;
+--surface-raised: #1c1f26;
+--border: rgba(255, 255, 255, 0.085);
+--border-strong: rgba(255, 255, 255, 0.16);
+--text: #f5f5f7;
+--text-dim: #9da3ae;
+--text-muted: #686e7a;
+--accent: #f4b938;
+--accent-soft: rgba(244, 185, 56, 0.14);
+--accent-ink: #111113;
+--ok: #30d158;
+--danger: #ff453a;
+--ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 --safe-top: env(safe-area-inset-top, 0px);
 --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-html, body, main, section, header, footer, aside, div, span, p, h1, h2, a, button, input, label, canvas, video, img, svg {
+html, body, div, section, header, footer, aside, main, button, input, label, canvas, video, img {
 box-sizing: border-box;
-margin: 0;
-padding: 0;
 -webkit-tap-highlight-color: transparent;
 }
 html, body {
+margin: 0;
+padding: 0;
 width: 100%;
 height: 100%;
-height: 100dvh;
+overflow: hidden;
 background: var(--bg);
 color: var(--text);
 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-overflow: hidden;
+-webkit-font-smoothing: antialiased;
 user-select: none;
 -webkit-user-select: none;
-overscroll-behavior: none;
+touch-action: manipulation;
 }
-.hidden {
-display: none !important;
+.hidden { display: none !important; }
+/* ===== GATE SCREEN ===== */
+.gate-screen {
+position: fixed;
+inset: 0;
+z-index: 120;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+background: radial-gradient(circle at 50% 0%, #1a1c24 0%, #050507 65%);
 }
-/* Main 1-screen layout */
-.app-main {
+.gate-card {
 width: 100%;
-height: 100dvh;
-max-width: 520px;
-margin: 0 auto;
+max-width: 380px;
+background: rgba(18, 20, 26, 0.92);
+border: 1px solid var(--border-strong);
+border-radius: 22px;
+padding: 24px 20px;
+text-align: center;
+backdrop-filter: blur(22px);
+-webkit-backdrop-filter: blur(22px);
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.gate-logo {
+width: 60px;
+height: 60px;
+border-radius: 15px;
+margin-bottom: 10px;
+}
+.gate-title {
+margin: 0;
+font-size: 22px;
+font-weight: 700;
+letter-spacing: -0.02em;
+}
+.gate-author {
+margin: 3px 0 14px;
+font-size: 12px;
+color: var(--text-dim);
+}
+.gate-socials {
+display: flex;
+justify-content: center;
+gap: 8px;
+margin-bottom: 16px;
+}
+.social-link {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 6px 11px;
+border-radius: 999px;
+background: var(--surface-raised);
+border: 1px solid var(--border);
+color: var(--text);
+font-size: 11px;
+font-weight: 600;
+text-decoration: none;
+}
+.gate-form { text-align: left; }
+.gate-label {
+display: block;
+font-size: 11px;
+font-weight: 600;
+color: var(--text-dim);
+margin-bottom: 6px;
+}
+.gate-input {
+width: 100%;
+padding: 12px 13px;
+border-radius: 12px;
+border: 1px solid var(--border-strong);
+background: #0b0c10;
+color: var(--text);
+font-size: 14px;
+outline: none;
+margin-bottom: 12px;
+user-select: text;
+-webkit-user-select: text;
+}
+.gate-input:focus { border-color: var(--accent); }
+.gate-actions {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+}
+.btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+height: 42px;
+border-radius: 12px;
+font-size: 13px;
+font-weight: 600;
+border: 1px solid transparent;
+cursor: pointer;
+text-decoration: none;
+}
+.btn-primary {
+background: var(--accent);
+color: var(--accent-ink);
+}
+.btn-outline {
+background: var(--surface-raised);
+color: var(--text);
+border-color: var(--border-strong);
+}
+.gate-foot {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 12px;
+}
+.btn-link {
+background: none;
+border: none;
+color: var(--text-dim);
+font-size: 12px;
+padding: 4px 0;
+cursor: pointer;
+}
+.btn-link.danger { color: var(--danger); }
+/* ===== MAIN SHELL (100% 1-SCREEN OLED CHASSIS) ===== */
+.app-main {
 display: flex;
 flex-direction: column;
-background: #000;
-position: relative;
+width: 100%;
+height: 100dvh;
+background: var(--bg);
+padding-top: var(--safe-top);
+padding-bottom: var(--safe-bottom);
+overflow: hidden;
 }
+/* ===== TOP HARDWARE BAR ===== */
 .top-bar {
-flex: 0 0 auto;
+height: 44px;
+flex-shrink: 0;
 display: flex;
 align-items: center;
 justify-content: space-between;
-gap: 8px;
-padding: calc(8px + var(--safe-top)) 12px 8px;
+padding: 0 12px;
 background: var(--bg);
-border-bottom: 1px solid var(--border);
-z-index: 20;
+z-index: 30;
+}
+.icon-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+height: 30px;
+padding: 0 10px;
+border-radius: 9px;
+background: var(--surface);
+border: 1px solid var(--border);
+color: var(--text);
+cursor: pointer;
+transition: transform 0.14s var(--ease-ios), background 0.15s;
+}
+.icon-pill:active { transform: scale(0.94); }
+.mini-ls {
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.04em;
+}
+.status-dot {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: var(--text-muted);
+}
+.status-dot.ok {
+background: var(--ok);
+box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+}
+/* Machined 3-way hardware switch */
+.mode-switch {
+display: inline-flex;
+align-items: center;
+padding: 2px;
+border-radius: 10px;
+background: var(--chassis);
+border: 1px solid var(--border);
+box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+.mode-btn {
+height: 26px;
+padding: 0 12px;
+border: none;
+border-radius: 8px;
+background: transparent;
+color: var(--text-dim);
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.01em;
+cursor: pointer;
+transition: background 0.18s var(--ease-ios), color 0.18s;
+}
+.mode-btn.active {
+background: var(--surface-raised);
+color: var(--accent);
+box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 .top-right {
 display: flex;
 align-items: center;
 gap: 6px;
 }
+.icon-btn {
+width: 30px;
+height: 30px;
+border-radius: 9px;
+border: 1px solid var(--border);
+background: var(--surface);
+color: var(--text-dim);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: transform 0.14s var(--ease-ios), color 0.15s, border-color 0.15s;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.active {
+color: var(--accent);
+border-color: rgba(244, 185, 56, 0.45);
+background: var(--accent-soft);
+}
+/* ===== VIEWFINDER STAGE ===== */
 .stage {
 position: relative;
-flex: 1 1 auto;
+flex: 1;
 min-height: 0;
 width: 100%;
 background: #050507;
 overflow: hidden;
-touch-action: none;
+border-radius: 14px;
 }
 .media-layer {
 position: absolute;
 inset: 0;
-width: 100%;
-height: 100%;
+overflow: hidden;
 background: #050507;
-transition: filter 0.15s ease;
 }
-#cam-video, #photo-img {
+.media-layer video,
+.media-layer img {
 position: absolute;
 inset: 0;
 width: 100%;
 height: 100%;
 object-fit: cover;
-transform-origin: center center;
-transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+transition: transform 0.32s var(--ease-ios);
+will-change: transform;
 }
-.overlay-canvas {
-position: absolute;
-inset: 0;
-width: 100%;
-height: 100%;
-z-index: 5;
-pointer-events: none;
-}
+.overlay-canvas,
 .gl-canvas {
 position: absolute;
 inset: 0;
 width: 100%;
 height: 100%;
-z-index: 6;
 pointer-events: none;
 }
-.pose-tools {
+.overlay-canvas { z-index: 6; }
+.gl-canvas { z-index: 8; }
+/* Tap-to-focus reticle */
+.focus-ring {
 position: absolute;
-left: 10px;
-top: 46px;
 z-index: 12;
-display: flex;
-flex-direction: column;
-gap: 5px;
-}
-.mini-tool {
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-border: 1px solid var(--border);
-color: var(--text);
-border-radius: 999px;
-padding: 5px 9px;
-font-size: 10px;
-font-weight: 700;
-cursor: pointer;
-text-align: center;
-}
-.mini-tool:active,
-.mini-tool.active {
-border-color: var(--accent);
-color: var(--accent);
-}
-.app-main.clean-mode .pose-tools {
-display: none !important;
-}
-.bottom-dock {
-flex: 0 0 auto;
-background: var(--bg);
-border-top: 1px solid var(--border);
-padding: 8px 10px calc(10px + var(--safe-bottom));
-display: flex;
-flex-direction: column;
-gap: 8px;
-z-index: 20;
-}
-/* Clean view (đưa mẫu xem) */
-.app-main.clean-mode .top-bar,
-.app-main.clean-mode .bottom-dock,
-.app-main.clean-mode .stage-top-pills,
-.app-main.clean-mode .ev-rail,
-.app-main.clean-mode .touch-lock-bar,
-.app-main.clean-mode .lens-row {
-display: none !important;
-}
-.exit-clean {
-position: absolute;
-top: calc(14px + var(--safe-top));
-right: 12px;
-z-index: 30;
-background: var(--glass);
-backdrop-filter: blur(10px);
--webkit-backdrop-filter: blur(10px);
-color: var(--text);
-border: 1px solid var(--border);
-border-radius: 999px;
-padding: 7px 14px;
-font-size: 12px;
-font-weight: 600;
-}
-.toast {
-position: fixed;
-top: calc(58px + var(--safe-top));
-left: 50%;
-transform: translateX(-50%);
-z-index: 90;
-background: rgba(20, 20, 24, 0.94);
-border: 1px solid var(--border);
-color: var(--text);
-padding: 8px 14px;
-border-radius: 999px;
-font-size: 12px;
-font-weight: 600;
-white-space: nowrap;
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-/* Entry Gate (Get Key) */
-.gate-screen {
-position: fixed;
-inset: 0;
-z-index: 80;
-background: rgba(9, 9, 11, 0.96);
-backdrop-filter: blur(14px);
--webkit-backdrop-filter: blur(14px);
-display: flex;
-align-items: center;
-justify-content: center;
-padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
-}
-.gate-card {
-width: 100%;
-max-width: 370px;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 24px;
-padding: 24px 20px 20px;
-text-align: center;
-}
-.gate-logo {
 width: 64px;
 height: 64px;
-border-radius: 16px;
-margin-bottom: 10px;
+margin-left: -32px;
+margin-top: -32px;
+border: 1.5px solid var(--accent);
+border-radius: 4px;
+pointer-events: none;
+opacity: 0;
+transform: scale(1.35);
+transition: transform 0.22s var(--ease-ios), opacity 0.25s ease;
 }
-.gate-title {
-font-size: 22px;
-font-weight: 700;
-letter-spacing: -0.4px;
+.focus-ring.show {
+opacity: 0.95;
+transform: scale(1);
 }
-.gate-author {
-font-size: 12px;
-color: var(--accent);
-font-weight: 600;
-margin-top: 2px;
-}
-.gate-socials {
-margin-top: 10px;
-display: flex;
-justify-content: center;
-gap: 8px;
-}
-.gate-socials a {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-padding: 6px 12px;
-border-radius: 999px;
-background: var(--surface-2);
-border: 1px solid var(--border);
-color: var(--text);
-text-decoration: none;
-font-size: 12px;
-font-weight: 500;
-}
-.gate-form {
-margin-top: 18px;
-text-align: left;
-}
-.gate-label {
-display: block;
-font-size: 11px;
-color: var(--muted);
-margin-bottom: 6px;
-}
-.gate-input {
-width: 100%;
-background: var(--bg);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 11px 12px;
-color: var(--text);
-font-size: 13px;
-outline: none;
-user-select: text;
--webkit-user-select: text;
-}
-.gate-input:focus {
-border-color: var(--accent);
-}
-.gate-actions {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 8px;
-margin-top: 10px;
-}
-.btn {
-appearance: none;
-border-radius: 12px;
-padding: 10px 10px;
-font-size: 12px;
-font-weight: 700;
-text-align: center;
-text-decoration: none;
-cursor: pointer;
-border: 1px solid var(--border);
-}
-.btn-primary {
-background: var(--accent);
-color: #09090b;
-border-color: var(--accent);
-}
-.btn-outline {
-background: var(--surface-2);
-color: var(--text);
-}
-.gate-foot {
-margin-top: 12px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-}
-.btn-link {
-background: none;
-border: none;
-color: var(--muted);
-font-size: 12px;
-font-weight: 500;
-cursor: pointer;
-padding: 4px 0;
-}
-.btn-link.danger {
-color: var(--danger);
-}
-/* Top Bar Controls */
-.icon-pill {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 999px;
-padding: 5px 10px;
-color: var(--text);
-font-weight: 700;
-font-size: 12px;
-}
-.mini-ls {
-color: var(--accent);
-letter-spacing: -0.5px;
-}
-.status-dot {
-width: 7px;
-height: 7px;
-border-radius: 50%;
-background: var(--muted);
-}
-.status-dot.ok { background: var(--ok); }
-.mode-switch {
-display: flex;
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: 999px;
-padding: 2px;
-gap: 2px;
-}
-.mode-btn {
-appearance: none;
-border: none;
-background: transparent;
-color: var(--muted);
-font-size: 12px;
-font-weight: 600;
-padding: 5px 11px;
-border-radius: 999px;
-cursor: pointer;
-}
-.mode-btn.active {
-background: var(--accent);
-color: #09090b;
-}
-.icon-btn {
-width: 32px;
-height: 32px;
-border-radius: 50%;
-background: var(--surface);
-border: 1px solid var(--border);
-color: var(--text);
-display: grid;
-place-items: center;
-cursor: pointer;
-}
-.icon-btn.active {
-border-color: var(--accent);
-color: var(--accent);
-}
-/* Stage Overlays */
+/* Minimal top controls inside stage */
 .stage-top-pills {
 position: absolute;
 top: 10px;
 left: 10px;
-right: 10px;
-z-index: 13;
+z-index: 18;
 display: flex;
-flex-wrap: wrap;
-gap: 5px;
-pointer-events: none;
-}
-.stage-top-pills > * {
-pointer-events: auto;
+align-items: center;
+gap: 6px;
 }
 .chip-pill {
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+height: 30px;
+padding: 0 11px;
+border-radius: 9px;
 border: 1px solid var(--border);
+background: rgba(14, 15, 19, 0.72);
 color: var(--text);
-border-radius: 999px;
-padding: 5px 10px;
-font-size: 11px;
+font-size: 12px;
 font-weight: 600;
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
 cursor: pointer;
+white-space: nowrap;
+transition: transform 0.14s var(--ease-ios), background 0.15s, border-color 0.15s;
+}
+.chip-pill:active { transform: scale(0.95); }
+.chip-pill.icon-only {
+width: 30px;
+padding: 0;
 }
 .chip-pill.accent {
 background: var(--accent);
-color: #09090b;
-border-color: var(--accent);
-}
-.chip-pill.ai-pill {
-background: linear-gradient(135deg, #f5c542 0%, #f59e0b 100%);
-color: #09090b;
-border-color: #f5c542;
+color: var(--accent-ink);
+border-color: transparent;
 font-weight: 700;
 }
-.chip-pill.ai-pill.busy {
-opacity: 0.72;
+.chip-pill.active {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: rgba(244, 185, 56, 0.45);
+}
+.chip-pill.busy {
+opacity: 0.65;
 pointer-events: none;
 }
-/* EV Vertical Slider */
-.ev-rail {
-position: absolute;
-right: 8px;
-top: 50%;
-transform: translateY(-56%);
-z-index: 12;
-display: flex;
-flex-direction: column;
-align-items: center;
-gap: 6px;
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-border: 1px solid var(--border);
-border-radius: 999px;
-padding: 8px 5px;
-}
-.ev-sun {
-font-size: 13px;
-color: var(--accent);
-line-height: 1;
-}
-.ev-slider {
-writing-mode: vertical-lr;
-direction: rtl;
-width: 22px;
-height: 120px;
-accent-color: var(--accent);
-cursor: pointer;
-}
-.ev-readout {
-font-size: 10px;
-font-weight: 700;
-font-variant-numeric: tabular-nums;
-color: var(--accent);
-}
-/* Touch Lock Bar (Combo mode) */
+/* Compact 3D touch-lock switch (only shown when 3D mannequin active in combo) */
 .touch-lock-bar {
 position: absolute;
 top: 10px;
 right: 10px;
-z-index: 12;
-display: flex;
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-border: 1px solid var(--border);
-border-radius: 999px;
+z-index: 18;
+display: inline-flex;
 padding: 2px;
-gap: 2px;
+border-radius: 9px;
+background: rgba(10, 11, 14, 0.76);
+border: 1px solid var(--border);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
 }
 .lock-btn {
+height: 24px;
+padding: 0 8px;
 border: none;
+border-radius: 7px;
 background: transparent;
-color: var(--muted);
-font-size: 10px;
+color: var(--text-dim);
+font-size: 11px;
 font-weight: 600;
-padding: 4px 7px;
-border-radius: 999px;
 cursor: pointer;
 }
 .lock-btn.active {
-background: rgba(255, 255, 255, 0.18);
+background: rgba(255, 255, 255, 0.14);
 color: var(--text);
 }
-/* Stage Bottom Controls */
+/* Pose tools strip (only when 3D mannequin is visible) */
+.pose-tools {
+position: absolute;
+top: 46px;
+left: 10px;
+z-index: 18;
+display: flex;
+flex-wrap: wrap;
+gap: 5px;
+max-width: calc(100% - 62px);
+}
+.mini-tool {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+height: 26px;
+padding: 0 8px;
+border-radius: 7px;
+border: 1px solid var(--border);
+background: rgba(12, 13, 17, 0.78);
+color: var(--text);
+font-size: 11px;
+font-weight: 600;
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+cursor: pointer;
+}
+.mini-tool.active {
+color: var(--accent);
+border-color: rgba(244, 185, 56, 0.45);
+}
+/* EV Rail (Right edge, Leica-style vertical dial) */
+.ev-rail {
+position: absolute;
+right: 8px;
+top: 50%;
+transform: translateY(-54%);
+z-index: 17;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+padding: 8px 4px;
+border-radius: 999px;
+background: rgba(10, 11, 14, 0.56);
+border: 1px solid rgba(255, 255, 255, 0.07);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+}
+.ev-sun {
+color: var(--accent);
+display: inline-flex;
+opacity: 0.9;
+}
+.ev-slider {
+-webkit-appearance: slider-vertical;
+appearance: slider-vertical;
+width: 20px;
+height: 116px;
+accent-color: var(--accent);
+background: transparent;
+cursor: pointer;
+}
+.ev-readout {
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-variant-numeric: tabular-nums;
+font-size: 10px;
+font-weight: 700;
+color: var(--accent);
+min-width: 26px;
+text-align: center;
+}
+/* ===== STAGE BOTTOM HUD (DIRECTOR CARD + LENS BAR) ===== */
 .stage-bottom-bar {
 position: absolute;
 left: 10px;
 right: 10px;
-bottom: 8px;
-z-index: 12;
+bottom: 10px;
+z-index: 19;
 display: flex;
 flex-direction: column;
-gap: 6px;
+gap: 8px;
+pointer-events: none;
 }
+.stage-bottom-bar > * { pointer-events: auto; }
+/* Halide/Leica Director HUD */
 .tip-strip {
-background: var(--glass);
-backdrop-filter: blur(10px);
--webkit-backdrop-filter: blur(10px);
+background: rgba(10, 11, 15, 0.78);
 border: 1px solid var(--border);
 border-radius: 12px;
-padding: 7px 10px;
-font-size: 11px;
-line-height: 1.4;
+padding: 8px 11px;
+backdrop-filter: blur(20px) saturate(140%);
+-webkit-backdrop-filter: blur(20px) saturate(140%);
+transition: background 0.2s var(--ease-ios);
 }
 .tip-head {
 display: flex;
-justify-content: space-between;
 align-items: center;
+justify-content: space-between;
 gap: 8px;
-}
-.tip-title {
-font-weight: 700;
-color: var(--accent);
-font-size: 11px;
-}
-.tip-toggle {
-border: none;
-background: none;
-color: var(--muted);
-font-size: 10px;
-font-weight: 600;
 cursor: pointer;
 }
+.tip-title-wrap {
+display: flex;
+align-items: center;
+gap: 6px;
+min-width: 0;
+}
+.tip-indicator {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: var(--accent);
+flex-shrink: 0;
+}
+.tip-title {
+font-size: 12px;
+font-weight: 700;
+color: var(--text);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+letter-spacing: -0.01em;
+}
+.tip-toggle {
+background: none;
+border: none;
+color: var(--text-dim);
+font-size: 11px;
+font-weight: 600;
+padding: 2px 4px;
+cursor: pointer;
+flex-shrink: 0;
+}
 .tip-body {
-margin-top: 4px;
-color: #e4e4e7;
+display: flex;
+flex-direction: column;
+gap: 5px;
+margin-top: 7px;
+padding-top: 7px;
+border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
-.tip-body b {
-color: #fff;
+.tip-strip.collapsed .tip-body { display: none; }
+.tip-line {
+display: flex;
+align-items: baseline;
+gap: 7px;
+font-size: 11.5px;
+line-height: 1.35;
+color: #e6e7eb;
 }
-.tip-strip.collapsed .tip-body {
-display: none;
+.tip-badge {
+flex-shrink: 0;
+min-width: 44px;
+text-align: center;
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-size: 9.5px;
+font-weight: 700;
+letter-spacing: 0.04em;
+text-transform: uppercase;
+padding: 2px 5px;
+border-radius: 4px;
+background: rgba(244, 185, 56, 0.14);
+color: var(--accent);
 }
+/* Lens & Telemetry row */
 .lens-row {
 display: flex;
 align-items: center;
@@ -549,14 +580,15 @@ justify-content: space-between;
 gap: 8px;
 }
 .lens-group {
-display: flex;
-gap: 4px;
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
-border: 1px solid var(--border);
-border-radius: 999px;
+display: inline-flex;
+align-items: center;
+gap: 2px;
 padding: 3px;
+border-radius: 999px;
+background: rgba(10, 11, 15, 0.72);
+border: 1px solid var(--border);
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
 }
 .lens-btn {
 width: 30px;
@@ -564,78 +596,170 @@ height: 26px;
 border-radius: 999px;
 border: none;
 background: transparent;
-color: var(--text);
+color: var(--text-dim);
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-variant-numeric: tabular-nums;
 font-size: 11px;
 font-weight: 700;
 cursor: pointer;
+transition: background 0.16s var(--ease-ios), color 0.16s, transform 0.12s;
 }
+.lens-btn:active { transform: scale(0.9); }
 .lens-btn.active {
 background: var(--accent);
-color: #09090b;
+color: var(--accent-ink);
 }
 .ratio-group {
-display: flex;
-gap: 5px;
+display: inline-flex;
+align-items: center;
+gap: 6px;
 }
 .mini-pill {
-background: var(--glass);
-backdrop-filter: blur(8px);
--webkit-backdrop-filter: blur(8px);
+height: 28px;
+padding: 0 9px;
+border-radius: 8px;
 border: 1px solid var(--border);
+background: rgba(10, 11, 15, 0.72);
 color: var(--text);
-border-radius: 999px;
-padding: 5px 9px;
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-variant-numeric: tabular-nums;
 font-size: 11px;
+font-weight: 600;
+backdrop-filter: blur(14px);
+-webkit-backdrop-filter: blur(14px);
+cursor: pointer;
+}
+.exit-clean {
+position: absolute;
+bottom: 18px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 40;
+height: 36px;
+padding: 0 16px;
+border-radius: 999px;
+border: 1px solid var(--border-strong);
+background: rgba(14, 15, 19, 0.85);
+color: var(--text);
+font-size: 12px;
 font-weight: 600;
 cursor: pointer;
 }
-/* Bottom Dock (iOS Pro Hardware) */
+/* ===== 2-STATE BOTTOM DOCK (LIVE vs REVIEW) ===== */
+.bottom-dock {
+flex-shrink: 0;
+background: var(--bg);
+padding: 10px 14px 10px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+z-index: 30;
+}
 .shutter-row {
 display: flex;
 align-items: center;
 justify-content: space-between;
-padding: 2px 10px 0;
+padding: 2px 10px;
 }
 .dock-btn {
-display: flex;
+display: inline-flex;
 flex-direction: column;
 align-items: center;
-gap: 3px;
-background: none;
+justify-content: center;
+gap: 4px;
+width: 60px;
+height: 50px;
+border-radius: 12px;
 border: none;
+background: transparent;
 color: var(--text);
-font-size: 10px;
+font-size: 10.5px;
 font-weight: 600;
 cursor: pointer;
-min-width: 64px;
+transition: transform 0.14s var(--ease-ios), opacity 0.15s;
 }
+.dock-btn:active {
+transform: scale(0.92);
+opacity: 0.75;
+}
+/* Precision Mechanical Shutter with Conic-Gradient AI Scanner */
 .shutter-btn {
-width: 56px;
-height: 56px;
+position: relative;
+width: 68px;
+height: 68px;
 border-radius: 50%;
-border: 3px solid #fff;
+border: 3px solid rgba(255, 255, 255, 0.92);
 background: transparent;
 padding: 4px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 cursor: pointer;
-display: grid;
-place-items: center;
+transition: transform 0.14s var(--ease-ios), border-color 0.2s;
 }
+.shutter-btn:active { transform: scale(0.92); }
 .shutter-inner {
 width: 100%;
 height: 100%;
 border-radius: 50%;
-background: #fff;
-transition: transform 0.1s ease;
+background: #ffffff;
+box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.18);
+transition: transform 0.18s var(--ease-ios), background 0.2s;
 }
-.shutter-btn:active .shutter-inner {
-transform: scale(0.88);
+.shutter-btn:active .shutter-inner { transform: scale(0.88); }
+.shutter-btn.scanning {
+border-color: transparent;
+background: conic-gradient(from 0deg, var(--accent), rgba(244, 185, 56, 0.15) 60%, var(--accent));
+animation: ls-spin 0.9s linear infinite;
+}
+.shutter-btn.scanning .shutter-inner {
+background: #14161b;
+transform: scale(0.82);
+}
+@keyframes ls-spin {
+to { transform: rotate(360deg); }
+}
+/* Review Dock (replaces shutter-row in Photo Mode) */
+.post-action-bar {
+display: grid;
+grid-template-columns: auto 1fr auto auto auto;
+align-items: center;
+gap: 7px;
+padding: 4px 0;
+}
+.post-action-bar .chip-pill {
+height: 40px;
+border-radius: 11px;
+background: var(--surface);
+border-color: var(--border);
+font-size: 12px;
+padding: 0 11px;
+}
+.post-action-bar .chip-pill.icon-only {
+width: 40px;
+padding: 0;
+}
+.post-action-bar .chip-pill.accent {
 background: var(--accent);
+color: var(--accent-ink);
+border-color: transparent;
+padding: 0 14px;
 }
-/* Bottom Sheet (Màu & Công thức iPhone) */
+/* ===== CLEAN MODE ===== */
+.app-main.clean-mode .top-bar,
+.app-main.clean-mode .bottom-dock,
+.app-main.clean-mode .stage-top-pills,
+.app-main.clean-mode .touch-lock-bar,
+.app-main.clean-mode .pose-tools,
+.app-main.clean-mode .ev-rail,
+.app-main.clean-mode .stage-bottom-bar {
+display: none !important;
+}
+/* ===== COLOR RECIPE SHEET ===== */
 .bottom-sheet {
 position: fixed;
 inset: 0;
-z-index: 70;
+z-index: 100;
 display: flex;
 flex-direction: column;
 justify-content: flex-end;
@@ -643,33 +767,34 @@ justify-content: flex-end;
 .sheet-backdrop {
 position: absolute;
 inset: 0;
-background: rgba(0, 0, 0, 0.6);
+background: rgba(0, 0, 0, 0.58);
 }
 .sheet-panel {
 position: relative;
 z-index: 2;
-background: var(--surface);
-border-top: 1px solid var(--border);
-border-radius: 22px 22px 0 0;
+background: #12141a;
+border-top: 1px solid var(--border-strong);
+border-radius: 20px 20px 0 0;
 padding: 16px 16px calc(18px + var(--safe-bottom));
-max-width: 520px;
-width: 100%;
-margin: 0 auto;
+max-height: 76dvh;
+overflow-y: auto;
 }
 .sheet-head {
 display: flex;
-justify-content: space-between;
 align-items: flex-start;
+justify-content: space-between;
+gap: 10px;
 margin-bottom: 12px;
 }
 .sheet-head h2 {
+margin: 0;
 font-size: 16px;
 font-weight: 700;
 }
 .sheet-sub {
-font-size: 11px;
-color: var(--muted);
-margin-top: 2px;
+margin: 3px 0 0;
+font-size: 12px;
+color: var(--text-dim);
 }
 .sheet-row {
 display: flex;
@@ -681,9 +806,11 @@ margin-bottom: 12px;
 display: flex;
 align-items: center;
 justify-content: space-between;
-background: var(--surface-2);
-padding: 9px 12px;
-border-radius: 12px;
+gap: 10px;
+padding: 9px 11px;
+border-radius: 10px;
+background: var(--surface);
+border: 1px solid var(--border);
 font-size: 12px;
 }
 .switch-row input {
@@ -693,171 +820,56 @@ accent-color: var(--accent);
 }
 .recipe-grid {
 display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 7px;
+grid-template-columns: repeat(2, 1fr);
+gap: 8px;
 }
 .recipe-item {
-background: var(--bg);
-border: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 9px 11px;
 border-radius: 10px;
-padding: 8px 6px;
-text-align: center;
-}
-.recipe-label {
-font-size: 10px;
-color: var(--muted);
+background: var(--surface);
+border: 1px solid var(--border);
+font-size: 12px;
 }
 .recipe-val {
-font-size: 14px;
-font-weight: 700;
-color: var(--accent);
-margin-top: 2px;
-font-variant-numeric: tabular-nums;
-}
-/* === v5.0 iOS PRO HARDWARE & UIVERSE TACTILE STYLES === */
-.mode-switch, .lens-group, .touch-lock-bar {
-background: #0c0c0f;
-border: 1px solid rgba(255, 255, 255, 0.08);
-box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.mode-btn, .lens-btn, .lock-btn {
-transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-}
-.mode-btn.active, .lens-btn.active {
-background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
-color: #09090b;
-box-shadow: 0 2px 8px rgba(245, 197, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-.lock-btn.active {
-background: linear-gradient(180deg, #27272e 0%, #1b1b20 100%);
-color: #ffffff;
-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-.chip-pill, .mini-tool, .mini-pill, .icon-btn, .icon-pill {
-background: linear-gradient(180deg, rgba(32, 32, 38, 0.88) 0%, rgba(18, 18, 22, 0.92) 100%);
-border: 1px solid rgba(255, 255, 255, 0.11);
-box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-display: inline-flex;
-align-items: center;
-justify-content: center;
-gap: 5px;
-transition: transform 0.12s ease, border-color 0.15s ease;
-}
-.chip-pill:active, .mini-tool:active, .mini-pill:active, .icon-btn:active, .dock-btn:active {
-transform: scale(0.94);
-}
-.chip-pill.accent, .chip-pill.ai-pill {
-background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
-color: #09090b;
-border-color: rgba(255, 232, 163, 0.65);
-box-shadow: 0 4px 14px rgba(245, 197, 66, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-font-weight: 700;
-}
-.chip-pill.active {
-border-color: var(--accent);
-color: var(--accent);
-}
-.ev-rail {
-background: linear-gradient(180deg, rgba(22, 22, 28, 0.88) 0%, rgba(12, 12, 15, 0.92) 100%);
-border: 1px solid rgba(255, 255, 255, 0.1);
-box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-.ev-readout {
 font-family: ui-monospace, "SF Mono", Menlo, monospace;
-font-size: 10px;
-}
-.tip-strip {
-background: linear-gradient(180deg, rgba(20, 20, 26, 0.86) 0%, rgba(11, 11, 14, 0.92) 100%);
-border: 1px solid rgba(255, 255, 255, 0.11);
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-.tip-body {
-display: grid;
-gap: 3px;
-}
-.tip-line {
-display: flex;
-align-items: flex-start;
-gap: 6px;
-}
-.tip-badge {
-flex: 0 0 auto;
-font-size: 9px;
+font-variant-numeric: tabular-nums;
 font-weight: 700;
-letter-spacing: 0.3px;
-text-transform: uppercase;
 color: var(--accent);
-background: rgba(245, 197, 66, 0.12);
-border: 1px solid rgba(245, 197, 66, 0.28);
-border-radius: 5px;
-padding: 1px 5px;
-margin-top: 1px;
 }
-.post-action-bar {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 6px;
-flex-wrap: nowrap;
-padding: 0 2px 2px;
-}
-.post-action-bar .chip-pill {
-flex: 1 1 0;
-padding: 7px 6px;
-font-size: 11px;
+/* ===== DYNAMIC TOP TOAST (NEVER OVERLAPS STAGE BUTTONS) ===== */
+.toast {
+position: fixed;
+top: calc(8px + var(--safe-top));
+left: 50%;
+transform: translateX(-50%);
+z-index: 140;
+background: rgba(18, 20, 26, 0.94);
+border: 1px solid var(--border-strong);
+color: var(--text);
+padding: 7px 14px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 600;
 white-space: nowrap;
-}
-/* Tactile Pro Shutter + Conic AI Scanning Ring */
-.shutter-btn {
-position: relative;
-width: 60px;
-height: 60px;
-border-radius: 50%;
-border: 2.5px solid rgba(255, 255, 255, 0.92);
-background: radial-gradient(circle at 30% 30%, #27272e, #09090b);
-padding: 4px;
-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(0, 0, 0, 0.8);
-transition: transform 0.12s ease;
-}
-.shutter-btn:active {
-transform: scale(0.93);
-}
-.shutter-inner {
-background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
-box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.4);
-}
-.shutter-btn.scanning {
-border-color: transparent;
-}
-.shutter-btn.scanning::before {
-content: "";
-position: absolute;
-inset: -3px;
-border-radius: 50%;
-background: conic-gradient(from 0deg, #f5c542, rgba(245, 197, 66, 0.1) 65%, #f5c542);
--webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
-animation: ls-spin 0.85s linear infinite;
-}
-.shutter-btn.scanning .shutter-inner {
-background: linear-gradient(180deg, #ffd76a 0%, #f5c542 100%);
-transform: scale(0.84);
-}
-@keyframes ls-spin {
-to { transform: rotate(360deg); }
-}
-.app-main.clean-mode .post-action-bar {
-display: none !important;
+max-width: calc(100vw - 24px);
+overflow: hidden;
+text-overflow: ellipsis;
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+pointer-events: none;
 }
 </style>
-</head>
 <body>
 <!-- CỔNG VÀO (GET KEY NGOÀI CÙNG) -->
 <section id="gate-screen" class="gate-screen hidden" aria-label="Cài đặt API Key">
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường</p>
+<p class="gate-author">by Văn Trường · v6 Pro HUD</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div class="gate-form">
 <label class="gate-label" for="input-api-key">Gemini API Key (Miễn phí · Lưu cục bộ trên máy)</label>
@@ -873,81 +885,76 @@ display: none !important;
 </div>
 </div>
 </section>
-<!-- GIAO DIỆN CHỤP CHÍNH (100% 1 MÀN HÌNH, KHÔNG CUỘN) -->
+<!-- GIAO DIỆN CHỤP CHÍNH (100% 1 MÀN HÌNH, CHUẨN HARDWARE HUD) -->
 <main id="app-main" class="app-main">
-<!-- Mép trên -->
 <header class="top-bar">
-<button id="btn-open-gate" class="icon-pill" type="button" title="API Key & Thông tin">
+<button id="btn-open-gate" class="icon-pill" type="button" title="API Key &amp; Thông tin">
 <span class="mini-ls">LS</span>
 <span id="key-dot" class="status-dot"></span>
 </button>
 <div class="mode-switch" role="tablist" aria-label="Chế độ hiển thị">
-<button class="mode-btn" data-mode="composition" type="button">Bố cục</button>
-<button class="mode-btn" data-mode="pose" type="button">Dáng</button>
+<button class="mode-btn" data-mode="composition" type="button">Lưới</button>
+<button class="mode-btn" data-mode="pose" type="button">3D</button>
 <button class="mode-btn active" data-mode="combo" type="button">Gộp</button>
 </div>
 <div class="top-right">
 <button id="btn-gyro" class="icon-btn" type="button" title="Cân bằng thủy ngân">
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 <button id="btn-clean-view" class="icon-btn" type="button" title="Ẩn nút đưa mẫu xem">
-<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 </div>
 </header>
-<!-- Sân khấu trung tâm -->
+<!-- Khung ngắm trung tâm -->
 <section id="stage" class="stage">
 <div id="media-layer" class="media-layer">
 <video id="cam-video" autoplay playsinline muted></video>
 <img id="photo-img" alt="Ảnh toàn cảnh" class="hidden" />
 </div>
-<!-- Canvas 2D vẽ khung crop, 5 hệ bố cục tham số, thanh cân bằng Gyro -->
 <canvas id="comp-canvas" class="overlay-canvas"></canvas>
-<!-- Lớp Dáng 3D PBR (Three.js WebGL2 · 60 FPS) -->
 <canvas id="gl-canvas" class="gl-canvas"></canvas>
+<div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
 <!-- Thanh điều khiển nhanh Tượng 3D (chỉ hiện khi có tượng) -->
 <div id="pose-tools" class="pose-tools hidden">
 <button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
 <span>Dáng</span>
 </button>
-<button id="btn-pose-gesture" class="mini-tool active" type="button" title="Đổi thao tác 1 ngón: Xoay 3D hoặc Kéo vị trí">1 ngón: Xoay</button>
-<button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
-<span>Lật</span>
-</button>
-<button id="btn-pose-rot" class="mini-tool" type="button" title="Xoay 45°">+45°</button>
+<button id="btn-pose-gesture" class="mini-tool active" type="button" title="Đổi thao tác 1 ngón">Xoay</button>
+<button id="btn-pose-flip" class="mini-tool" type="button" title="Lật gương">Lật</button>
+<button id="btn-pose-rot" class="mini-tool" type="button" title="Xoay 45 độ">+45°</button>
 <label class="mini-tool" for="input-glb" title="Nạp tượng .glb riêng">.GLB</label>
 <input id="input-glb" type="file" accept=".glb,.gltf" class="hidden" />
 </div>
-<!-- Thanh góc trên tối giản (chỉ giữ nút điều khiển nhẹ) -->
+<!-- Nút góc trên siêu gọn (chỉ giữ Bật Cam khi tắt và icon Reset) -->
 <div id="stage-top-pills" class="stage-top-pills">
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
-<button id="btn-ai-scan" class="chip-pill ai-pill hidden" type="button" title="Quét lại bằng AI">
-<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-<span>Quét lại</span>
+<button id="btn-reset-overlay" class="chip-pill icon-only" type="button" title="Đặt lại khung &amp; dáng">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
 </button>
-<button id="btn-reset-overlay" class="chip-pill" type="button">Reset</button>
 </div>
 <!-- Thanh trượt dọc EV (Mép phải) -->
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
-<span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
+<span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
 <input id="ev-slider" class="ev-slider" type="range" min="-2" max="2" step="0.1" value="0" orient="vertical" />
 <span id="ev-readout" class="ev-readout">0.0</span>
 </aside>
-<!-- Nút khóa tầng chạm (Chỉ hiện ở chế độ Gộp) -->
-<div id="touch-lock-bar" class="touch-lock-bar">
-<button class="lock-btn active" data-target="grid" type="button">Chạm Lưới</button>
-<button class="lock-btn" data-target="pose" type="button">Chạm Dáng</button>
+<!-- Khóa tầng chạm (chỉ hiện khi có tượng 3D ở chế độ Gộp) -->
+<div id="touch-lock-bar" class="touch-lock-bar hidden">
+<button class="lock-btn active" data-target="grid" type="button">Lưới</button>
+<button class="lock-btn" data-target="pose" type="button">3D</button>
 <button class="lock-btn" data-target="lock" type="button">Khóa</button>
 </div>
-<!-- Cụm thông số nhanh mép dưới sân khấu -->
+<!-- Cụm HUD đáy sân khấu -->
 <div class="stage-bottom-bar">
-<!-- 3 dòng nhắc siêu gọn (Máy · Dáng · Sáng) -->
-<div id="tip-strip" class="tip-strip">
-<div class="tip-head">
-<span id="tip-title" class="tip-title">Bấm chụp để AI dựng bố cục & dáng</span>
-<button id="btn-tip-toggle" class="tip-toggle" type="button">Thu gọn</button>
+<div id="tip-strip" class="tip-strip collapsed">
+<div id="tip-head" class="tip-head">
+<div class="tip-title-wrap">
+<span class="tip-indicator"></span>
+<span id="tip-title" class="tip-title">Chụp góc rộng để AI tìm vùng đẹp</span>
+</div>
+<button id="btn-tip-toggle" class="tip-toggle" type="button">Xem 4 bước</button>
 </div>
 <div id="tip-body" class="tip-body">
 <div class="tip-line"><span class="tip-badge">Máy</span><span id="tip-cam">Chụp 1 ảnh góc rộng (0.5x/1x) để AI tìm vùng đẹp nhất</span></div>
@@ -956,7 +963,6 @@ display: none !important;
 <div class="tip-line"><span class="tip-badge">Sáng</span><span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
 </div>
 </div>
-<!-- Hàng chọn tiêu cự 0.5x–3x, tỷ lệ, opacity -->
 <div class="lens-row">
 <div class="lens-group">
 <button class="lens-btn" data-zoom="0.5x" type="button">.5</button>
@@ -966,33 +972,35 @@ display: none !important;
 </div>
 <div class="ratio-group">
 <button id="btn-ratio" class="mini-pill" type="button">3:4</button>
-<button id="btn-opacity" class="mini-pill" type="button">Mờ 65%</button>
+<button id="btn-opacity" class="mini-pill" type="button">65%</button>
 </div>
 </div>
 </div>
-<!-- Nút thoát chế độ Đưa mẫu xem -->
 <button id="btn-exit-clean" class="exit-clean hidden" type="button">Hiện điều khiển</button>
 </section>
-<!-- Cụm đáy siêu gọn (Chỉ giữ Thư viện · Nút chụp tự Quét AI · Màu iPhone) -->
+<!-- Cụm đáy 2 trạng thái: Live Dock vs Review Dock -->
 <footer class="bottom-dock">
 <div id="post-action-bar" class="post-action-bar hidden">
-<button id="btn-back-live" class="chip-pill" type="button">← Chụp lại</button>
+<button id="btn-back-live" class="chip-pill" type="button">← Lại</button>
 <button id="btn-zoom-spot" class="chip-pill" type="button">Phóng góc đẹp</button>
+<button id="btn-ai-scan" class="chip-pill icon-only" type="button" title="Quét lại bằng AI">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+</button>
+<button id="btn-save-card" class="chip-pill" type="button">Thẻ</button>
 <button id="btn-save-photo" class="chip-pill accent" type="button">Lưu ảnh</button>
-<button id="btn-save-card" class="chip-pill" type="button">Thẻ nháp</button>
 </div>
-<div class="shutter-row">
+<div id="shutter-row" class="shutter-row">
 <label class="dock-btn" for="input-library" title="Nạp ảnh toàn cảnh từ Thư viện">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
 <span>Thư viện</span>
 </label>
 <input id="input-library" type="file" accept="image/*" class="hidden" />
-<button id="btn-snapshot" class="shutter-btn" type="button" title="Lưu Thẻ nháp (Snapshot)">
+<button id="btn-snapshot" class="shutter-btn" type="button" title="Chụp &amp; Quét AI">
 <span class="shutter-inner"></span>
 </button>
-<button id="btn-color-sheet" class="dock-btn" type="button" title="Màu & Công thức chỉnh iPhone">
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2 9 9 0 0 0-7-11z"/></svg>
-<span>Màu iPhone</span>
+<button id="btn-color-sheet" class="dock-btn" type="button" title="Màu &amp; Công thức chỉnh iPhone">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2 9 9 0 0 0-7-11z"/></svg>
+<span>Màu</span>
 </button>
 </div>
 </footer>
@@ -1021,7 +1029,7 @@ display: none !important;
 <div id="recipe-grid" class="recipe-grid"></div>
 </div>
 </div>
-<!-- Toast thông báo gọn -->
+<!-- Dynamic Top Toast -->
 <div id="toast" class="toast hidden"></div>
 <script type="module">
 let THREE = null;
@@ -1731,6 +1739,26 @@ this.videoEl.classList.add("hidden");
 if (this.onStatus) this.onStatus("photo", "Đã chụp · Chỉnh EV/Màu rồi bấm Lưu nếu cần");
 return true;
 }
+setLiveZoom(zoomLabel) {
+const map = { "0.5x": 1, "1x": 1, "2x": 1.68, "3x": 2.35 };
+const factor = map[zoomLabel] || 1;
+let hwApplied = false;
+if (this.stream) {
+const track = this.stream.getVideoTracks ? this.stream.getVideoTracks()[0] : null;
+if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
+try {
+const caps = track.getCapabilities();
+if (caps && caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number") {
+const target = Math.min(caps.zoom.max, Math.max(caps.zoom.min, factor));
+track.applyConstraints({ advanced: [{ zoom: target }] }).catch((e) => {});
+hwApplied = true;
+}
+} catch (e) {}
+}
+}
+this.videoEl.style.transformOrigin = "center center";
+this.videoEl.style.transform = (!hwApplied && factor > 1.01) ? ("scale(" + factor.toFixed(2) + ")") : "";
+}
 backToLive() {
 this.lastCanvas = null;
 this.photoEl.classList.add("hidden");
@@ -1943,10 +1971,11 @@ ctx.beginPath();
 ctx.rect(0, 0, this.width, this.height);
 ctx.rect(r.x, r.y, r.w, r.h);
 ctx.fill("evenodd");
-ctx.strokeStyle = this.customCrop ? "rgba(245, 197, 66, " + Math.min(1, alpha + 0.15) + ")" : "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
-ctx.lineWidth = this.customCrop ? 2 : 1.25;
+const showCropBox = Boolean(this.customCrop && !this.state.zoomedToSpot);
+ctx.strokeStyle = showCropBox ? "rgba(244, 185, 56, " + Math.min(1, alpha + 0.15) + ")" : "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
+ctx.lineWidth = showCropBox ? 2 : 1.1;
 ctx.strokeRect(r.x, r.y, r.w, r.h);
-if (this.customCrop) {
+if (showCropBox) {
 const b = 16;
 ctx.strokeStyle = "#f5c542";
 ctx.lineWidth = 3;
@@ -2121,6 +2150,9 @@ inputGlb: $("input-glb"),
 btnAiScan: $("btn-ai-scan"),
 btnToggleCam: $("btn-toggle-cam"),
 postActionBar: $("post-action-bar"),
+shutterRow: $("shutter-row"),
+tipHead: $("tip-head"),
+focusRing: $("focus-ring"),
 btnBackLive: $("btn-back-live"),
 btnZoomSpot: $("btn-zoom-spot"),
 btnSavePhoto: $("btn-save-photo"),
@@ -2214,17 +2246,17 @@ openGate();
 const cam = new CameraController(els.video, els.photo, (type, msg) => {
 if (type === "camera") {
 state.sourceType = "camera";
-els.btnToggleCam.textContent = "Tắt Cam";
-els.btnToggleCam.classList.remove("hidden");
-els.btnAiScan.classList.add("hidden");
+els.btnToggleCam.classList.add("hidden");
 els.postActionBar.classList.add("hidden");
+els.shutterRow.classList.remove("hidden");
 state.zoomedToSpot = false;
 els.photo.style.transform = "";
 els.photo.style.transformOrigin = "center center";
+cam.setLiveZoom(state.zoom);
 } else if (type === "photo") {
 state.sourceType = "photo";
 els.btnToggleCam.classList.add("hidden");
-els.btnAiScan.classList.remove("hidden");
+els.shutterRow.classList.add("hidden");
 els.postActionBar.classList.remove("hidden");
 els.btnZoomSpot.classList.toggle("hidden", !(state.activeScenario && state.activeScenario.cropBox));
 }
@@ -2288,7 +2320,7 @@ mannequin.setVisible(showPose);
 mannequin.setOpacity(state.overlayOpacity);
 mannequin.syncTransform(state.poseTransform);
 els.poseTools.classList.toggle("hidden", !showPose);
-els.touchLockBar.classList.toggle("hidden", state.viewMode !== "combo");
+els.touchLockBar.classList.toggle("hidden", state.viewMode !== "combo" || !showPose);
 comp.render();
 }
 document.querySelectorAll(".mode-btn").forEach((btn) => {
@@ -2321,6 +2353,7 @@ document.querySelectorAll(".lens-btn").forEach((btn) => {
 btn.addEventListener("click", () => {
 state.zoom = btn.dataset.zoom;
 syncLensButtons();
+if (state.sourceType === "camera") cam.setLiveZoom(state.zoom);
 comp.render();
 });
 });
@@ -2335,7 +2368,7 @@ const OPACITIES = [0.4, 0.65, 0.92];
 els.btnOpacity.addEventListener("click", () => {
 const idx = OPACITIES.findIndex((o) => Math.abs(o - state.overlayOpacity) < 0.05);
 state.overlayOpacity = OPACITIES[(idx + 1) % OPACITIES.length];
-els.btnOpacity.textContent = "Mờ " + Math.round(state.overlayOpacity * 100) + "%";
+els.btnOpacity.textContent = Math.round(state.overlayOpacity * 100) + "%";
 mannequin.setOpacity(state.overlayOpacity);
 comp.render();
 });
@@ -2345,9 +2378,24 @@ state.zoomedToSpot = false; applySpotZoom(); if (state.activeScenario) comp.setC
 applyVisualState();
 showToast("Đã đặt lại khung & dáng");
 });
-els.btnTipToggle.addEventListener("click", () => {
-const collapsed = els.tipStrip.classList.toggle("collapsed");
-els.btnTipToggle.textContent = collapsed ? "Mở rộng" : "Thu gọn";
+function setTipCollapsed(collapsed) {
+els.tipStrip.classList.toggle("collapsed", Boolean(collapsed));
+els.btnTipToggle.textContent = collapsed ? "Xem 4 bước" : "Thu gọn";
+}
+els.tipHead.addEventListener("click", () => {
+setTipCollapsed(!els.tipStrip.classList.contains("collapsed"));
+});
+// Tap-to-focus reticle on live viewfinder
+let focusTimer = null;
+els.stage.addEventListener("click", (e) => {
+if (state.sourceType !== "camera") return;
+if (e.target !== els.stage && e.target !== els.mediaLayer && e.target !== els.video) return;
+const rect = els.stage.getBoundingClientRect();
+els.focusRing.style.left = (e.clientX - rect.left) + "px";
+els.focusRing.style.top = (e.clientY - rect.top) + "px";
+els.focusRing.classList.add("show");
+if (focusTimer) clearTimeout(focusTimer);
+focusTimer = setTimeout(() => els.focusRing.classList.remove("show"), 900);
 });
 els.btnCleanView.addEventListener("click", () => {
 els.appMain.classList.add("clean-mode");
@@ -2535,6 +2583,7 @@ els.tipCam.textContent = sc.tips.cam;
 els.tipMove.textContent = sc.tips.move || "Đưa máy vào đúng vùng khung vàng vừa khoanh";
 els.tipPose.textContent = sc.tips.pose;
 els.tipLight.textContent = sc.tips.light;
+if (sc.id && sc.id.indexOf("ai_live_") === 0) setTipCollapsed(false);
 renderColorRecipe(sc.mood);
 applyVisualState();
 }
