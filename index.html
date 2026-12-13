@@ -2602,13 +2602,13 @@ const AI_SYSTEM_PROMPT = [
 '  "poseId": "stand_casual|sit_ledge|sit_cafe|walk_candid|high_angle|silhouette_side|back_horizon|lean_wall|douyin_chair|fanho_stroll",',
 '  "composition": {"type": "triangle|thirds|horizon|vanishing|portrait_box", "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]},',
 '  "tips": {',
-'    "cam": "Ống kính + độ cao đặt máy + góc nghiêng iPhone <= 68 ký tự",',
+'    "cam": "Độ cao đặt máy + góc nghiêng iPhone (khớp đúng zoom đã chọn) <= 58 ký tự",',
 '    "move": "Hướng di chuyển tiến/lùi/sang trái-phải để vào vùng đẹp <= 68 ký tự",',
 '    "pose": "Cách tạo dáng cụ thể (tay/chân/mặt) hoặc cách sắp xếp vật <= 68 ký tự",',
-'    "light": "Điểm chạm khóa nét + kéo EV + bật/tắt Flash trên iPhone <= 68 ký tự"',
+'    "light": "Điểm chạm khóa nét + kéo EV khớp số ev + bật/tắt Flash <= 68 ký tự"',
 "  }",
 "}",
-"Quy tắc: cropBox (x,y là góc trên-trái, w,h là rộng-cao từ 0.28..0.90) phải khoanh đúng vào chủ thể hoặc nền đẹp nhất trong ảnh. Nếu là tĩnh vật/đồ ăn thì hasPerson=false, poseId=null nhưng tips.pose vẫn phải hướng dẫn cách sắp xếp vật cho đẹp."
+"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Nếu là tĩnh vật/đồ ăn thì hasPerson=false, poseId=null nhưng tips.pose vẫn phải chỉ cách đặt vật."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -2684,11 +2684,32 @@ cropBox = { x: cx, y: cy, w: cw, h: ch };
 } else {
 cropBox = { x: 0.18, y: 0.16, w: 0.64, h: 0.68 };
 }
+const finalZoom = validZooms.includes(raw.zoom) ? raw.zoom : "2x";
+const finalRatio = validRatios.includes(raw.ratio) ? raw.ratio : "3:4";
+const evText = evNum > 0 ? ("+" + evNum.toFixed(1)) : evNum.toFixed(1);
+function syncCamTip(rawText) {
+const src = String(rawText || "").trim();
+const lensTokens = ["camera chính", "cam chính", "ống kính", "góc rộng", "góc siêu rộng", "tele", "0.5x", "1x", "2x", "3x", "camera", "cam "];
+const parts = src.split(",").join("·").split("·").map((s) => s.trim()).filter(Boolean);
+const cleaned = parts.filter((seg, idx) => {
+if (idx > 1) return true;
+const low = seg.toLowerCase();
+return !lensTokens.some((tok) => low.includes(tok));
+});
+const detail = cleaned.length ? cleaned.join(", ") : "ngang tầm chủ thể, giữ máy thẳng";
+return "Cam " + finalZoom + " (" + finalRatio + ") · " + detail;
+}
+function syncLightTip(rawText) {
+const src = String(rawText || "").trim();
+if (!src) return "Chạm khóa nét vào chủ thể, kéo sáng EV " + evText;
+if (src.toLowerCase().includes("ev")) return src;
+return src + " (EV " + evText + ")";
+}
 return {
 id: "ai_live_" + Date.now(),
 name: String(raw.title || "Gợi ý AI").slice(0, 30),
-zoom: validZooms.includes(raw.zoom) ? raw.zoom : "2x",
-ratio: validRatios.includes(raw.ratio) ? raw.ratio : "3:4",
+zoom: finalZoom,
+ratio: finalRatio,
 ev: evNum,
 mood: moodKey,
 cropBox: cropBox,
@@ -2696,10 +2717,10 @@ hasPerson: hasPerson,
 poseId: poseId,
 composition: { type: compType, nodes: nodes },
 tips: {
-cam: String((raw.tips && raw.tips.cam) || ("Bật Cam " + (raw.zoom || "2x") + " · EV " + evNum + " · Đặt máy ngang tầm chủ thể")),
+cam: syncCamTip(raw.tips && raw.tips.cam),
 move: String((raw.tips && raw.tips.move) || "Tiến gần hơn vào vùng khung vàng vừa khoanh để loại bỏ nền thừa"),
 pose: String((raw.tips && raw.tips.pose) || "Đặt chủ thể lệch điểm 1/3, nghiêng vai 30° nhìn lệch nhẹ khỏi cam"),
-light: String((raw.tips && raw.tips.light) || "Chạm giữ khóa nét vào chủ thể, kéo thanh sáng xuống EV " + evNum)
+light: syncLightTip(raw.tips && raw.tips.light)
 }
 };
 }
