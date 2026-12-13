@@ -12,20 +12,24 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" />
 <style>
 :root {
---bg: #000000;
---chassis: #0a0b0e;
---surface: #14161b;
---surface-raised: #1c1f26;
---border: rgba(255, 255, 255, 0.085);
---border-strong: rgba(255, 255, 255, 0.16);
---text: #f5f5f7;
---text-dim: #9da3ae;
---text-muted: #686e7a;
+--bg: #050507;
+--chassis: #0c0d11;
+--surface: rgba(22, 24, 31, 0.86);
+--surface-solid: #16181f;
+--surface-raised: #20232d;
+--border: rgba(255, 255, 255, 0.09);
+--border-strong: rgba(255, 255, 255, 0.17);
+--text: #f6f6f9;
+--text-dim: #a1a7b5;
+--text-muted: #686f7d;
 --accent: #f4b938;
+--accent-peach: #ff9f6e;
+--accent-mint: #6be6c1;
 --accent-soft: rgba(244, 185, 56, 0.14);
---accent-ink: #111113;
+--accent-ink: #0f1014;
 --ok: #30d158;
 --danger: #ff453a;
+--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
 --safe-top: env(safe-area-inset-top, 0px);
 --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -49,6 +53,17 @@ user-select: none;
 touch-action: manipulation;
 }
 .hidden { display: none !important; }
+.app-main::before,
+.gate-screen::before {
+content: "";
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 1;
+opacity: 0.035;
+background-image: radial-gradient(rgba(255, 255, 255, 0.85) 0.6px, transparent 0.6px);
+background-size: 3px 3px;
+}
 /* ===== GATE SCREEN ===== */
 .gate-screen {
 position: fixed;
@@ -58,31 +73,38 @@ display: flex;
 align-items: center;
 justify-content: center;
 padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
-background: radial-gradient(circle at 50% 0%, #1a1c24 0%, #050507 65%);
+background:
+radial-gradient(circle at 18% 12%, rgba(244, 185, 56, 0.14), transparent 44%),
+radial-gradient(circle at 82% 18%, rgba(255, 159, 110, 0.12), transparent 40%),
+radial-gradient(circle at 50% 90%, rgba(107, 230, 193, 0.08), transparent 45%),
+#060609;
 }
 .gate-card {
+position: relative;
+z-index: 2;
 width: 100%;
 max-width: 380px;
-background: rgba(18, 20, 26, 0.92);
+background: rgba(18, 20, 26, 0.84);
 border: 1px solid var(--border-strong);
-border-radius: 22px;
+border-radius: 24px;
 padding: 24px 20px;
 text-align: center;
-backdrop-filter: blur(22px);
--webkit-backdrop-filter: blur(22px);
-box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+backdrop-filter: blur(26px) saturate(150%);
+-webkit-backdrop-filter: blur(26px) saturate(150%);
+box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .gate-logo {
 width: 60px;
 height: 60px;
-border-radius: 15px;
+border-radius: 16px;
 margin-bottom: 10px;
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 .gate-title {
 margin: 0;
 font-size: 22px;
-font-weight: 700;
-letter-spacing: -0.02em;
+font-weight: 800;
+letter-spacing: -0.025em;
 }
 .gate-author {
 margin: 3px 0 14px;
@@ -107,7 +129,9 @@ color: var(--text);
 font-size: 11px;
 font-weight: 600;
 text-decoration: none;
+transition: transform 0.18s var(--spring);
 }
+.social-link:active { transform: scale(0.93); }
 .gate-form { text-align: left; }
 .gate-label {
 display: block;
@@ -119,9 +143,9 @@ margin-bottom: 6px;
 .gate-input {
 width: 100%;
 padding: 12px 13px;
-border-radius: 12px;
+border-radius: 13px;
 border: 1px solid var(--border-strong);
-background: #0b0c10;
+background: #0a0b0f;
 color: var(--text);
 font-size: 14px;
 outline: none;
@@ -140,16 +164,19 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 height: 42px;
-border-radius: 12px;
+border-radius: 13px;
 font-size: 13px;
-font-weight: 600;
+font-weight: 700;
 border: 1px solid transparent;
 cursor: pointer;
 text-decoration: none;
+transition: transform 0.2s var(--spring);
 }
+.btn:active { transform: scale(0.95); }
 .btn-primary {
-background: var(--accent);
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
 color: var(--accent-ink);
+box-shadow: 0 6px 18px rgba(244, 185, 56, 0.24);
 }
 .btn-outline {
 background: var(--surface-raised);
@@ -171,8 +198,9 @@ padding: 4px 0;
 cursor: pointer;
 }
 .btn-link.danger { color: var(--danger); }
-/* ===== MAIN SHELL (100% 1-SCREEN OLED CHASSIS) ===== */
+/* ===== MAIN SHELL ===== */
 .app-main {
+position: relative;
 display: flex;
 flex-direction: column;
 width: 100%;
@@ -182,16 +210,15 @@ padding-top: var(--safe-top);
 padding-bottom: var(--safe-bottom);
 overflow: hidden;
 }
-/* ===== TOP HARDWARE BAR ===== */
 .top-bar {
+position: relative;
+z-index: 30;
 height: 44px;
 flex-shrink: 0;
 display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 0 12px;
-background: var(--bg);
-z-index: 30;
 }
 .icon-pill {
 display: inline-flex;
@@ -199,14 +226,15 @@ align-items: center;
 gap: 6px;
 height: 30px;
 padding: 0 10px;
-border-radius: 9px;
+border-radius: 10px;
 background: var(--surface);
 border: 1px solid var(--border);
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 color: var(--text);
 cursor: pointer;
-transition: transform 0.14s var(--ease-ios), background 0.15s;
+transition: transform 0.2s var(--spring);
 }
-.icon-pill:active { transform: scale(0.94); }
+.icon-pill:active { transform: scale(0.92); }
 .mini-ls {
 font-size: 12px;
 font-weight: 800;
@@ -220,20 +248,22 @@ background: var(--text-muted);
 }
 .status-dot.ok {
 background: var(--ok);
-box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+box-shadow: 0 0 8px rgba(48, 209, 88, 0.8);
 }
-/* Machined 3-way hardware switch */
 .mode-switch {
+position: relative;
 display: inline-flex;
 align-items: center;
-padding: 2px;
-border-radius: 10px;
+padding: 3px;
+border-radius: 11px;
 background: var(--chassis);
 border: 1px solid var(--border);
-box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 .mode-btn {
-height: 26px;
+position: relative;
+z-index: 2;
+height: 25px;
 padding: 0 12px;
 border: none;
 border-radius: 8px;
@@ -241,14 +271,14 @@ background: transparent;
 color: var(--text-dim);
 font-size: 12px;
 font-weight: 600;
-letter-spacing: 0.01em;
 cursor: pointer;
-transition: background 0.18s var(--ease-ios), color 0.18s;
+transition: color 0.22s var(--ease-ios), transform 0.18s var(--spring), background 0.26s var(--spring);
 }
+.mode-btn:active { transform: scale(0.93); }
 .mode-btn.active {
 background: var(--surface-raised);
 color: var(--accent);
-box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 6px rgba(0, 0, 0, 0.45);
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.48);
 }
 .top-right {
 display: flex;
@@ -258,17 +288,18 @@ gap: 6px;
 .icon-btn {
 width: 30px;
 height: 30px;
-border-radius: 9px;
+border-radius: 10px;
 border: 1px solid var(--border);
 background: var(--surface);
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 color: var(--text-dim);
 display: inline-flex;
 align-items: center;
 justify-content: center;
 cursor: pointer;
-transition: transform 0.14s var(--ease-ios), color 0.15s, border-color 0.15s;
+transition: transform 0.2s var(--spring), color 0.18s, border-color 0.18s;
 }
-.icon-btn:active { transform: scale(0.92); }
+.icon-btn:active { transform: scale(0.9); }
 .icon-btn.active {
 color: var(--accent);
 border-color: rgba(244, 185, 56, 0.45);
@@ -280,15 +311,16 @@ position: relative;
 flex: 1;
 min-height: 0;
 width: 100%;
-background: #050507;
+background: #060609;
 overflow: hidden;
-border-radius: 14px;
+border-radius: 16px;
+border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .media-layer {
 position: absolute;
 inset: 0;
 overflow: hidden;
-background: #050507;
+background: #060609;
 }
 .media-layer video,
 .media-layer img {
@@ -297,7 +329,7 @@ inset: 0;
 width: 100%;
 height: 100%;
 object-fit: cover;
-transition: transform 0.32s var(--ease-ios);
+transition: transform 0.34s var(--ease-ios);
 will-change: transform;
 }
 .overlay-canvas,
@@ -310,26 +342,59 @@ pointer-events: none;
 }
 .overlay-canvas { z-index: 6; }
 .gl-canvas { z-index: 8; }
-/* Tap-to-focus reticle */
+.scan-beam {
+position: absolute;
+left: 0;
+right: 0;
+top: -18%;
+height: 22%;
+z-index: 13;
+pointer-events: none;
+opacity: 0;
+background: linear-gradient(180deg, transparent, rgba(244, 185, 56, 0.22) 70%, rgba(107, 230, 193, 0.36) 96%, rgba(255, 255, 255, 0.75) 100%);
+border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+.stage.ai-scanning .scan-beam {
+opacity: 1;
+animation: ls-sweep 1.25s ease-in-out infinite;
+}
+@keyframes ls-sweep {
+0% { transform: translateY(-20%); opacity: 0.2; }
+50% { opacity: 1; }
+100% { transform: translateY(520%); opacity: 0.2; }
+}
+.shutter-flash {
+position: absolute;
+inset: 0;
+z-index: 25;
+background: #ffffff;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.14s ease-out;
+}
+.shutter-flash.fire {
+opacity: 0.45;
+transition: none;
+}
 .focus-ring {
 position: absolute;
 z-index: 12;
-width: 64px;
-height: 64px;
-margin-left: -32px;
-margin-top: -32px;
+width: 62px;
+height: 62px;
+margin-left: -31px;
+margin-top: -31px;
 border: 1.5px solid var(--accent);
-border-radius: 4px;
+border-radius: 6px;
 pointer-events: none;
 opacity: 0;
-transform: scale(1.35);
-transition: transform 0.22s var(--ease-ios), opacity 0.25s ease;
+transform: scale(1.38);
+transition: transform 0.24s var(--spring), opacity 0.25s ease;
+box-shadow: 0 0 12px rgba(244, 185, 56, 0.35);
 }
 .focus-ring.show {
 opacity: 0.95;
 transform: scale(1);
 }
-/* Minimal top controls inside stage */
 .stage-top-pills {
 position: absolute;
 top: 10px;
@@ -346,39 +411,40 @@ justify-content: center;
 gap: 5px;
 height: 30px;
 padding: 0 11px;
-border-radius: 9px;
+border-radius: 10px;
 border: 1px solid var(--border);
-background: rgba(14, 15, 19, 0.72);
+background: rgba(14, 15, 20, 0.72);
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 color: var(--text);
 font-size: 12px;
 font-weight: 600;
-backdrop-filter: blur(14px);
--webkit-backdrop-filter: blur(14px);
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
 cursor: pointer;
 white-space: nowrap;
-transition: transform 0.14s var(--ease-ios), background 0.15s, border-color 0.15s;
+transition: transform 0.2s var(--spring), background 0.16s, border-color 0.16s;
 }
-.chip-pill:active { transform: scale(0.95); }
+.chip-pill:active { transform: scale(0.93); }
 .chip-pill.icon-only {
 width: 30px;
 padding: 0;
 }
 .chip-pill.accent {
-background: var(--accent);
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
 color: var(--accent-ink);
 border-color: transparent;
 font-weight: 700;
+box-shadow: 0 4px 14px rgba(244, 185, 56, 0.28);
 }
 .chip-pill.active {
 background: var(--accent-soft);
 color: var(--accent);
-border-color: rgba(244, 185, 56, 0.45);
+border-color: rgba(244, 185, 56, 0.5);
 }
 .chip-pill.busy {
 opacity: 0.65;
 pointer-events: none;
 }
-/* Compact 3D touch-lock switch (only shown when 3D mannequin active in combo) */
 .touch-lock-bar {
 position: absolute;
 top: 10px;
@@ -386,8 +452,8 @@ right: 10px;
 z-index: 18;
 display: inline-flex;
 padding: 2px;
-border-radius: 9px;
-background: rgba(10, 11, 14, 0.76);
+border-radius: 10px;
+background: rgba(10, 11, 15, 0.76);
 border: 1px solid var(--border);
 backdrop-filter: blur(14px);
 -webkit-backdrop-filter: blur(14px);
@@ -396,18 +462,19 @@ backdrop-filter: blur(14px);
 height: 24px;
 padding: 0 8px;
 border: none;
-border-radius: 7px;
+border-radius: 8px;
 background: transparent;
 color: var(--text-dim);
 font-size: 11px;
 font-weight: 600;
 cursor: pointer;
+transition: transform 0.16s var(--spring), background 0.16s;
 }
+.lock-btn:active { transform: scale(0.92); }
 .lock-btn.active {
 background: rgba(255, 255, 255, 0.14);
 color: var(--text);
 }
-/* Pose tools strip (only when 3D mannequin is visible) */
 .pose-tools {
 position: absolute;
 top: 46px;
@@ -424,7 +491,7 @@ align-items: center;
 gap: 4px;
 height: 26px;
 padding: 0 8px;
-border-radius: 7px;
+border-radius: 8px;
 border: 1px solid var(--border);
 background: rgba(12, 13, 17, 0.78);
 color: var(--text);
@@ -433,42 +500,93 @@ font-weight: 600;
 backdrop-filter: blur(12px);
 -webkit-backdrop-filter: blur(12px);
 cursor: pointer;
+transition: transform 0.16s var(--spring);
 }
+.mini-tool:active { transform: scale(0.92); }
 .mini-tool.active {
 color: var(--accent);
 border-color: rgba(244, 185, 56, 0.45);
 }
-/* EV Rail (Right edge, Leica-style vertical dial) */
+/* Custom Tactile Vertical EV Ruler */
 .ev-rail {
 position: absolute;
 right: 8px;
-top: 50%;
-transform: translateY(-54%);
+top: 47%;
+transform: translateY(-50%);
 z-index: 17;
 display: flex;
 flex-direction: column;
 align-items: center;
 gap: 6px;
-padding: 8px 4px;
+padding: 8px 5px;
 border-radius: 999px;
-background: rgba(10, 11, 14, 0.56);
-border: 1px solid rgba(255, 255, 255, 0.07);
-backdrop-filter: blur(10px);
--webkit-backdrop-filter: blur(10px);
+background: rgba(10, 11, 15, 0.62);
+border: 1px solid rgba(255, 255, 255, 0.08);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
 }
 .ev-sun {
 color: var(--accent);
 display: inline-flex;
-opacity: 0.9;
 }
-.ev-slider {
--webkit-appearance: slider-vertical;
-appearance: slider-vertical;
-width: 20px;
+.ev-track {
+position: relative;
+width: 24px;
 height: 116px;
-accent-color: var(--accent);
-background: transparent;
-cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+touch-action: none;
+cursor: ns-resize;
+}
+.ev-ticks {
+position: absolute;
+top: 6px;
+bottom: 6px;
+width: 10px;
+background: repeating-linear-gradient(
+to bottom,
+rgba(255, 255, 255, 0.34) 0px,
+rgba(255, 255, 255, 0.34) 1px,
+transparent 1px,
+transparent 9px
+);
+pointer-events: none;
+}
+.ev-zero-mark {
+position: absolute;
+top: 50%;
+left: 3px;
+right: 3px;
+height: 1.5px;
+background: rgba(255, 255, 255, 0.55);
+transform: translateY(-50%);
+pointer-events: none;
+}
+.ev-fill {
+position: absolute;
+width: 3px;
+left: 50%;
+transform: translateX(-50%);
+border-radius: 999px;
+background: linear-gradient(180deg, var(--accent-peach), var(--accent));
+pointer-events: none;
+}
+.ev-thumb {
+position: absolute;
+left: 50%;
+width: 18px;
+height: 8px;
+border-radius: 999px;
+background: #ffffff;
+border: 1.5px solid var(--accent);
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+transform: translate(-50%, -50%);
+pointer-events: none;
+transition: transform 0.14s var(--spring);
+}
+.ev-track.dragging .ev-thumb {
+transform: translate(-50%, -50%) scale(1.25);
 }
 .ev-readout {
 font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -476,10 +594,10 @@ font-variant-numeric: tabular-nums;
 font-size: 10px;
 font-weight: 700;
 color: var(--accent);
-min-width: 26px;
+min-width: 28px;
 text-align: center;
 }
-/* ===== STAGE BOTTOM HUD (DIRECTOR CARD + LENS BAR) ===== */
+/* ===== STAGE BOTTOM HUD ===== */
 .stage-bottom-bar {
 position: absolute;
 left: 10px;
@@ -492,15 +610,26 @@ gap: 8px;
 pointer-events: none;
 }
 .stage-bottom-bar > * { pointer-events: auto; }
-/* Halide/Leica Director HUD */
 .tip-strip {
-background: rgba(10, 11, 15, 0.78);
-border: 1px solid var(--border);
-border-radius: 12px;
-padding: 8px 11px;
-backdrop-filter: blur(20px) saturate(140%);
--webkit-backdrop-filter: blur(20px) saturate(140%);
-transition: background 0.2s var(--ease-ios);
+position: relative;
+overflow: hidden;
+background: rgba(12, 13, 18, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.11);
+border-radius: 14px;
+padding: 9px 11px;
+backdrop-filter: blur(22px) saturate(150%);
+-webkit-backdrop-filter: blur(22px) saturate(150%);
+box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.tip-strip::before {
+content: "";
+position: absolute;
+top: 0;
+left: 12px;
+right: 12px;
+height: 1px;
+background: linear-gradient(90deg, transparent, rgba(244, 185, 56, 0.7), rgba(107, 230, 193, 0.6), rgba(255, 159, 110, 0.7), transparent);
+pointer-events: none;
 }
 .tip-head {
 display: flex;
@@ -512,14 +641,15 @@ cursor: pointer;
 .tip-title-wrap {
 display: flex;
 align-items: center;
-gap: 6px;
+gap: 7px;
 min-width: 0;
 }
 .tip-indicator {
-width: 6px;
-height: 6px;
+width: 7px;
+height: 7px;
 border-radius: 50%;
-background: var(--accent);
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
+box-shadow: 0 0 8px rgba(244, 185, 56, 0.65);
 flex-shrink: 0;
 }
 .tip-title {
@@ -529,15 +659,15 @@ color: var(--text);
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
-letter-spacing: -0.01em;
 }
 .tip-toggle {
-background: none;
-border: none;
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.08);
+border-radius: 999px;
 color: var(--text-dim);
-font-size: 11px;
+font-size: 10.5px;
 font-weight: 600;
-padding: 2px 4px;
+padding: 2px 8px;
 cursor: pointer;
 flex-shrink: 0;
 }
@@ -545,9 +675,9 @@ flex-shrink: 0;
 display: flex;
 flex-direction: column;
 gap: 5px;
-margin-top: 7px;
-padding-top: 7px;
-border-top: 1px solid rgba(255, 255, 255, 0.07);
+margin-top: 8px;
+padding-top: 8px;
+border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .tip-strip.collapsed .tip-body { display: none; }
 .tip-line {
@@ -556,7 +686,7 @@ align-items: baseline;
 gap: 7px;
 font-size: 11.5px;
 line-height: 1.35;
-color: #e6e7eb;
+color: #ebedf2;
 }
 .tip-badge {
 flex-shrink: 0;
@@ -568,11 +698,10 @@ font-weight: 700;
 letter-spacing: 0.04em;
 text-transform: uppercase;
 padding: 2px 5px;
-border-radius: 4px;
+border-radius: 5px;
 background: rgba(244, 185, 56, 0.14);
 color: var(--accent);
 }
-/* Lens & Telemetry row */
 .lens-row {
 display: flex;
 align-items: center;
@@ -585,13 +714,13 @@ align-items: center;
 gap: 2px;
 padding: 3px;
 border-radius: 999px;
-background: rgba(10, 11, 15, 0.72);
+background: rgba(10, 11, 15, 0.74);
 border: 1px solid var(--border);
 backdrop-filter: blur(14px);
 -webkit-backdrop-filter: blur(14px);
 }
 .lens-btn {
-width: 30px;
+width: 31px;
 height: 26px;
 border-radius: 999px;
 border: none;
@@ -602,12 +731,13 @@ font-variant-numeric: tabular-nums;
 font-size: 11px;
 font-weight: 700;
 cursor: pointer;
-transition: background 0.16s var(--ease-ios), color 0.16s, transform 0.12s;
+transition: background 0.22s var(--spring), color 0.16s, transform 0.18s var(--spring);
 }
-.lens-btn:active { transform: scale(0.9); }
+.lens-btn:active { transform: scale(0.88); }
 .lens-btn.active {
-background: var(--accent);
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
 color: var(--accent-ink);
+box-shadow: 0 2px 8px rgba(244, 185, 56, 0.32);
 }
 .ratio-group {
 display: inline-flex;
@@ -616,10 +746,10 @@ gap: 6px;
 }
 .mini-pill {
 height: 28px;
-padding: 0 9px;
-border-radius: 8px;
+padding: 0 10px;
+border-radius: 9px;
 border: 1px solid var(--border);
-background: rgba(10, 11, 15, 0.72);
+background: rgba(10, 11, 15, 0.74);
 color: var(--text);
 font-family: ui-monospace, "SF Mono", Menlo, monospace;
 font-variant-numeric: tabular-nums;
@@ -628,7 +758,9 @@ font-weight: 600;
 backdrop-filter: blur(14px);
 -webkit-backdrop-filter: blur(14px);
 cursor: pointer;
+transition: transform 0.18s var(--spring);
 }
+.mini-pill:active { transform: scale(0.92); }
 .exit-clean {
 position: absolute;
 bottom: 18px;
@@ -645,15 +777,16 @@ font-size: 12px;
 font-weight: 600;
 cursor: pointer;
 }
-/* ===== 2-STATE BOTTOM DOCK (LIVE vs REVIEW) ===== */
+/* ===== 2-STATE BOTTOM DOCK ===== */
 .bottom-dock {
+position: relative;
+z-index: 30;
 flex-shrink: 0;
 background: var(--bg);
 padding: 10px 14px 10px;
 display: flex;
 flex-direction: column;
 justify-content: center;
-z-index: 30;
 }
 .shutter-row {
 display: flex;
@@ -676,13 +809,12 @@ color: var(--text);
 font-size: 10.5px;
 font-weight: 600;
 cursor: pointer;
-transition: transform 0.14s var(--ease-ios), opacity 0.15s;
+transition: transform 0.2s var(--spring), opacity 0.15s;
 }
 .dock-btn:active {
-transform: scale(0.92);
+transform: scale(0.9);
 opacity: 0.75;
 }
-/* Precision Mechanical Shutter with Conic-Gradient AI Scanner */
 .shutter-btn {
 position: relative;
 width: 68px;
@@ -695,57 +827,55 @@ display: inline-flex;
 align-items: center;
 justify-content: center;
 cursor: pointer;
-transition: transform 0.14s var(--ease-ios), border-color 0.2s;
+transition: transform 0.22s var(--spring);
 }
-.shutter-btn:active { transform: scale(0.92); }
+.shutter-btn:active { transform: scale(0.91); }
 .shutter-inner {
 width: 100%;
 height: 100%;
 border-radius: 50%;
 background: #ffffff;
-box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.18);
-transition: transform 0.18s var(--ease-ios), background 0.2s;
+box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.2);
+transition: transform 0.2s var(--spring), background 0.2s;
 }
-.shutter-btn:active .shutter-inner { transform: scale(0.88); }
+.shutter-btn:active .shutter-inner { transform: scale(0.86); }
 .shutter-btn.scanning {
 border-color: transparent;
-background: conic-gradient(from 0deg, var(--accent), rgba(244, 185, 56, 0.15) 60%, var(--accent));
+background: conic-gradient(from 0deg, var(--accent), var(--accent-peach), var(--accent-mint), rgba(255, 255, 255, 0.14) 72%, var(--accent));
 animation: ls-spin 0.9s linear infinite;
 }
 .shutter-btn.scanning .shutter-inner {
-background: #14161b;
+background: #14161d;
 transform: scale(0.82);
 }
 @keyframes ls-spin {
 to { transform: rotate(360deg); }
 }
-/* Review Dock (replaces shutter-row in Photo Mode) */
 .post-action-bar {
 display: grid;
-grid-template-columns: auto 1fr auto auto auto;
+grid-template-columns: auto 1fr auto auto auto auto;
 align-items: center;
-gap: 7px;
+gap: 6px;
 padding: 4px 0;
 }
 .post-action-bar .chip-pill {
 height: 40px;
-border-radius: 11px;
-background: var(--surface);
+border-radius: 12px;
+background: var(--surface-solid);
 border-color: var(--border);
-font-size: 12px;
-padding: 0 11px;
+font-size: 11.5px;
+padding: 0 10px;
 }
 .post-action-bar .chip-pill.icon-only {
-width: 40px;
+width: 38px;
 padding: 0;
 }
 .post-action-bar .chip-pill.accent {
-background: var(--accent);
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
 color: var(--accent-ink);
 border-color: transparent;
-padding: 0 14px;
+padding: 0 13px;
 }
-/* ===== CLEAN MODE ===== */
 .app-main.clean-mode .top-bar,
 .app-main.clean-mode .bottom-dock,
 .app-main.clean-mode .stage-top-pills,
@@ -755,7 +885,6 @@ padding: 0 14px;
 .app-main.clean-mode .stage-bottom-bar {
 display: none !important;
 }
-/* ===== COLOR RECIPE SHEET ===== */
 .bottom-sheet {
 position: fixed;
 inset: 0;
@@ -767,17 +896,20 @@ justify-content: flex-end;
 .sheet-backdrop {
 position: absolute;
 inset: 0;
-background: rgba(0, 0, 0, 0.58);
+background: rgba(0, 0, 0, 0.6);
+backdrop-filter: blur(4px);
+-webkit-backdrop-filter: blur(4px);
 }
 .sheet-panel {
 position: relative;
 z-index: 2;
 background: #12141a;
 border-top: 1px solid var(--border-strong);
-border-radius: 20px 20px 0 0;
+border-radius: 22px 22px 0 0;
 padding: 16px 16px calc(18px + var(--safe-bottom));
 max-height: 76dvh;
 overflow-y: auto;
+box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55);
 }
 .sheet-head {
 display: flex;
@@ -808,8 +940,8 @@ align-items: center;
 justify-content: space-between;
 gap: 10px;
 padding: 9px 11px;
-border-radius: 10px;
-background: var(--surface);
+border-radius: 11px;
+background: var(--surface-solid);
 border: 1px solid var(--border);
 font-size: 12px;
 }
@@ -828,8 +960,8 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 9px 11px;
-border-radius: 10px;
-background: var(--surface);
+border-radius: 11px;
+background: var(--surface-solid);
 border: 1px solid var(--border);
 font-size: 12px;
 }
@@ -839,7 +971,6 @@ font-variant-numeric: tabular-nums;
 font-weight: 700;
 color: var(--accent);
 }
-/* ===== DYNAMIC TOP TOAST (NEVER OVERLAPS STAGE BUTTONS) ===== */
 .toast {
 position: fixed;
 top: calc(8px + var(--safe-top));
@@ -864,12 +995,11 @@ pointer-events: none;
 }
 </style>
 <body>
-<!-- CỔNG VÀO (GET KEY NGOÀI CÙNG) -->
 <section id="gate-screen" class="gate-screen hidden" aria-label="Cài đặt API Key">
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v6 Pro HUD</p>
+<p class="gate-author">by Văn Trường · v7 Feral-Pin Pro</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div class="gate-form">
 <label class="gate-label" for="input-api-key">Gemini API Key (Miễn phí · Lưu cục bộ trên máy)</label>
@@ -885,7 +1015,6 @@ pointer-events: none;
 </div>
 </div>
 </section>
-<!-- GIAO DIỆN CHỤP CHÍNH (100% 1 MÀN HÌNH, CHUẨN HARDWARE HUD) -->
 <main id="app-main" class="app-main">
 <header class="top-bar">
 <button id="btn-open-gate" class="icon-pill" type="button" title="API Key &amp; Thông tin">
@@ -898,15 +1027,17 @@ pointer-events: none;
 <button class="mode-btn active" data-mode="combo" type="button">Gộp</button>
 </div>
 <div class="top-right">
+<button id="btn-flip-cam" class="icon-btn" type="button" title="Đảo Cam trước/sau">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><polyline points="15 8 15 11 12 11"/></svg>
+</button>
 <button id="btn-gyro" class="icon-btn" type="button" title="Cân bằng thủy ngân">
-<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 <button id="btn-clean-view" class="icon-btn" type="button" title="Ẩn nút đưa mẫu xem">
-<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 </div>
 </header>
-<!-- Khung ngắm trung tâm -->
 <section id="stage" class="stage">
 <div id="media-layer" class="media-layer">
 <video id="cam-video" autoplay playsinline muted></video>
@@ -914,8 +1045,9 @@ pointer-events: none;
 </div>
 <canvas id="comp-canvas" class="overlay-canvas"></canvas>
 <canvas id="gl-canvas" class="gl-canvas"></canvas>
+<div id="scan-beam" class="scan-beam" aria-hidden="true"></div>
+<div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
 <div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
-<!-- Thanh điều khiển nhanh Tượng 3D (chỉ hiện khi có tượng) -->
 <div id="pose-tools" class="pose-tools hidden">
 <button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">
 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -927,26 +1059,27 @@ pointer-events: none;
 <label class="mini-tool" for="input-glb" title="Nạp tượng .glb riêng">.GLB</label>
 <input id="input-glb" type="file" accept=".glb,.gltf" class="hidden" />
 </div>
-<!-- Nút góc trên siêu gọn (chỉ giữ Bật Cam khi tắt và icon Reset) -->
 <div id="stage-top-pills" class="stage-top-pills">
 <button id="btn-toggle-cam" class="chip-pill" type="button">Bật Cam</button>
 <button id="btn-reset-overlay" class="chip-pill icon-only" type="button" title="Đặt lại khung &amp; dáng">
 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
 </button>
 </div>
-<!-- Thanh trượt dọc EV (Mép phải) -->
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
 <span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
-<input id="ev-slider" class="ev-slider" type="range" min="-2" max="2" step="0.1" value="0" orient="vertical" />
+<div id="ev-track" class="ev-track" role="slider" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="0">
+<div class="ev-ticks"></div>
+<div class="ev-zero-mark"></div>
+<div id="ev-fill" class="ev-fill"></div>
+<div id="ev-thumb" class="ev-thumb"></div>
+</div>
 <span id="ev-readout" class="ev-readout">0.0</span>
 </aside>
-<!-- Khóa tầng chạm (chỉ hiện khi có tượng 3D ở chế độ Gộp) -->
 <div id="touch-lock-bar" class="touch-lock-bar hidden">
 <button class="lock-btn active" data-target="grid" type="button">Lưới</button>
 <button class="lock-btn" data-target="pose" type="button">3D</button>
 <button class="lock-btn" data-target="lock" type="button">Khóa</button>
 </div>
-<!-- Cụm HUD đáy sân khấu -->
 <div class="stage-bottom-bar">
 <div id="tip-strip" class="tip-strip collapsed">
 <div id="tip-head" class="tip-head">
@@ -978,13 +1111,15 @@ pointer-events: none;
 </div>
 <button id="btn-exit-clean" class="exit-clean hidden" type="button">Hiện điều khiển</button>
 </section>
-<!-- Cụm đáy 2 trạng thái: Live Dock vs Review Dock -->
 <footer class="bottom-dock">
 <div id="post-action-bar" class="post-action-bar hidden">
 <button id="btn-back-live" class="chip-pill" type="button">← Lại</button>
 <button id="btn-zoom-spot" class="chip-pill" type="button">Phóng góc đẹp</button>
 <button id="btn-ai-scan" class="chip-pill icon-only" type="button" title="Quét lại bằng AI">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+</button>
+<button id="btn-color-review" class="chip-pill icon-only" type="button" title="Công thức màu iPhone">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2 9 9 0 0 0-7-11z"/></svg>
 </button>
 <button id="btn-save-card" class="chip-pill" type="button">Thẻ</button>
 <button id="btn-save-photo" class="chip-pill accent" type="button">Lưu ảnh</button>
@@ -1005,7 +1140,6 @@ pointer-events: none;
 </div>
 </footer>
 </main>
-<!-- BẢNG TRƯỢT CÔNG THỨC MÀU & CHỈNH APP ẢNH IPHONE -->
 <div id="color-sheet" class="bottom-sheet hidden" role="dialog" aria-label="Công thức màu iPhone">
 <div class="sheet-backdrop" data-close-sheet="true"></div>
 <div class="sheet-panel">
@@ -1029,7 +1163,6 @@ pointer-events: none;
 <div id="recipe-grid" class="recipe-grid"></div>
 </div>
 </div>
-<!-- Dynamic Top Toast -->
 <div id="toast" class="toast hidden"></div>
 <script type="module">
 let THREE = null;
@@ -1665,6 +1798,7 @@ this.onStatus = onStatus;
 this.stream = null;
 this.wanted = false;
 this.photoUrl = null;
+this.facingMode = "environment";
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible" && this.wanted) {
 const track = this.stream && this.stream.getVideoTracks ? this.stream.getVideoTracks()[0] : null;
@@ -1683,7 +1817,7 @@ this.wanted = true;
 const stream = await navigator.mediaDevices.getUserMedia({
 audio: false,
 video: {
-facingMode: { ideal: "environment" },
+facingMode: { ideal: this.facingMode || "environment" },
 width: { ideal: 1920 },
 height: { ideal: 1080 }
 }
@@ -1757,7 +1891,9 @@ hwApplied = true;
 }
 }
 this.videoEl.style.transformOrigin = "center center";
-this.videoEl.style.transform = (!hwApplied && factor > 1.01) ? ("scale(" + factor.toFixed(2) + ")") : "";
+const mirror = this.facingMode === "user" ? "scaleX(-1) " : "";
+const zScale = (!hwApplied && factor > 1.01) ? ("scale(" + factor.toFixed(2) + ")") : "";
+this.videoEl.style.transform = (mirror + zScale).trim();
 }
 backToLive() {
 this.lastCanvas = null;
@@ -1987,8 +2123,15 @@ ctx.moveTo(r.x + r.w - b, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.line
 ctx.stroke();
 ctx.fillStyle = "rgba(245, 197, 66, 0.92)";
 ctx.font = "700 10px -apple-system, sans-serif";
-const labelY = r.y >= 96 ? (r.y - 7) : (r.y + r.h - 8);
-ctx.fillText("VÙNG ĐẸP NHẤT · " + this.state.zoom, r.x + 8, labelY);
+const badgeTxt = "VÙNG ĐẸP NHẤT · " + this.state.zoom;
+ctx.font = "700 10px -apple-system, sans-serif";
+const tw = ctx.measureText(badgeTxt).width;
+const bx = r.y >= 96 ? (r.x + 8) : Math.max(r.x + 8, r.x + r.w - tw - 16);
+const by = r.y >= 96 ? (r.y - 7) : (r.y + 18);
+ctx.fillStyle = "rgba(10, 11, 15, 0.72)";
+ctx.fillRect(bx - 5, by - 11, tw + 10, 15);
+ctx.fillStyle = "rgba(244, 185, 56, 0.96)";
+ctx.fillText(badgeTxt, bx, by);
 }
 ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
 ctx.lineWidth = 0.8;
@@ -2162,7 +2305,12 @@ btnResetOverlay: $("btn-reset-overlay"),
 btnGyro: $("btn-gyro"),
 btnCleanView: $("btn-clean-view"),
 btnExitClean: $("btn-exit-clean"),
-evSlider: $("ev-slider"),
+evTrack: $("ev-track"),
+evFill: $("ev-fill"),
+evThumb: $("ev-thumb"),
+btnFlipCam: $("btn-flip-cam"),
+btnColorReview: $("btn-color-review"),
+shutterFlash: $("shutter-flash"),
 evReadout: $("ev-readout"),
 touchLockBar: $("touch-lock-bar"),
 tipStrip: $("tip-strip"),
@@ -2315,7 +2463,16 @@ const cssFilter = buildMediaFilter(state.ev, moodKey, state.moodPreview);
 els.mediaLayer.style.filter = cssFilter;
 const evTxt = state.ev > 0 ? "+" + state.ev.toFixed(1) : state.ev.toFixed(1);
 els.evReadout.textContent = evTxt;
-els.evSlider.value = String(state.ev);
+const pct = (2 - state.ev) / 4;
+els.evThumb.style.top = (pct * 100).toFixed(1) + "%";
+if (state.ev >= 0) {
+els.evFill.style.top = (pct * 100).toFixed(1) + "%";
+els.evFill.style.height = ((0.5 - pct) * 100).toFixed(1) + "%";
+} else {
+els.evFill.style.top = "50%";
+els.evFill.style.height = ((pct - 0.5) * 100).toFixed(1) + "%";
+}
+els.evTrack.setAttribute("aria-valuenow", String(state.ev));
 const showPose = state.viewMode === "pose" || (state.viewMode === "combo" && Boolean(state.activeScenario && state.activeScenario.hasPerson));
 mannequin.setVisible(showPose);
 mannequin.setOpacity(state.overlayOpacity);
@@ -2341,10 +2498,30 @@ btn.classList.add("active");
 state.touchTarget = btn.dataset.target;
 });
 });
-els.evSlider.addEventListener("input", () => {
-state.ev = parseFloat(els.evSlider.value);
+function updateEvFromClientY(clientY) {
+const rect = els.evTrack.getBoundingClientRect();
+const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
+const rawEv = 2 - ratio * 4;
+state.ev = Math.round(rawEv * 10) / 10;
 applyVisualState();
+}
+let evDragging = false;
+els.evTrack.addEventListener("pointerdown", (e) => {
+evDragging = true;
+els.evTrack.classList.add("dragging");
+if (els.evTrack.setPointerCapture) els.evTrack.setPointerCapture(e.pointerId);
+updateEvFromClientY(e.clientY);
 });
+els.evTrack.addEventListener("pointermove", (e) => {
+if (!evDragging) return;
+updateEvFromClientY(e.clientY);
+});
+function stopEvDrag() {
+evDragging = false;
+els.evTrack.classList.remove("dragging");
+}
+els.evTrack.addEventListener("pointerup", stopEvDrag);
+els.evTrack.addEventListener("pointercancel", stopEvDrag);
 function syncLensButtons() {
 document.querySelectorAll(".lens-btn").forEach((b) => {
 b.classList.toggle("active", b.dataset.zoom === state.zoom);
@@ -2513,6 +2690,22 @@ els.recipeGrid.innerHTML = mood.recipe
 .map((r) => '<div class="recipe-item"><div class="recipe-label">' + r.k + '</div><div class="recipe-val">' + r.v + '</div></div>')
 .join("");
 }
+els.btnFlipCam.addEventListener("click", async () => {
+cam.facingMode = cam.facingMode === "environment" ? "user" : "environment";
+els.btnFlipCam.classList.toggle("active", cam.facingMode === "user");
+if (state.sourceType === "camera") {
+cam.stop(false);
+await cam.start();
+showToast(cam.facingMode === "user" ? "Đã chuyển Cam trước" : "Đã chuyển Cam sau");
+} else {
+cam.backToLive();
+}
+});
+function openColorSheet() {
+renderColorRecipe(state.activeScenario ? state.activeScenario.mood : "clean_cafe");
+els.colorSheet.classList.remove("hidden");
+}
+els.btnColorReview.addEventListener("click", openColorSheet);
 els.btnColorSheet.addEventListener("click", () => {
 renderColorRecipe(state.activeScenario ? state.activeScenario.mood : "clean_cafe");
 els.colorSheet.classList.remove("hidden");
@@ -2555,6 +2748,8 @@ if (state.sourceType === "photo") {
 cam.backToLive();
 return;
 }
+els.shutterFlash.classList.add("fire");
+setTimeout(() => els.shutterFlash.classList.remove("fire"), 95);
 const ok = cam.captureFrame();
 if (!ok) {
 showToast("Camera chưa sẵn sàng, thử lại sau 1 giây");
@@ -2903,6 +3098,7 @@ const userKey = storage.getApiKey();
 aiBusy = true;
 els.btnAiScan.classList.add("busy");
 els.btnSnapshot.classList.add("scanning");
+els.stage.classList.add("ai-scanning");
 els.tipTitle.textContent = "Đang phân tích vùng đẹp nhất...";
 try {
 let rawJson = null;
@@ -2944,6 +3140,7 @@ showToast("Lỗi Quét AI: " + (err.message || "Thử lại"));
 aiBusy = false;
 els.btnAiScan.classList.remove("busy");
 els.btnSnapshot.classList.remove("scanning");
+els.stage.classList.remove("ai-scanning");
 }
 }
 els.btnAiScan.addEventListener("click", runAiSceneScan);
