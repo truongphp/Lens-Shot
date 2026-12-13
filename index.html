@@ -852,11 +852,17 @@ transform: scale(0.82);
 to { transform: rotate(360deg); }
 }
 .post-action-bar {
-display: grid;
-grid-template-columns: auto 1fr auto auto auto auto;
+display: flex;
 align-items: center;
-gap: 6px;
+justify-content: space-between;
+gap: 5px;
 padding: 4px 0;
+}
+.post-action-bar .flex-grow {
+flex: 1;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .post-action-bar .chip-pill {
 height: 40px;
@@ -993,14 +999,110 @@ backdrop-filter: blur(18px);
 box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 pointer-events: none;
 }
+.score-badge {
+flex-shrink: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 34px;
+height: 20px;
+padding: 0 6px;
+border-radius: 6px;
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-variant-numeric: tabular-nums;
+font-size: 11px;
+font-weight: 800;
+background: linear-gradient(135deg, var(--accent), var(--accent-peach));
+color: var(--accent-ink);
+box-shadow: 0 2px 8px rgba(244, 185, 56, 0.3);
+}
+.score-badge.high {
+background: linear-gradient(135deg, var(--accent-mint), #30d158);
+}
+.score-badge.low {
+background: linear-gradient(135deg, var(--accent-peach), var(--danger));
+color: #ffffff;
+}
+.photo-raw {
+z-index: 2;
+filter: none !important;
+clip-path: inset(0 50% 0 0);
+-webkit-clip-path: inset(0 50% 0 0);
+transition: none !important;
+}
+.compare-divider {
+position: absolute;
+top: 0;
+bottom: 0;
+left: 50%;
+width: 2px;
+z-index: 20;
+background: rgba(255, 255, 255, 0.92);
+box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+transform: translateX(-50%);
+touch-action: none;
+cursor: ew-resize;
+}
+.compare-handle {
+position: absolute;
+top: 44%;
+left: 50%;
+transform: translate(-50%, -50%);
+width: 34px;
+height: 34px;
+border-radius: 50%;
+background: rgba(14, 15, 20, 0.88);
+border: 1.5px solid var(--accent);
+color: var(--accent);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 11px;
+font-weight: 800;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+.compare-labels {
+position: absolute;
+top: 48px;
+left: 12px;
+right: 12px;
+z-index: 19;
+display: flex;
+justify-content: space-between;
+pointer-events: none;
+}
+.compare-tag {
+padding: 3px 8px;
+border-radius: 999px;
+background: rgba(10, 11, 15, 0.72);
+border: 1px solid var(--border);
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.04em;
+color: var(--text);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+}
+.gate-quota-msg {
+margin: 0 0 12px;
+padding: 9px 11px;
+border-radius: 11px;
+background: rgba(244, 185, 56, 0.12);
+border: 1px solid rgba(244, 185, 56, 0.35);
+color: var(--accent);
+font-size: 12px;
+line-height: 1.4;
+text-align: left;
+}
 </style>
 <body>
 <section id="gate-screen" class="gate-screen hidden" aria-label="Cài đặt API Key">
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v7.1 Pro Hardened</p>
+<p class="gate-author">by Văn Trường · v8.0 Viral Pro</p>
 <div id="gate-socials" class="gate-socials"></div>
+<div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
 <label class="gate-label" for="input-api-key">Gemini API Key (Miễn phí · Lưu cục bộ trên máy)</label>
 <input id="input-api-key" class="gate-input" type="password" placeholder="Dán mã AQ... hoặc AIza... vào đây" autocomplete="off" spellcheck="false" />
@@ -1042,12 +1144,15 @@ pointer-events: none;
 <div id="media-layer" class="media-layer">
 <video id="cam-video" autoplay playsinline muted></video>
 <img id="photo-img" alt="Ảnh toàn cảnh" class="hidden" />
+<img id="photo-raw" alt="Ảnh gốc so sánh" class="photo-raw hidden" />
 </div>
 <canvas id="comp-canvas" class="overlay-canvas"></canvas>
 <canvas id="gl-canvas" class="gl-canvas"></canvas>
 <div id="scan-beam" class="scan-beam" aria-hidden="true"></div>
 <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
 <div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
+<div id="compare-labels" class="compare-labels hidden"><span class="compare-tag">TRƯỚC</span><span class="compare-tag">SAU</span></div>
+<div id="compare-divider" class="compare-divider hidden"><div class="compare-handle">◂▸</div></div>
 <div id="pose-tools" class="pose-tools hidden">
 <button id="btn-pose-next" class="mini-tool" type="button" title="Đổi dáng 3D">
 <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -1084,7 +1189,8 @@ pointer-events: none;
 <div id="tip-strip" class="tip-strip collapsed">
 <div id="tip-head" class="tip-head">
 <div class="tip-title-wrap">
-<span class="tip-indicator"></span>
+<span id="score-badge" class="score-badge hidden">8.5</span>
+<span id="tip-indicator" class="tip-indicator"></span>
 <span id="tip-title" class="tip-title">Chụp góc rộng để AI tìm vùng đẹp</span>
 </div>
 <button id="btn-tip-toggle" class="tip-toggle" type="button">Xem 4 bước</button>
@@ -1113,16 +1219,17 @@ pointer-events: none;
 </section>
 <footer class="bottom-dock">
 <div id="post-action-bar" class="post-action-bar hidden">
-<button id="btn-back-live" class="chip-pill" type="button">← Lại</button>
-<button id="btn-zoom-spot" class="chip-pill" type="button">Phóng góc đẹp</button>
+<button id="btn-back-live" class="chip-pill" type="button">←</button>
+<button id="btn-zoom-spot" class="chip-pill flex-grow" type="button">Phóng góc đẹp</button>
+<button id="btn-compare" class="chip-pill" type="button">So sánh</button>
 <button id="btn-ai-scan" class="chip-pill icon-only" type="button" title="Quét lại bằng AI">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
 </button>
 <button id="btn-color-review" class="chip-pill icon-only" type="button" title="Công thức màu iPhone">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2 9 9 0 0 0-7-11z"/></svg>
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 0 2-2 9 9 0 0 0-7-11z"/></svg>
 </button>
 <button id="btn-save-card" class="chip-pill" type="button">Thẻ</button>
-<button id="btn-save-photo" class="chip-pill accent" type="button">Lưu ảnh</button>
+<button id="btn-save-photo" class="chip-pill accent" type="button">Lưu</button>
 </div>
 <div id="shutter-row" class="shutter-row">
 <label class="dock-btn" for="input-library" title="Nạp ảnh toàn cảnh từ Thư viện">
@@ -1221,6 +1328,12 @@ const SKIP_STORAGE = "lens_shot_gate_skipped";
 const PREFS_STORAGE = "ls_prefs_v1";
 const MODEL_CACHE_STORAGE = "ls_model_cache_v1";
 const RECENT_SCANS_STORAGE = "ls_recent_scans_v1";
+const DAILY_QUOTA_STORAGE = "ls_daily_quota_v1";
+const FREE_DAILY_LIMIT = 5;
+function getTodayKey() {
+const d = new Date();
+return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 function safeGetLS(k) {
 try { return localStorage.getItem(k); } catch (e) { return null; }
 }
@@ -1281,6 +1394,19 @@ model: String(model),
 ts: Date.now()
 }));
 },
+getDailyUsage: () => {
+try {
+const raw = safeGetLS(DAILY_QUOTA_STORAGE);
+if (!raw) return 0;
+const obj = JSON.parse(raw);
+return obj && obj.date === getTodayKey() ? Number(obj.count || 0) : 0;
+} catch (e) { return 0; }
+},
+incDailyUsage: () => {
+const next = storage.getDailyUsage() + 1;
+safeSetLS(DAILY_QUOTA_STORAGE, JSON.stringify({ date: getTodayKey(), count: next }));
+return next;
+},
 pushRecentScan: (sc) => {
 try {
 const raw = safeGetLS(RECENT_SCANS_STORAGE);
@@ -1314,6 +1440,8 @@ gyroBeta: 0,
 sourceType: "none",
 activeScenario: null,
 zoomedToSpot: false,
+compareMode: false,
+compareSplit: 50,
 poseGestureMode: "rotate",
 poseTransform: { x: 0, y: 0, scale: 1, rotY: 0, flipX: false }
 };
@@ -1890,6 +2018,8 @@ this.stream = stream;
 this.videoEl.srcObject = stream;
 await this.videoEl.play();
 this.photoEl.classList.add("hidden");
+const rawEl = document.getElementById("photo-raw");
+if (rawEl) rawEl.classList.add("hidden");
 this.videoEl.classList.remove("hidden");
 if (this.onStatus) this.onStatus("camera", "Đã bật Cam sau");
 return true;
@@ -1939,7 +2069,10 @@ ctx.drawImage(this.videoEl, 0, 0, sw, sh);
 if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
 this.photoUrl = null;
 this.lastCanvas = c;
-this.photoEl.src = c.toDataURL("image/jpeg", 0.94);
+const shotUrl = c.toDataURL("image/jpeg", 0.94);
+this.photoEl.src = shotUrl;
+const rawEl = document.getElementById("photo-raw");
+if (rawEl) rawEl.src = shotUrl;
 this.photoEl.classList.remove("hidden");
 this.videoEl.classList.add("hidden");
 if (this.onStatus) this.onStatus("photo", "Đã chụp · Chỉnh EV/Màu rồi bấm Lưu nếu cần");
@@ -2043,7 +2176,7 @@ grad.addColorStop(0.45, "rgba(9,9,11,0.78)");
 grad.addColorStop(1, "rgba(9,9,11,0.92)");
 ctx.fillStyle = grad;
 ctx.fillRect(0, outH - barH - 40, outW, barH + 40);
-const title = opts.scenario ? opts.scenario.name : "Lens Shot";
+const title = (opts.scenario && typeof opts.scenario.score === "number" ? ("[" + opts.scenario.score.toFixed(1) + "/10] ") : "") + (opts.scenario ? (opts.scenario.verdict || opts.scenario.name) : "Lens Shot");
 const evStr = opts.state.ev >= 0 ? "+" + opts.state.ev.toFixed(1) : opts.state.ev.toFixed(1);
 const meta = "Cam " + opts.state.zoom + " · " + opts.state.aspectRatio + " · EV " + evStr;
 ctx.fillStyle = "#f5c542";
@@ -2369,6 +2502,13 @@ postActionBar: $("post-action-bar"),
 shutterRow: $("shutter-row"),
 tipHead: $("tip-head"),
 focusRing: $("focus-ring"),
+photoRaw: $("photo-raw"),
+compareDivider: $("compare-divider"),
+compareLabels: $("compare-labels"),
+btnCompare: $("btn-compare"),
+scoreBadge: $("score-badge"),
+tipIndicator: $("tip-indicator"),
+gateQuotaMsg: $("gate-quota-msg"),
 btnBackLive: $("btn-back-live"),
 btnZoomSpot: $("btn-zoom-spot"),
 btnSavePhoto: $("btn-save-photo"),
@@ -2428,7 +2568,7 @@ els.gate.classList.remove("hidden");
 function closeGate() {
 els.gate.classList.add("hidden");
 }
-els.btnOpenGate.addEventListener("click", openGate);
+els.btnOpenGate.addEventListener("click", () => { els.gateQuotaMsg.classList.add("hidden"); openGate(); });
 async function bootstrapSensors(fromUserTap) {
 if (state.sourceType === "none") {
 cam.start();
@@ -2461,9 +2601,6 @@ syncKeyStatus();
 showToast("Đã xóa API Key khỏi máy");
 });
 syncKeyStatus();
-if (!storage.getApiKey() && !storage.hasSkippedGate()) {
-openGate();
-}
 const cam = new CameraController(els.video, els.photo, (type, msg) => {
 if (type === "camera") {
 state.sourceType = "camera";
@@ -2471,6 +2608,8 @@ els.btnToggleCam.classList.add("hidden");
 els.postActionBar.classList.add("hidden");
 els.shutterRow.classList.remove("hidden");
 state.zoomedToSpot = false;
+state.compareMode = false;
+syncCompareMode();
 els.photo.style.transform = "";
 els.photo.style.transformOrigin = "center center";
 cam.setLiveZoom(state.zoom);
@@ -2496,6 +2635,39 @@ await cam.start();
 }
 });
 els.btnBackLive.addEventListener("click", () => cam.backToLive());
+function syncCompareMode() {
+const on = Boolean(state.compareMode && state.sourceType === "photo");
+els.photoRaw.classList.toggle("hidden", !on);
+els.compareDivider.classList.toggle("hidden", !on);
+els.compareLabels.classList.toggle("hidden", !on);
+els.btnCompare.classList.toggle("active", on);
+if (on) {
+const pct = Math.min(92, Math.max(8, state.compareSplit));
+els.photoRaw.style.clipPath = "inset(0 " + (100 - pct).toFixed(1) + "% 0 0)";
+els.photoRaw.style.webkitClipPath = "inset(0 " + (100 - pct).toFixed(1) + "% 0 0)";
+els.compareDivider.style.left = pct.toFixed(1) + "%";
+}
+}
+els.btnCompare.addEventListener("click", () => {
+state.compareMode = !state.compareMode;
+syncCompareMode();
+});
+let cmpDragging = false;
+function updateCompareFromX(clientX) {
+const rect = els.stage.getBoundingClientRect();
+state.compareSplit = Math.min(92, Math.max(8, ((clientX - rect.left) / Math.max(1, rect.width)) * 100));
+syncCompareMode();
+}
+els.compareDivider.addEventListener("pointerdown", (e) => {
+cmpDragging = true;
+if (els.compareDivider.setPointerCapture) els.compareDivider.setPointerCapture(e.pointerId);
+updateCompareFromX(e.clientX);
+});
+els.compareDivider.addEventListener("pointermove", (e) => {
+if (cmpDragging) updateCompareFromX(e.clientX);
+});
+els.compareDivider.addEventListener("pointerup", () => { cmpDragging = false; });
+els.compareDivider.addEventListener("pointercancel", () => { cmpDragging = false; });
 els.btnZoomSpot.addEventListener("click", () => {
 state.zoomedToSpot = !state.zoomedToSpot;
 applySpotZoom();
@@ -2825,6 +2997,12 @@ if (state.sourceType === "photo") {
 cam.backToLive();
 return;
 }
+if (!storage.getApiKey() && storage.getDailyUsage() >= FREE_DAILY_LIMIT) {
+els.gateQuotaMsg.classList.remove("hidden");
+openGate();
+showToast("Đã hết 5 lượt miễn phí hôm nay · Dán Key để dùng tiếp");
+return;
+}
 els.shutterFlash.classList.add("fire");
 setTimeout(() => els.shutterFlash.classList.remove("fire"), 95);
 const ok = cam.captureFrame();
@@ -2851,7 +3029,18 @@ syncLensButtons();
 comp.setComposition(sc.composition, sc.cropBox || null);
 els.btnZoomSpot.classList.toggle("hidden", !(sc.cropBox && state.sourceType === "photo"));
 applySpotZoom();
+if (typeof sc.score === "number") {
+els.scoreBadge.textContent = sc.score.toFixed(1);
+els.scoreBadge.classList.remove("hidden", "high", "low");
+if (sc.score >= 8.5) els.scoreBadge.classList.add("high");
+else if (sc.score < 7.0) els.scoreBadge.classList.add("low");
+els.tipIndicator.classList.add("hidden");
+els.tipTitle.textContent = sc.verdict || sc.name;
+} else {
+els.scoreBadge.classList.add("hidden");
+els.tipIndicator.classList.remove("hidden");
 els.tipTitle.textContent = sc.name;
+}
 els.tipCam.textContent = sc.tips.cam;
 els.tipMove.textContent = sc.tips.move || "Đưa máy vào đúng vùng khung vàng vừa khoanh";
 els.tipPose.textContent = sc.tips.pose;
@@ -2914,7 +3103,9 @@ const AI_SYSTEM_PROMPT = [
 "Bạn là đạo diễn nhiếp ảnh iPhone. Ảnh đầu vào là ảnh góc rộng toàn cảnh.",
 "Hãy tìm KHU VỰC ĐẸP NHẤT trong ảnh để zoom/crop vào (hoặc chọn vị trí đẹp nhất để đặt người mẫu), và trả về DUY NHẤT 1 JSON:",
 "{",
-'  "title": "Tên góc chụp <= 26 ký tự",',
+'  "score": 8.6,',
+'  "verdict": "Nhận xét cực gắt hoặc chất kiểu Gen Z <= 42 ký tự",',
+'  "title": "Tên góc chụp <= 24 ký tự",',
 '  "zoom": "0.5x|1x|2x|3x",',
 '  "ratio": "3:4|9:16|1:1",',
 '  "ev": -0.4,',
@@ -3031,8 +3222,12 @@ const hasExactEv = src.includes(evText) || (evNum === 0 && src.includes("0.0")) 
 if (hasExactEv) return src;
 return src + " (EV " + evText + ")";
 }
+const rawScore = typeof raw.score === "number" && isFinite(raw.score) ? Math.min(10, Math.max(1, Math.round(raw.score * 10) / 10)) : 8.4;
+const verdictTxt = String(raw.verdict || raw.title || "Góc này ổn, chỉnh nhẹ là nét").trim().slice(0, 56);
 return {
 id: "ai_live_" + Date.now(),
+score: rawScore,
+verdict: verdictTxt,
 name: String(raw.title || "Gợi ý AI").slice(0, 30),
 zoom: finalZoom,
 ratio: finalRatio,
@@ -3193,10 +3388,17 @@ throw directErr;
 }
 }
 } else {
+if (storage.getDailyUsage() >= FREE_DAILY_LIMIT) {
+els.gateQuotaMsg.classList.remove("hidden");
+openGate();
+return;
+}
 try {
 rawJson = await callWorkerProxy(b64);
+storage.incDailyUsage();
 } catch (e) {
-showToast("Dán Gemini API Key miễn phí để dùng Quét AI");
+els.gateQuotaMsg.classList.remove("hidden");
+showToast("Tạm hết lượt chung · Dán Gemini Key miễn phí để dùng ngay");
 openGate();
 return;
 }
