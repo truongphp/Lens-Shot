@@ -25,7 +25,7 @@
 --safe-top: env(safe-area-inset-top, 0px);
 --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
-￼ {
+html, body, main, section, header, footer, aside, div, span, p, h1, h2, a, button, input, label, canvas, video, img, svg {
 box-sizing: border-box;
 margin: 0;
 padding: 0;
@@ -998,7 +998,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "3.0.1-audited",
+version: "3.0.2-ios-safe",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "/api/analyze",
 socials: [
@@ -2267,7 +2267,7 @@ return;
 }
 const target = state.viewMode === "composition" ? "grid" : state.viewMode === "pose" ? "pose" : state.touchTarget;
 if (target === "lock") return;
-try { els.stage.setPointerCapture(e.pointerId); } catch (_) {}
+try { els.stage.setPointerCapture(e.pointerId); } catch (e) {}
 pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 prevPinchDist = null; prevPinchX = null;
 if (target === "grid" && pointers.size === 1) {
@@ -2502,7 +2502,7 @@ if (!rawText) throw new Error("AI trả về rỗng");
 const trimmed = rawText.trim();
 try {
 return JSON.parse(trimmed);
-} catch (_) {}
+} catch (e) {}
 const first = trimmed.indexOf("{");
 const last = trimmed.lastIndexOf("}");
 if (first >= 0 && last > first) {
@@ -2626,14 +2626,14 @@ rawJson = await callGeminiDirect(userKey, b64);
 // Thử dự phòng qua Cloudflare Worker nếu có
 try {
 rawJson = await callWorkerProxy(b64);
-} catch () {
+} catch (e) {
 throw directErr;
 }
 }
 } else {
 try {
 rawJson = await callWorkerProxy(b64);
-} catch () {
+} catch (e) {
 showToast("Dán Gemini API Key miễn phí để dùng Quét AI");
 openGate();
 return;
