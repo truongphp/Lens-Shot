@@ -998,7 +998,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "3.0.3-gemini38",
+version: "3.0.4-zero-escape",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "/api/analyze",
 socials: [
@@ -2479,7 +2479,7 @@ const AI_SYSTEM_PROMPT = [
 "  }",
 "}",
 "Lưu ý: Nếu là cảnh đồ ăn/tĩnh vật không có người, đặt hasPerson=false và poseId=null. Nếu cảnh có không gian để người đứng/ngồi chụp, đặt hasPerson=true và chọn poseId phù hợp nhất."
-].join("\n");
+].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 const srcEl = state.sourceType === "photo" ? els.photo : els.video;
 const sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
@@ -2564,7 +2564,7 @@ const name = String(m.name || "");
 const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
 return methods.includes("generateContent") && name.includes("gemini-") && name.includes("flash") && !name.includes("tts") && !name.includes("audio") && !name.includes("image") && !name.includes("live");
 })
-.map((m) => String(m.name).replace(/^models//, ""))
+.map((m) => String(m.name).replace("models/", ""))
 .sort()
 .reverse();
 if (candidates.length > 0) {
