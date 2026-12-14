@@ -448,87 +448,37 @@ border-color: rgba(244, 185, 56, 0.5);
 opacity: 0.65;
 pointer-events: none;
 }
-/* Custom Tactile Vertical EV Ruler - Frameless Leica Pro */
+/* Custom Tactile Vertical EV Rotary Wheel - Leica Pro Dial */
 .ev-rail {
 position: absolute;
-right: 10px;
-top: 38%;
+right: 8px;
+top: 34%;
 transform: translateY(-50%);
 z-index: 17;
 display: flex;
-flex-direction: column;
+flex-direction: row;
 align-items: center;
-gap: 5px;
-padding: 2px 0;
+gap: 2px;
+padding: 0;
 background: transparent;
 border: none;
+}
+.ev-center-hud {
+display: inline-flex;
+align-items: center;
+gap: 4px;
+padding: 2px 6px;
+border-radius: 999px;
+background: rgba(12, 13, 18, 0.45);
+border: 1px solid rgba(245, 197, 66, 0.28);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+pointer-events: none;
 }
 .ev-sun {
 color: #f5c542;
 display: inline-flex;
-filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
-}
-.ev-track {
-position: relative;
-width: 30px;
-height: 128px;
-display: flex;
-align-items: center;
-justify-content: center;
-touch-action: none;
-cursor: ns-resize;
-}
-.ev-ticks {
-position: absolute;
-top: 4px;
-bottom: 4px;
-right: 4px;
-width: 11px;
-background: repeating-linear-gradient(
-to bottom,
-rgba(255, 255, 255, 0.72) 0px,
-rgba(255, 255, 255, 0.72) 1px,
-transparent 1px,
-transparent 8px
-);
-filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
-pointer-events: none;
-}
-.ev-zero-mark {
-position: absolute;
-top: 50%;
-right: 2px;
-width: 16px;
-height: 1.5px;
-background: rgba(255, 255, 255, 0.92);
-transform: translateY(-50%);
-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-pointer-events: none;
-}
-.ev-fill {
-position: absolute;
-width: 2px;
-right: 8px;
-border-radius: 999px;
-background: #f5c542;
-box-shadow: 0 0 8px rgba(245, 197, 66, 0.85);
-pointer-events: none;
-}
-.ev-thumb {
-position: absolute;
-right: 2px;
-width: 14px;
-height: 14px;
-border-radius: 50%;
-background: #f5c542;
-border: 2px solid #ffffff;
-box-shadow: 0 0 12px rgba(245, 197, 66, 0.95), 0 2px 6px rgba(0, 0, 0, 0.65);
-transform: translateY(-50%);
-pointer-events: none;
-transition: transform 0.14s var(--spring);
-}
-.ev-track.dragging .ev-thumb {
-transform: translateY(-50%) scale(1.25);
+filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.85));
 }
 .ev-readout {
 font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -536,9 +486,73 @@ font-variant-numeric: tabular-nums;
 font-size: 10.5px;
 font-weight: 700;
 color: #f5c542;
-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-min-width: 28px;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+min-width: 26px;
 text-align: center;
+}
+.ev-track {
+position: relative;
+width: 44px;
+height: 184px;
+overflow: hidden;
+touch-action: none;
+cursor: ns-resize;
+-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 18%, #000000 50%, rgba(0, 0, 0, 0.25) 82%, transparent 100%);
+mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.25) 18%, #000000 50%, rgba(0, 0, 0, 0.25) 82%, transparent 100%);
+}
+.ev-wheel-strip {
+position: absolute;
+left: 0;
+right: 0;
+top: 50%;
+pointer-events: none;
+transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform;
+}
+.ev-track.dragging .ev-wheel-strip {
+transition: none;
+}
+.ev-tick-item {
+position: absolute;
+left: 0;
+right: 2px;
+display: flex;
+align-items: center;
+justify-content: flex-end;
+gap: 5px;
+transform: translateY(-50%);
+}
+.ev-tick-lbl {
+font-family: ui-monospace, "SF Mono", Menlo, monospace;
+font-variant-numeric: tabular-nums;
+font-size: 9.5px;
+font-weight: 600;
+color: rgba(255, 255, 255, 0.78);
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.ev-tick-line {
+height: 1px;
+width: 9px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.52);
+box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.ev-tick-item.major .ev-tick-line {
+width: 15px;
+height: 1.5px;
+background: rgba(255, 255, 255, 0.92);
+}
+.ev-center-pin {
+position: absolute;
+top: 50%;
+right: 0;
+width: 20px;
+height: 2px;
+border-radius: 999px;
+background: #f5c542;
+box-shadow: 0 0 10px rgba(245, 197, 66, 0.95);
+transform: translateY(-50%);
+pointer-events: none;
 }
 /* ===== STAGE BOTTOM HUD ===== */
 .stage-bottom-bar {
@@ -625,7 +639,15 @@ margin-top: 10px;
 padding-top: 10px;
 border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
-.tip-strip.collapsed .tip-body { display: none; }
+.tip-strip.collapsed {
+padding: 10px 14px;
+border-radius: 18px;
+}
+.tip-strip.collapsed .tip-title {
+-webkit-line-clamp: 1;
+}
+.tip-strip.collapsed .score-bars,
+.tip-strip.collapsed .tip-body { display: none !important; }
 .tip-line {
 display: flex;
 align-items: baseline;
@@ -1235,14 +1257,14 @@ text-align: left;
 </div>
 </div>
 <aside class="ev-rail" aria-label="Điều chỉnh phơi sáng EV">
-<span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
-<div id="ev-track" class="ev-track" role="slider" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="0">
-<div class="ev-ticks"></div>
-<div class="ev-zero-mark"></div>
-<div id="ev-fill" class="ev-fill"></div>
-<div id="ev-thumb" class="ev-thumb"></div>
-</div>
+<div class="ev-center-hud">
+<span class="ev-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></span>
 <span id="ev-readout" class="ev-readout">0.0</span>
+</div>
+<div id="ev-track" class="ev-track" role="slider" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="0">
+<div id="ev-wheel-strip" class="ev-wheel-strip"></div>
+<div class="ev-center-pin"></div>
+</div>
 </aside>
 <div class="stage-bottom-bar">
 <div id="tip-strip" class="tip-strip collapsed">
@@ -1252,7 +1274,7 @@ text-align: left;
 <span id="tip-indicator" class="tip-indicator"></span>
 <span id="tip-title" class="tip-title">Chụp góc rộng để AI tìm vùng đẹp</span>
 </div>
-<button id="btn-tip-toggle" class="tip-toggle" type="button">Xem 4 bước</button>
+<button id="btn-tip-toggle" class="tip-toggle" type="button">Chi tiết</button>
 </div>
 <div id="score-bars" class="score-bars hidden">
 <div class="sbar-row"><span class="sbar-label">Bố cục</span><span id="val-comp" class="sbar-val">8.8</span><div class="sbar-track"><div id="bar-comp" class="sbar-fill"></div></div></div>
@@ -1336,7 +1358,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "10.1.0-editorial-skin",
+version: "10.2.0-dial-pro",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -2239,8 +2261,7 @@ btnGyro: $("btn-gyro"),
 btnCleanView: $("btn-clean-view"),
 btnExitClean: $("btn-exit-clean"),
 evTrack: $("ev-track"),
-evFill: $("ev-fill"),
-evThumb: $("ev-thumb"),
+evWheelStrip: $("ev-wheel-strip"),
 btnFlipCam: $("btn-flip-cam"),
 btnColorReview: $("btn-color-review"),
 shutterFlash: $("shutter-flash"),
@@ -2332,6 +2353,7 @@ state.compareMode = false;
 syncCompareMode();
 els.photo.style.transform = "";
 els.photo.style.transformOrigin = "center center";
+setTipCollapsed(true);
 cam.setLiveZoom(state.zoom);
 } else if (type === "photo") {
 state.sourceType = "photo";
@@ -2353,7 +2375,7 @@ showToast("Đã tắt Camera");
 await cam.start();
 }
 });
-els.btnBackLive.addEventListener("click", () => cam.backToLive());
+els.btnBackLive.addEventListener("click", () => { setTipCollapsed(true); cam.backToLive(); });
 function syncCompareMode() {
 const on = Boolean(state.compareMode && state.sourceType === "photo");
 els.photoRaw.classList.toggle("hidden", !on);
@@ -2426,14 +2448,9 @@ const cssFilter = buildMediaFilter(state.ev, moodKey, state.moodPreview);
 els.mediaLayer.style.filter = cssFilter;
 const evTxt = state.ev > 0 ? "+" + state.ev.toFixed(1) : state.ev.toFixed(1);
 els.evReadout.textContent = evTxt;
-const pct = (2 - state.ev) / 4;
-els.evThumb.style.top = (pct * 100).toFixed(1) + "%";
-if (state.ev >= 0) {
-els.evFill.style.top = (pct * 100).toFixed(1) + "%";
-els.evFill.style.height = ((0.5 - pct) * 100).toFixed(1) + "%";
-} else {
-els.evFill.style.top = "50%";
-els.evFill.style.height = ((pct - 0.5) * 100).toFixed(1) + "%";
+if (els.evWheelStrip) {
+const offsetPx = state.ev * 50;
+els.evWheelStrip.style.transform = "translateY(" + offsetPx.toFixed(1) + "px)";
 }
 els.evTrack.setAttribute("aria-valuenow", String(state.ev));
 els.btnGridToggle.classList.toggle("active", state.showGrid);
@@ -2458,23 +2475,67 @@ els.quickSettings.classList.add("hidden");
 els.btnQuickSettings.classList.remove("active");
 }
 });
-function updateEvFromClientY(clientY) {
-const rect = els.evTrack.getBoundingClientRect();
-const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
-const rawEv = 2 - ratio * 4;
-state.ev = Math.round(rawEv * 10) / 10;
+function initEvWheelTicks() {
+if (!els.evWheelStrip) return;
+els.evWheelStrip.innerHTML = "";
+const pxPerEv = 50;
+for (let step = 10; step >= -10; step--) {
+const val = step * 0.2;
+const isMajor = step % 5 === 0;
+const row = document.createElement("div");
+row.className = isMajor ? "ev-tick-item major" : "ev-tick-item";
+row.style.top = (-val * pxPerEv).toFixed(1) + "px";
+if (isMajor) {
+const lbl = document.createElement("span");
+lbl.className = "ev-tick-lbl";
+const intVal = Math.round(val);
+lbl.textContent = intVal > 0 ? "+" + intVal : String(intVal);
+row.appendChild(lbl);
+}
+const line = document.createElement("span");
+line.className = "ev-tick-line";
+row.appendChild(line);
+els.evWheelStrip.appendChild(row);
+}
+}
+initEvWheelTicks();
+let evDragging = false;
+let evMoved = false;
+let evDragStartY = 0;
+let evDragStartVal = 0;
+let evLastTap = 0;
+function updateEvFromDeltaY(deltaY) {
+const rawEv = evDragStartVal - deltaY / 50;
+const clamped = Math.min(2, Math.max(-2, Math.round(rawEv * 10) / 10));
+if (clamped !== state.ev) {
+state.ev = clamped;
 applyVisualState();
 }
-let evDragging = false;
+}
 els.evTrack.addEventListener("pointerdown", (e) => {
+const now = Date.now();
+if (!evMoved && now - evLastTap < 280) {
+state.ev = 0;
+applyVisualState();
+evLastTap = 0;
+return;
+}
+evMoved = false;
+evLastTap = now;
 evDragging = true;
+evDragStartY = e.clientY;
+evDragStartVal = state.ev;
 els.evTrack.classList.add("dragging");
 if (els.evTrack.setPointerCapture) els.evTrack.setPointerCapture(e.pointerId);
-updateEvFromClientY(e.clientY);
 });
 els.evTrack.addEventListener("pointermove", (e) => {
 if (!evDragging) return;
-updateEvFromClientY(e.clientY);
+const dy = e.clientY - evDragStartY;
+if (Math.abs(dy) > 4) {
+evMoved = true;
+evLastTap = 0;
+}
+updateEvFromDeltaY(dy);
 });
 function stopEvDrag() {
 evDragging = false;
@@ -2520,7 +2581,7 @@ showToast("Đã đặt lại khung lưới");
 });
 function setTipCollapsed(collapsed) {
 els.tipStrip.classList.toggle("collapsed", Boolean(collapsed));
-els.btnTipToggle.textContent = collapsed ? "Xem 4 bước" : "Thu gọn";
+els.btnTipToggle.textContent = collapsed ? "Chi tiết" : "Thu gọn";
 }
 els.tipHead.addEventListener("click", () => {
 setTipCollapsed(!els.tipStrip.classList.contains("collapsed"));
@@ -2726,6 +2787,7 @@ comp: safeSub(rawSub.comp, sc.score + 0.1),
 light: safeSub(rawSub.light, sc.score - 0.2),
 vibe: safeSub(rawSub.vibe, sc.score + 0.2)
 };
+setTipCollapsed(false);
 els.scoreBars.classList.remove("hidden");
 els.valComp.textContent = sub.comp.toFixed(1);
 els.valLight.textContent = sub.light.toFixed(1);
@@ -2733,10 +2795,13 @@ els.valVibe.textContent = sub.vibe.toFixed(1);
 els.barComp.style.width = "0%";
 els.barLight.style.width = "0%";
 els.barVibe.style.width = "0%";
+void els.scoreBars.offsetWidth;
+requestAnimationFrame(() => {
 requestAnimationFrame(() => {
 els.barComp.style.width = Math.min(100, Math.max(10, sub.comp * 10)).toFixed(0) + "%";
 els.barLight.style.width = Math.min(100, Math.max(10, sub.light * 10)).toFixed(0) + "%";
 els.barVibe.style.width = Math.min(100, Math.max(10, sub.vibe * 10)).toFixed(0) + "%";
+});
 });
 els.tipStrip.classList.remove("reveal-pop");
 void els.tipStrip.offsetWidth;
@@ -3081,8 +3146,8 @@ return;
 const aiScenario = sanitizeAiScenario(rawJson);
 storage.pushRecentScan(aiScenario);
 selectScenario(aiScenario);
-/* Giữ HUD gọn đẹp chuẩn Editorial (điểm + nhận xét + 3 thanh); bấm Xem 4 bước khi cần mở rộng */
-setTipCollapsed(true);
+/* Hiện 1 lượt đầy đủ (điểm + 3 thanh + 4 bước); bấm Thu gọn sẽ ẩn cả 3 thanh lẫn 4 bước */
+setTipCollapsed(false);
 showToast("Đã khoanh vùng đẹp & hướng dẫn ✓");
 } catch (err) {
 els.tipTitle.textContent = "Lỗi Quét AI — bấm ✦ Quét AI thử lại";
