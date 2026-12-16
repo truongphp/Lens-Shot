@@ -1319,13 +1319,63 @@ font-size: 12px; font-weight: 600; color: #f5f5f7;
 .ref-slider {
 width: 100%; margin-top: 8px; accent-color: #ffffff;
 }
+/* ===== v11.1 LOCKET EXPANDABLE DRAWER & iOS SAVE MODAL ===== */
+.locket-corner-row {
+display: flex; align-items: center; justify-content: space-between;
+width: 100%; padding: 0 6px;
+}
+.locket-trigger {
+display: inline-flex; align-items: center; gap: 6px;
+padding: 7px 12px; border-radius: 999px;
+background: rgba(14, 14, 18, 0.74);
+border: 1px solid rgba(255, 255, 255, 0.22);
+color: #ffffff; font-size: 11.5px; font-weight: 700;
+white-space: nowrap; cursor: pointer;
+backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.locket-drawer {
+display: flex; align-items: center; gap: 6px;
+width: 100%; padding: 4px 6px;
+border-radius: 999px;
+background: rgba(12, 12, 16, 0.86);
+border: 1px solid rgba(255, 255, 255, 0.16);
+backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.locket-close-btn {
+flex: 0 0 30px; width: 30px; height: 30px; border-radius: 999px;
+background: rgba(255, 255, 255, 0.14); border: none;
+color: #ffffff; font-size: 13px; font-weight: 700;
+display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.toast { z-index: 260 !important; }
+.save-modal {
+position: fixed; inset: 0; z-index: 220;
+background: rgba(0, 0, 0, 0.94);
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+padding: calc(18px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+gap: 14px;
+}
+.save-modal-img {
+max-width: 100%; max-height: 68vh; border-radius: 16px;
+object-fit: contain; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+-webkit-touch-callout: default !important;
+user-select: auto !important; -webkit-user-select: auto !important;
+}
+.save-modal-hint {
+font-size: 13px; font-weight: 700; color: #ffffff; text-align: center;
+}
+.save-modal-actions {
+display: flex; align-items: center; gap: 10px;
+}
+.score-badge.mid { color: #ff9f0a; border-color: rgba(255, 159, 10, 0.65); background: rgba(255, 159, 10, 0.14); }
+.score-badge.perfect { color: #30d158; border-color: #30d158; background: rgba(48, 209, 88, 0.22); box-shadow: 0 0 12px rgba(48, 209, 88, 0.45); }
 </style>
 <body>
 <section id="gate-screen" class="gate-screen hidden" aria-label="Cài đặt API Key">
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v11.0 Gen Z Pro</p>
+<p class="gate-author">by Văn Trường · v11.1 Locket Clean</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
@@ -1438,10 +1488,18 @@ width: 100%; margin-top: 8px; accent-color: #ffffff;
 <button class="lens-btn" data-zoom="3x" type="button">3x</button>
 </div>
 </div>
-<div class="v11-mode-tabs" role="tablist">
-<button id="tab-cinema" class="v11-tab active" type="button">MÀU CINEMA</button>
-<button id="tab-pose" class="v11-tab" type="button">NÉT MẪU</button>
+<div id="locket-corner-row" class="locket-corner-row">
+<button id="btn-open-cinema-drawer" class="locket-trigger" type="button">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+<span id="locket-cinema-lbl">Classic Chrome</span>
+</button>
+<button id="btn-open-pose-drawer" class="locket-trigger" type="button">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="6" r="3"/><path d="M6 20c0-3.8 2.7-6 6-6s6 2.2 6 6"/></svg>
+<span id="locket-pose-lbl">Dáng mẫu</span>
+</button>
 </div>
+<div id="cinema-drawer" class="locket-drawer hidden">
+<button class="locket-close-btn" data-close-drawer="true" type="button" aria-label="Đóng">✕</button>
 <div id="cinema-strip" class="v11-strip">
 <button class="v11-chip" data-cinema="orig" type="button">Gốc</button>
 <button class="v11-chip" data-cinema="ccd_clean" type="button">CCD Trong</button>
@@ -1450,13 +1508,17 @@ width: 100%; margin-top: 8px; accent-color: #ffffff;
 <button class="v11-chip" data-cinema="golden_hour" type="button">Golden</button>
 <label class="v11-chip dashed" for="input-color-ref">+ Khớp màu</label>
 </div>
-<div id="pose-strip" class="v11-strip hidden">
+</div>
+<div id="pose-drawer" class="locket-drawer hidden">
+<button class="locket-close-btn" data-close-drawer="true" type="button" aria-label="Đóng">✕</button>
+<div id="pose-strip" class="v11-strip">
 <button class="v11-chip active" data-pose="off" type="button">Tắt</button>
 <button class="v11-chip" data-pose="cafe_sit" type="button">Cafe Ngồi</button>
 <button class="v11-chip" data-pose="stand_full" type="button">Đứng Dáng</button>
 <button class="v11-chip" data-pose="portrait_close" type="button">Chân dung</button>
 <button class="v11-chip" data-pose="half_body" type="button">Nửa người</button>
 <label class="v11-chip dashed" for="input-pose-ref">+ Tách nét</label>
+</div>
 </div>
 </div>
 </div>
@@ -1469,7 +1531,7 @@ width: 100%; margin-top: 8px; accent-color: #ffffff;
 <button id="btn-color-review" class="chip-pill" type="button">Màu</button>
 <button id="btn-frame-export" class="chip-pill" type="button">Khung</button>
 <button id="btn-save-photo" class="chip-pill accent" type="button">Lưu</button>
-<button id="btn-zoom-spot" class="hidden" type="button">Phóng góc đẹp</button>
+<button id="btn-zoom-spot" class="hidden" style="display:none !important;" type="button">Phóng góc đẹp</button>
 <button id="btn-compare" class="hidden" type="button">So sánh</button>
 <button id="btn-ai-scan" class="hidden" type="button">Quét lại</button>
 <button id="btn-save-card" class="hidden" type="button">Thẻ</button>
@@ -1569,13 +1631,21 @@ width: 100%; margin-top: 8px; accent-color: #ffffff;
 </div>
 </div>
 </div>
+<div id="save-modal" class="save-modal hidden" role="dialog" aria-label="Lưu vào Ảnh iPhone">
+<div class="save-modal-hint">Chạm giữ vào ảnh bên dưới → chọn <b>Lưu vào Ảnh</b></div>
+<img id="save-modal-img" class="save-modal-img" alt="Ảnh đã chỉnh" />
+<div class="save-modal-actions">
+<button id="btn-save-modal-share" class="v11-chip active" type="button">Mở Chia sẻ iOS</button>
+<button id="btn-save-modal-close" class="v11-chip" type="button">Đóng</button>
+</div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script type="module">
 const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "11.0.0-genz-pro",
+version: "11.1.0-locket-clean",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -1948,6 +2018,10 @@ if (typeof canvas.toBlob === "function") {
 canvas.toBlob((blob) => {
 canvas.width = 0; canvas.height = 0;
 if (!blob) return;
+if (typeof window.__v11SaveToPhotos === "function") {
+window.__v11SaveToPhotos(blob, filename);
+return;
+}
 const url = URL.createObjectURL(blob);
 const link = document.createElement("a");
 link.download = filename;
@@ -1956,14 +2030,7 @@ document.body.appendChild(link);
 link.click();
 link.remove();
 setTimeout(() => URL.revokeObjectURL(url), 1500);
-}, "image/jpeg", 0.92);
-} else {
-const link = document.createElement("a");
-link.download = filename;
-link.href = canvas.toDataURL("image/jpeg", 0.92);
-document.body.appendChild(link);
-link.click();
-link.remove();
+}, "image/jpeg", 0.93);
 }
 };
 const srcEl = opts.state.sourceType === "photo" ? this.photoEl : this.videoEl;
@@ -2063,7 +2130,7 @@ const sc = opts.scenario || {};
 const totalScore = typeof sc.score === "number" ? sc.score : 8.6;
 const safeSub = (val, fb) => {
 const n = Number(val);
-return isFinite(n) && n > 0 ? Math.min(10, Math.max(1, n)) : Math.min(9.9, Math.max(5.5, +fb.toFixed(1)));
+return isFinite(n) && n >= 0 ? Math.min(10, Math.max(0, n)) : Math.min(10, Math.max(0, +fb.toFixed(1)));
 };
 const rawSub = sc.scores && typeof sc.scores === "object" ? sc.scores : {};
 const sub = {
@@ -2239,6 +2306,7 @@ y: Math.min(0.96, Math.max(0.04, (py - r.y) / r.h))
 };
 }
 hitTestNode(clientX, clientY) {
+return -1;
 const rect = this.stageEl.getBoundingClientRect();
 const px = clientX - rect.left;
 const py = clientY - rect.top;
@@ -2263,54 +2331,22 @@ this.render();
 render() {
 const ctx = this.ctx;
 ctx.clearRect(0, 0, this.width, this.height);
-const r = this.computeCropRect();
-const alpha = this.state.overlayOpacity;
+// Trong chế độ Review ảnh: tuyệt đối không vẽ viền xám hay khung đè lên ảnh
+if (this.state.sourceType === "photo") return;
+// Lúc chụp Live: chỉ vẽ lưới 3x3 mảnh tràn toàn khung ngắm giống Camera gốc iPhone (không viền xám, không chấm tròn che mặt)
 if (this.state.showGrid) {
+const alpha = Math.max(0.18, Math.min(0.55, this.state.overlayOpacity * 0.45));
 ctx.save();
-ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
-ctx.beginPath();
-ctx.rect(0, 0, this.width, this.height);
-ctx.rect(r.x, r.y, r.w, r.h);
-ctx.fill("evenodd");
-const showCropBox = Boolean(this.customCrop && !this.state.zoomedToSpot);
-ctx.strokeStyle = showCropBox ? "rgba(255, 255, 255, " + Math.min(1, alpha + 0.15) + ")" : "rgba(255, 255, 255, " + (alpha * 0.85) + ")";
-ctx.lineWidth = showCropBox ? 2 : 1.1;
-ctx.strokeRect(r.x, r.y, r.w, r.h);
-if (showCropBox) {
-const b = 16;
-ctx.strokeStyle = "#ffffff";
-ctx.lineWidth = 3;
-ctx.beginPath();
-ctx.moveTo(r.x, r.y + b); ctx.lineTo(r.x, r.y); ctx.lineTo(r.x + b, r.y);
-ctx.moveTo(r.x + r.w - b, r.y); ctx.lineTo(r.x + r.w, r.y); ctx.lineTo(r.x + r.w, r.y + b);
-ctx.moveTo(r.x, r.y + r.h - b); ctx.lineTo(r.x, r.y + r.h); ctx.lineTo(r.x + b, r.y + r.h);
-ctx.moveTo(r.x + r.w - b, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h - b);
-ctx.stroke();
-ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-ctx.font = "700 10px -apple-system, sans-serif";
-const badgeTxt = "VÙNG ĐẸP NHẤT · " + this.state.zoom;
-ctx.font = "700 10px -apple-system, sans-serif";
-const tw = ctx.measureText(badgeTxt).width;
-const bx = r.y >= 96 ? (r.x + 8) : Math.max(r.x + 8, r.x + r.w - tw - 16);
-const by = r.y >= 96 ? (r.y - 7) : (r.y + 18);
-ctx.fillStyle = "rgba(10, 11, 15, 0.72)";
-ctx.fillRect(bx - 5, by - 11, tw + 10, 15);
-ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-ctx.fillText(badgeTxt, bx, by);
-}
-ctx.strokeStyle = "rgba(255, 255, 255, " + (alpha * 0.28) + ")";
-ctx.lineWidth = 0.8;
+ctx.strokeStyle = "rgba(255, 255, 255, " + alpha.toFixed(2) + ")";
+ctx.lineWidth = 0.85;
 for (let i = 1; i <= 2; i++) {
+const vx = Math.round((this.width * i) / 3) + 0.5;
+const hy = Math.round((this.height * i) / 3) + 0.5;
 ctx.beginPath();
-ctx.moveTo(r.x + (r.w * i) / 3, r.y);
-ctx.lineTo(r.x + (r.w * i) / 3, r.y + r.h);
-ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(r.x, r.y + (r.h * i) / 3);
-ctx.lineTo(r.x + r.w, r.y + (r.h * i) / 3);
+ctx.moveTo(vx, 0); ctx.lineTo(vx, this.height);
+ctx.moveTo(0, hy); ctx.lineTo(this.width, hy);
 ctx.stroke();
 }
-this.drawPattern(ctx, r, alpha);
 ctx.restore();
 }
 if (this.state.gyroEnabled) {
@@ -2581,7 +2617,7 @@ state.sourceType = "photo";
 els.btnToggleCam.classList.add("hidden");
 els.shutterRow.classList.add("hidden");
 els.postActionBar.classList.remove("hidden");
-els.btnZoomSpot.classList.toggle("hidden", !(state.activeScenario && state.activeScenario.cropBox));
+/* hidden shim managed via Export Sheet */
 }
 if (msg) showToast(msg);
 });
@@ -2989,18 +3025,20 @@ state.zoomedToSpot = false;
 els.btnRatio.textContent = state.aspectRatio;
 syncLensButtons();
 comp.setComposition(sc.composition, sc.cropBox || null);
-els.btnZoomSpot.classList.toggle("hidden", !(sc.cropBox && state.sourceType === "photo"));
+/* hidden shim managed via Export Sheet */
 applySpotZoom();
 if (typeof sc.score === "number") {
 els.scoreBadge.textContent = sc.score.toFixed(1);
-els.scoreBadge.classList.remove("hidden", "high", "low");
-if (sc.score >= 8.5) els.scoreBadge.classList.add("high");
-else if (sc.score < 7.0) els.scoreBadge.classList.add("low");
+els.scoreBadge.classList.remove("hidden", "high", "mid", "low", "perfect");
+if (sc.score >= 9.95) els.scoreBadge.classList.add("perfect");
+else if (sc.score >= 7.0) els.scoreBadge.classList.add("high");
+else if (sc.score < 4.0) els.scoreBadge.classList.add("low");
+else if (sc.score < 5.5) els.scoreBadge.classList.add("mid");
 els.tipIndicator.classList.add("hidden");
 els.tipTitle.textContent = sc.verdict || sc.name;
 const safeSub = (val, fb) => {
 const n = Number(val);
-return isFinite(n) && n > 0 ? Math.min(10, Math.max(1, n)) : Math.min(9.9, Math.max(5.0, +fb.toFixed(1)));
+return isFinite(n) && n >= 0 ? Math.min(10, Math.max(0, n)) : Math.min(10, Math.max(0, +fb.toFixed(1)));
 };
 const rawSub = sc.scores && typeof sc.scores === "object" ? sc.scores : {};
 const sub = {
@@ -3082,7 +3120,7 @@ const AI_SYSTEM_PROMPT = [
 '    "light": "Điểm chạm khóa nét + kéo EV khớp số ev + bật/tắt Flash <= 68 ký tự"',
 "  }",
 "}",
-"Quy tắc: cropBox (x,y góc trên-trái, w,h rộng-cao 0.28..0.90) phải khoanh đúng vùng đẹp nhất. Nếu cropBox nhỏ (w<0.65) ưu tiên zoom 2x hoặc 3x; tuyệt đối KHÔNG viết Camera chính hay 1x trong tips.cam nếu zoom là 2x/3x/0.5x. Mục tips.pose phải dễ bắt chước ngay lập tức (nói rõ nghiêng đầu bên nào, đặt tay/chân ở đâu)."
+"Quy tắc CHẤM ĐIỂM 0.0-10.0 GẮT & CÔNG TÂM (KHÔNG NỊNH): 0.0-1.9 hỏng toàn tập (0.0 nếu đen kịt/che ống kính/nhòe mất chủ thể); 2.0-3.9 dìm hàng nặng (góc hất dưới cằm, cắt đầu, nền rối/trần nhà lộn xộn); 4.0-5.4 dưới trung bình, ánh sáng bệt; 5.5-6.9 chụp chơi bình thường; 7.0-8.4 khá đẹp; 8.5-9.9 chuẩn điện ảnh; 10.0 tuyệt đối hoàn hảo mọi mặt (hiếm nhưng được chấm tròn 10.0). Điểm score phải khớp trung bình 3 mục comp/light/vibe (+-0.3); nếu chê dìm hàng hoặc ảnh lộn xộn thì score BẮT BUỘC dưới 5.0. cropBox (0.28..0.90) khoanh vùng đẹp nhất; tips.pose nói rõ nghiêng đầu bên nào, đặt tay/chân ở đâu."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -3179,8 +3217,8 @@ const hasExactEv = src.includes(evText) || (evNum === 0 && src.includes("0.0")) 
 if (hasExactEv) return src;
 return src + " (EV " + evText + ")";
 }
-const rawScore = typeof raw.score === "number" && isFinite(raw.score) ? Math.min(10, Math.max(1, Math.round(raw.score * 10) / 10)) : 8.4;
-const clampSub = (v, fb) => (typeof v === "number" && isFinite(v) ? Math.min(10, Math.max(1, Math.round(v * 10) / 10)) : Math.min(10, Math.max(1, Math.round(fb * 10) / 10)));
+const rawScore = typeof raw.score === "number" && isFinite(raw.score) ? Math.min(10, Math.max(0, Math.round(raw.score * 10) / 10)) : 8.4;
+const clampSub = (v, fb) => (typeof v === "number" && isFinite(v) ? Math.min(10, Math.max(0, Math.round(v * 10) / 10)) : Math.min(10, Math.max(0, Math.round(fb * 10) / 10)));
 const rs = raw.scores && typeof raw.scores === "object" ? raw.scores : {};
 const subScores = {
 comp: clampSub(rs.comp, rawScore + 0.1),
@@ -3447,8 +3485,6 @@ const elPoseEye = document.getElementById("btn-pose-eye");
 const elHoldPill = document.getElementById("hold-compare-pill");
 const elLiveCtrls = document.getElementById("v11-live-controls");
 const elFocal = document.getElementById("v11-focal-readout");
-const elTabCinema = document.getElementById("tab-cinema");
-const elTabPose = document.getElementById("tab-pose");
 const elCinemaStrip = document.getElementById("cinema-strip");
 const elPoseStrip = document.getElementById("pose-strip");
 const elNativeCam = document.getElementById("input-native-cam");
@@ -3553,10 +3589,10 @@ if (elSkinGlow) elSkinGlow.classList.toggle("active", v11.skinGlow);
 if (elLiveCtrls) {
 const isPhoto = state.sourceType === "photo";
 elLiveCtrls.classList.toggle("hidden", isPhoto);
-if (!isPhoto) {
-if (elCinemaStrip) elCinemaStrip.classList.toggle("hidden", elTabPose.classList.contains("active"));
-if (elPoseStrip) elPoseStrip.classList.toggle("hidden", !elTabPose.classList.contains("active"));
-}
+const lblC = document.getElementById("locket-cinema-lbl");
+if (lblC) lblC.textContent = (CINEMA_LOOKS[v11.cinema] ? CINEMA_LOOKS[v11.cinema].label : "Màu");
+const lblP = document.getElementById("locket-pose-lbl");
+if (lblP) lblP.textContent = v11.pose === "off" ? "Dáng mẫu" : "Dáng: Bật";
 }
 if (elHoldPill) elHoldPill.classList.toggle("hidden", state.sourceType !== "photo");
 renderPoseOverlay();
@@ -3786,42 +3822,91 @@ ctx.fillText("Shot on LENS SHOT", outW / 2, pad + photoH + 108);
 ctx.fillStyle = "#71717a";
 ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
 ctx.fillText(metaLine, outW / 2, pad + photoH + 158);
-c.toBlob(async (blob) => {
+c.toBlob((blob) => {
 c.width = 0; c.height = 0;
 if (!blob) { showToast("Không xuất được khung trắng"); return; }
-const fname = "lens-shot-gallery-" + Date.now() + ".jpg";
+window.__v11SaveToPhotos(blob, "lens-shot-gallery-" + Date.now() + ".jpg");
+}, "image/jpeg", 0.94);
+}
+// iOS-First Save to Photos helper (Share Sheet -> fallback Long-Press Save Modal, zero forced file download)
+const elSaveModal = document.getElementById("save-modal");
+const elSaveModalImg = document.getElementById("save-modal-img");
+const elSaveModalShare = document.getElementById("btn-save-modal-share");
+const elSaveModalClose = document.getElementById("btn-save-modal-close");
+let lastSaveBlob = null;
+let lastSaveName = "lens-shot.jpg";
+let lastSaveUrl = "";
+const closeSaveModal = () => {
+if (elSaveModal) elSaveModal.classList.add("hidden");
+if (lastSaveUrl) { URL.revokeObjectURL(lastSaveUrl); lastSaveUrl = ""; }
+lastSaveBlob = null;
+};
+if (elSaveModalClose) elSaveModalClose.addEventListener("click", closeSaveModal);
+if (elSaveModalShare) {
+elSaveModalShare.addEventListener("click", async () => {
+if (!lastSaveBlob) return;
 try {
-const fileObj = new File([blob], fname, { type: "image/jpeg" });
-if (navigator.share && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-await navigator.share({ files: [fileObj], title: "Lens Shot Gallery" });
-showToast("Đã mở lưu vào Thư viện ảnh!");
+const f = new File([lastSaveBlob], lastSaveName, { type: "image/jpeg" });
+if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+await navigator.share({ files: [f], title: "Lens Shot" });
+closeSaveModal();
 return;
 }
 } catch (e) {}
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = fname;
-document.body.appendChild(a);
-a.click();
-document.body.removeChild(a);
-setTimeout(() => URL.revokeObjectURL(url), 4000);
-showToast("Đã lưu Khung trắng Gallery!");
-}, "image/jpeg", 0.94);
-}
-// Wire Tab Switcher (Cinema / Pose)
-if (elTabCinema && elTabPose) {
-elTabCinema.addEventListener("click", () => {
-elTabCinema.classList.add("active");
-elTabPose.classList.remove("active");
-applyV11Visuals();
-});
-elTabPose.addEventListener("click", () => {
-elTabPose.classList.add("active");
-elTabCinema.classList.remove("active");
-applyV11Visuals();
+showToast("Chạm giữ trực tiếp vào ảnh để Lưu vào Ảnh");
 });
 }
+window.__v11SaveToPhotos = async function(blob, filename) {
+const fname = filename || ("lens-shot-" + Date.now() + ".jpg");
+try {
+const f = new File([blob], fname, { type: "image/jpeg" });
+if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+await navigator.share({ files: [f], title: "Lens Shot" });
+showToast("Đã mở bảng Lưu vào Ảnh!");
+return;
+}
+} catch (err) {
+if (err && err.name === "AbortError") return;
+}
+// Fallback: Long-press Save Modal (NO unwanted file download into Files app)
+if (elSaveModal && elSaveModalImg) {
+if (lastSaveUrl) URL.revokeObjectURL(lastSaveUrl);
+lastSaveBlob = blob;
+lastSaveName = fname;
+lastSaveUrl = URL.createObjectURL(blob);
+elSaveModalImg.src = lastSaveUrl;
+elSaveModal.classList.remove("hidden");
+showToast("Chạm giữ vào ảnh để Lưu vào Ảnh iPhone");
+}
+};
+// Wire Locket-style Expandable Corner Drawers (Màu & Dáng)
+const elCornerRow = document.getElementById("locket-corner-row");
+const elCinemaDrawer = document.getElementById("cinema-drawer");
+const elPoseDrawer = document.getElementById("pose-drawer");
+const elBtnOpenCinema = document.getElementById("btn-open-cinema-drawer");
+const elBtnOpenPose = document.getElementById("btn-open-pose-drawer");
+const elCinemaLbl = document.getElementById("locket-cinema-lbl");
+const elPoseLbl = document.getElementById("locket-pose-lbl");
+const closeAllDrawers = () => {
+if (elCinemaDrawer) elCinemaDrawer.classList.add("hidden");
+if (elPoseDrawer) elPoseDrawer.classList.add("hidden");
+if (elCornerRow) elCornerRow.classList.remove("hidden");
+};
+if (elBtnOpenCinema) {
+elBtnOpenCinema.addEventListener("click", () => {
+if (elCornerRow) elCornerRow.classList.add("hidden");
+if (elPoseDrawer) elPoseDrawer.classList.add("hidden");
+if (elCinemaDrawer) elCinemaDrawer.classList.remove("hidden");
+});
+}
+if (elBtnOpenPose) {
+elBtnOpenPose.addEventListener("click", () => {
+if (elCornerRow) elCornerRow.classList.add("hidden");
+if (elCinemaDrawer) elCinemaDrawer.classList.add("hidden");
+if (elPoseDrawer) elPoseDrawer.classList.remove("hidden");
+});
+}
+document.querySelectorAll("[data-close-drawer]").forEach((b) => b.addEventListener("click", closeAllDrawers));
 // Wire Cinema Filter Chips (synced between Live strip and Review Color Sheet)
 const elSheetCinemaStrip = document.getElementById("sheet-cinema-strip");
 const selectCinemaLook = (key) => {
@@ -3970,7 +4055,7 @@ window.addEventListener("pointercancel", endHoldCompare);
 // Wire Export Sheet (Khung trắng / Story 9:16 / Phóng góc đẹp / Quét lại AI)
 const closeExport = () => { if (elExportSheet) elExportSheet.classList.add("hidden"); };
 if (elFrameExport && elExportSheet) {
-elFrameExport.addEventListener("click", () => elExportSheet.classList.remove("hidden"));
+elFrameExport.addEventListener("click", () => { const bz = document.querySelector("#btn-exp-zoom b"); if (bz) bz.textContent = state.zoomedToSpot ? "Xem lại toàn cảnh" : "Phóng góc đẹp"; elExportSheet.classList.remove("hidden"); });
 elExportSheet.addEventListener("click", (e) => {
 if (e.target.closest("[data-close-export]")) closeExport();
 });
@@ -3986,7 +4071,7 @@ if (btnExpRescan) btnExpRescan.addEventListener("click", () => { closeExport(); 
 // Hook into existing applyVisualState & applyScenario safely via MutationObserver / wrapper
 const origApplyVisual = window.applyVisualState;
 document.querySelectorAll(".lens-btn").forEach((b) => b.addEventListener("click", () => setTimeout(applyV11Visuals, 10)));
-if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => setTimeout(applyV11Visuals, 30));
+if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
 // Observe tip-title changes (fires whenever AI updates HUD) to sync iPhone Recipe chips & visuals
 const tipTitleEl = document.getElementById("tip-title");
 if (tipTitleEl && typeof MutationObserver !== "undefined") {
