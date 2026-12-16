@@ -1538,7 +1538,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v11.4.1 Pro Tone</p>
+<p class="gate-author">by Văn Trường · v11.4.2 Pro Tone</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
@@ -1768,6 +1768,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <button class="v11-chip" data-neut="anti_yellow" type="button">Khử vàng</button>
 <button class="v11-chip" data-neut="anti_red" type="button">Khử đỏ</button>
 <button class="v11-chip" data-neut="anti_green" type="button">Khử tái</button>
+<button class="v11-chip" data-neut="anti_gray" type="button">Khử xám</button>
 <button class="v11-chip" data-neut="studio_pop" type="button">Sáng mẫu</button>
 </div>
 <input id="neut-slider" class="ref-slider" type="range" min="0" max="60" value="22" />
@@ -1855,7 +1856,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "11.4.1-pro-tone",
+version: "11.4.2-pro-tone",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -2983,6 +2984,7 @@ els.evTrack.addEventListener("pointerdown", (e) => {
 const now = Date.now();
 if (!evMoved && now - evLastTap < 280) {
 state.ev = 0;
+if (window.__v11State) { window.__v11State.proposeDraft = null; window.__v11State.aiProposeOn = false; }
 applyVisualState();
 evLastTap = 0;
 return;
@@ -3008,7 +3010,7 @@ function stopEvDrag() {
 evDragging = false;
 els.evTrack.classList.remove("dragging");
 }
-els.evTrack.addEventListener("pointerup", stopEvDrag);
+els.evTrack.addEventListener("pointerup", () => { stopEvDrag(); if (window.__v11State && window.__v11State.aiProposeOn && typeof window.__saveV11ProposeDraft === "function") window.__saveV11ProposeDraft(); });
 els.evTrack.addEventListener("pointercancel", stopEvDrag);
 function syncLensButtons() {
 document.querySelectorAll(".lens-btn").forEach((b) => {
@@ -3702,6 +3704,7 @@ activePoseIdx: 0,
 lastScenarioId: "",
 aiProposeOn: false,
 groupMode: false,
+proposeDraft: null,
 savedUserCinema: "orig",
 neut: "off",
 neutStrength: 0.22,
@@ -3744,6 +3747,10 @@ if (v11.adjCon !== 0) parts.push("contrast(" + (1 + v11.adjCon / 100).toFixed(2)
 if (v11.adjSat !== 0) parts.push("saturate(" + (1 + v11.adjSat / 100).toFixed(2) + ")");
 if (v11.adjWarm > 0) parts.push("sepia(" + (v11.adjWarm / 130).toFixed(2) + ")");
 if (v11.adjWarm < 0) parts.push("hue-rotate(" + Math.round(v11.adjWarm * 0.45) + "deg)");
+if (v11.neut === "anti_gray" && v11.neutStrength > 0.01) {
+parts.push("contrast(" + (1 + v11.neutStrength * 0.34).toFixed(2) + ")");
+parts.push("saturate(" + (1 + v11.neutStrength * 0.22).toFixed(2) + ")");
+}
 return parts.join(" ");
 }
 window.__v11FilterCss = computeV11FilterCss;
@@ -3784,8 +3791,9 @@ const warmB = 1 - (v11.adjWarm > 0 ? v11.adjWarm * 0.004 : v11.adjWarm * 0.004);
 const rMul = look.r * evMul * briMul * warmR * (v11.skinGlow ? 1.035 : 1);
 const gMul = look.g * evMul * briMul * (v11.skinGlow ? 1.028 : 1);
 const bMul = look.b * evMul * briMul * warmB * (v11.skinGlow ? 1.015 : 1);
-const con = look.con * (1 + v11.adjCon / 100) * (v11.skinGlow ? 0.97 : 1);
-const sat = look.sat * (1 + v11.adjSat / 100) * (v11.skinGlow ? 1.03 : 1);
+const graySt = (v11.neut === "anti_gray" && v11.neutStrength > 0.01) ? v11.neutStrength : 0;
+const con = look.con * (1 + v11.adjCon / 100) * (v11.skinGlow ? 0.97 : 1) * (1 + graySt * 0.34);
+const sat = look.sat * (1 + v11.adjSat / 100) * (v11.skinGlow ? 1.03 : 1) * (1 + graySt * 0.22);
 const refW = useRef ? v11.refIntensity * 0.65 : 0;
 const rf = v11.refStats;
 for (let i = 0; i < len; i += 4) {
@@ -3834,6 +3842,10 @@ ctx.fillRect(x, y, w, h);
 ctx.globalCompositeOperation = "soft-light";
 ctx.fillStyle = "rgba(244, 114, 182, " + st.toFixed(2) + ")";
 ctx.fillRect(x, y, w, h);
+} else if (v11.neut === "anti_gray") {
+ctx.globalCompositeOperation = "soft-light";
+ctx.fillStyle = "rgba(14, 165, 233, " + Math.min(0.45, st * 0.85).toFixed(2) + ")";
+ctx.fillRect(x, y, w, h);
 } else if (v11.neut === "studio_pop") {
 // Y hệt video Xingtu: Đen Soft Light dìm nền + Trắng Overlay đánh sáng chủ thể
 ctx.globalCompositeOperation = "soft-light";
@@ -3850,6 +3862,9 @@ ctx.restore();
 }
 };
 function applyV11Visuals() {
+if (v11.aiProposeOn && !v11.holdingCompare && typeof saveCurrentAsProposeDraft === "function") {
+saveCurrentAsProposeDraft();
+}
 if (!v11.holdingCompare && els.mediaLayer) {
 els.mediaLayer.style.filter = computeV11FilterCss();
 }
@@ -3951,6 +3966,8 @@ bLayer.style.background = "rgba(96, 145, 255, " + st.toFixed(2) + ")";
 bLayer.style.background = "rgba(64, 214, 156, " + st.toFixed(2) + ")";
 } else if (v11.neut === "anti_green") {
 bLayer.style.background = "rgba(244, 114, 182, " + st.toFixed(2) + ")";
+} else if (v11.neut === "anti_gray") {
+bLayer.style.background = "rgba(14, 165, 233, " + Math.min(0.45, st * 0.85).toFixed(2) + ")";
 } else if (v11.neut === "studio_pop") {
 bLayer.style.background = "rgba(0, 0, 0, " + Math.min(0.55, st * 1.15).toFixed(2) + ")";
 sLayer.classList.remove("hidden");
@@ -4421,12 +4438,51 @@ document.querySelectorAll("[data-cinema]").forEach((b) => {
 b.classList.toggle("active", b.getAttribute("data-cinema") === v11.cinema);
 });
 };
+const syncAllColorControlsUI = () => {
+syncCinemaChipsUI();
+const ns = document.getElementById("neutralize-strip");
+if (ns) ns.querySelectorAll("[data-neut]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-neut") === v11.neut));
+const nsl = document.getElementById("neut-slider");
+const npct = document.getElementById("neut-pct-lbl");
+const pctVal = Math.round((v11.neutStrength || 0) * 100);
+if (nsl) nsl.value = String(pctVal);
+if (npct) npct.textContent = pctVal + "%";
+const mMap = [["sl-con", "val-sl-con", v11.adjCon], ["sl-warm", "val-sl-warm", v11.adjWarm], ["sl-sat", "val-sl-sat", v11.adjSat], ["sl-bri", "val-sl-bri", v11.adjBri]];
+mMap.forEach((it) => {
+const s = document.getElementById(it[0]);
+const lb = document.getElementById(it[1]);
+if (s) s.value = String(it[2] || 0);
+if (lb) lb.textContent = (it[2] > 0 ? "+" : "") + (it[2] || 0);
+});
+if (elSkinGlow) elSkinGlow.classList.toggle("active", !!v11.skinGlow);
+};
+window.__saveV11ProposeDraft = saveCurrentAsProposeDraft;
+function saveCurrentAsProposeDraft() {
+v11.proposeDraft = {
+ev: state.ev,
+cinema: v11.cinema,
+neut: v11.neut,
+neutStrength: v11.neutStrength,
+skinGlow: v11.skinGlow,
+adjCon: v11.adjCon,
+adjWarm: v11.adjWarm,
+adjSat: v11.adjSat,
+adjBri: v11.adjBri
+};
+}
 const resetToOriginalView = () => {
+if (v11.aiProposeOn) saveCurrentAsProposeDraft();
 v11.aiProposeOn = false;
 state.zoomedToSpot = false;
 state.ev = 0;
-v11.cinema = v11.savedUserCinema || "orig";
-syncCinemaChipsUI();
+v11.cinema = "orig";
+v11.neut = "off";
+v11.skinGlow = false;
+v11.adjCon = 0;
+v11.adjWarm = 0;
+v11.adjSat = 0;
+v11.adjBri = 0;
+syncAllColorControlsUI();
 applySpotZoom();
 applyVisualState();
 };
@@ -4437,26 +4493,44 @@ e.stopPropagation();
 if (v11.aiProposeOn) {
 resetToOriginalView();
 applyV11Visuals();
-showToast("Đã về ảnh gốc");
+showToast("Đã về ảnh gốc nguyên bản");
 } else {
 v11.reviewPoseOpen = false;
-v11.savedUserCinema = v11.cinema;
 v11.aiProposeOn = true;
 const sc = state.activeScenario;
 if (sc && sc.cropBox) {
 state.zoomedToSpot = true;
 applySpotZoom();
 }
+if (v11.proposeDraft) {
+const pd = v11.proposeDraft;
+state.ev = pd.ev;
+v11.cinema = pd.cinema;
+v11.neut = pd.neut;
+v11.neutStrength = pd.neutStrength;
+v11.skinGlow = pd.skinGlow;
+v11.adjCon = pd.adjCon;
+v11.adjWarm = pd.adjWarm;
+v11.adjSat = pd.adjSat;
+v11.adjBri = pd.adjBri;
+} else {
 if (sc && typeof sc.ev === "number" && isFinite(sc.ev)) {
 state.ev = Math.max(-1.2, Math.min(1.2, sc.ev));
 }
 if (v11.cinema === "orig") {
 v11.cinema = (sc && sc.mood === "moody_night") ? "night_amber" : ((sc && sc.mood === "golden_sunset") ? "golden_hour" : "ccd_clean");
-syncCinemaChipsUI();
 }
+const scText = ((sc && sc.verdict ? sc.verdict : "") + " " + (sc && sc.name ? sc.name : "")).toLowerCase();
+if (v11.neut === "off" && /(nước|biển|hồ|sông|suối|thác|mưa|bầu trời|mù|xám)/.test(scText)) {
+v11.neut = "anti_gray";
+v11.neutStrength = 0.25;
+}
+saveCurrentAsProposeDraft();
+}
+syncAllColorControlsUI();
 applyVisualState();
 applyV11Visuals();
-showToast("Đã bật Đề xuất đẹp (Góc + Sáng + Màu)");
+showToast("Đã bật Đề xuất đẹp (Ảnh gốc luôn giữ nguyên)");
 }
 });
 }
@@ -4510,7 +4584,7 @@ runAiSceneScan();
 }
 });
 }
-if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { v11.reviewPoseOpen = false; v11.aiProposeOn = false; state.ev = 0; closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
+if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { v11.reviewPoseOpen = false; v11.aiProposeOn = false; v11.proposeDraft = null; state.ev = 0; closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
 // Observe tip-title changes (fires whenever AI updates HUD) to sync iPhone Recipe chips & visuals
 const tipTitleEl = document.getElementById("tip-title");
 if (tipTitleEl && typeof MutationObserver !== "undefined") {
@@ -4545,7 +4619,13 @@ elNeutStrip.addEventListener("click", (e) => {
 const b = e.target.closest("[data-neut]");
 if (!b) return;
 v11.neut = b.getAttribute("data-neut") || "off";
+if (v11.neut !== "off" && (!v11.neutStrength || v11.neutStrength < 0.02)) {
+v11.neutStrength = 0.25;
+if (elNeutSlider) elNeutSlider.value = "25";
+if (elNeutPct) elNeutPct.textContent = "25%";
+}
 elNeutStrip.querySelectorAll("[data-neut]").forEach((x) => x.classList.toggle("active", x === b));
+if (v11.aiProposeOn) saveCurrentAsProposeDraft();
 applyV11Visuals();
 });
 }
