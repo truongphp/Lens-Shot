@@ -1525,6 +1525,38 @@ color: #d4d4d8; font-weight: 600;
 #btn-group-mode.active {
 background: #ffffff; color: #000000; border-color: #ffffff;
 }
+.live-pose-hint {
+max-width: calc(100% - 16px);
+padding: 5px 11px;
+border-radius: 12px;
+background: rgba(10, 10, 14, 0.72);
+border: 1px solid rgba(255, 255, 255, 0.20);
+color: #f4f4f5;
+font-size: 11px;
+line-height: 1.32;
+text-align: center;
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+pointer-events: none;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+.live-pose-hint b { color: #ffffff; font-weight: 700; }
+.pose-drawer-2row {
+flex-direction: column !important;
+align-items: stretch !important;
+gap: 6px !important;
+padding: 7px 8px 7px 38px !important;
+min-height: 68px;
+}
+.pose-drawer-2row .locket-close-btn {
+position: absolute;
+left: 7px;
+top: 50%;
+transform: translateY(-50%);
+}
 .tonelab-link-btn {
 box-sizing: border-box;
 display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1538,7 +1570,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v11.4.2 Pro Tone</p>
+<p class="gate-author">by Văn Trường · v11.5 Pose Library</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
@@ -1652,6 +1684,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <div class="tip-line"><span class="tip-badge">Sáng</span><span id="tip-light">Gợi ý khóa nét + chỉnh EV chuẩn cho Camera gốc iPhone</span></div>
 </div>
 </div>
+<div id="live-pose-hint" class="live-pose-hint hidden"></div>
 <div id="v11-live-controls" class="v11-live-controls">
 <div id="locket-corner-row" class="locket-single-row">
 <button id="btn-open-cinema-drawer" class="locket-icon-btn" type="button" title="Màu Cinema">
@@ -1680,16 +1713,10 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <label class="v11-chip dashed" for="input-color-ref">+ Khớp màu</label>
 </div>
 </div>
-<div id="pose-drawer" class="locket-drawer hidden">
+<div id="pose-drawer" class="locket-drawer pose-drawer-2row hidden">
 <button class="locket-close-btn" data-close-drawer="true" type="button" aria-label="Đóng">✕</button>
-<div id="pose-strip" class="v11-strip">
-<button class="v11-chip active" data-pose="off" type="button">Tắt</button>
-<button class="v11-chip" data-pose="cafe_sit" type="button">Cafe Ngồi</button>
-<button class="v11-chip" data-pose="stand_full" type="button">Đứng Dáng</button>
-<button class="v11-chip" data-pose="portrait_close" type="button">Chân dung</button>
-<button class="v11-chip" data-pose="half_body" type="button">Nửa người</button>
-<label class="v11-chip dashed" for="input-pose-ref">+ Tách nét</label>
-</div>
+<div id="pose-cat-strip" class="v11-strip"></div>
+<div id="pose-strip" class="v11-strip"></div>
 </div>
 </div>
 </div>
@@ -1856,7 +1883,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "11.4.2-pro-tone",
+version: "11.5.0-pose-library",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -3690,6 +3717,111 @@ night_amber: { label: "Night Amber", css: "contrast(1.14) saturate(1.10) sepia(0
 golden_hour: { label: "Golden", css: "contrast(1.05) saturate(1.14) sepia(0.16) brightness(1.02)", r: 1.07, g: 1.02, b: 0.92, sat: 1.14, con: 1.05 }
 };
 const FOCAL_MAP = { "0.5x": "13MM", "1x": "26MM", "2x": "52MM", "3x": "65MM" };
+const POSE_LIBRARY = [
+{
+id: "cafe", label: "Cà phê", items: [
+{ id: "cf_chin", name: "Chống cằm", shape: "sit_cafe", tip: "Ngồi nghiêng 30° cạnh cửa sáng, 1 tay chống cằm nhẹ, mắt nhìn ra ngoài" },
+{ id: "cf_cup", name: "Cầm ly che má", shape: "sit_cafe", tip: "Nâng ly gần môi hoặc che nhẹ một bên má, mắt nhìn lệch khỏi ống kính" },
+{ id: "cf_read", name: "Đọc sách / lướt", shape: "sit_cafe", tip: "Cúi nhẹ nhìn sổ tay hoặc điện thoại trên bàn gỗ, chụp chếch 45° bên hông" },
+{ id: "cf_chair", name: "Tựa ghế vắt chân", shape: "sit_cafe", tip: "Ngả nhẹ lưng ghế, vắt chéo chân hoặc đặt 1 tay thả tự nhiên lên bàn" },
+{ id: "cf_hand", name: "Cận tay cầm ly", shape: "food_45", tip: "Giấu mặt, chỉ chụp bàn tay cầm ly cafe đặt cạnh sách hoặc hoa trên bàn" },
+{ id: "cf_glass", name: "Phản chiếu kính", shape: "portrait_34", tip: "Ngồi sát cửa kính quán để lấy bóng phản chiếu mờ ảo đầy chiều sâu" }
+]
+},
+{
+id: "checkin", label: "Check-in", items: [
+{ id: "ck_rail", name: "Tựa lan can", shape: "stand_hack", tip: "Eo tựa nhẹ lan can, 1 chân thẳng 1 chân cong, ánh mắt nhìn xa xăm" },
+{ id: "ck_walk", name: "Bước đi ngoảnh lại", shape: "walk_turn", tip: "Bước tự nhiên hướng vào cảnh, quay đầu nhẹ 30° ngoảnh lại cười" },
+{ id: "ck_leg", name: "Chân trước sau", shape: "stand_hack", tip: "Đứng nghiêng 30°, 1 chân bước lên trước hướng về cam để kéo dài chân" },
+{ id: "ck_stair", name: "Cầu thang tầng", shape: "walk_turn", tip: "1 chân bậc trên 1 chân bậc dưới, đặt cam thấp hất nhẹ từ dưới lên" },
+{ id: "ck_door", name: "Trước cửa quán", shape: "stand_hack", tip: "Đứng lệch giao điểm 1/3 khung, 1 tay giữ túi hoặc chỉnh kính nhẹ" },
+{ id: "ck_step", name: "Ngồi bậc thềm", shape: "sit_cafe", tip: "Ngồi lệch 1 bên bậc, 1 chân duỗi thấp 1 chân co tạo đường chéo" }
+]
+},
+{
+id: "beach", label: "Biển", items: [
+{ id: "bc_dress", name: "Xoay váy mép sóng", shape: "walk_turn", tip: "Bước chậm sát mép nước, tay giữ nhẹ vạt váy hoặc cầm mũ cói" },
+{ id: "bc_sun", name: "Giơ tay che nắng", shape: "stand_hack", tip: "Đứng nghiêng đón nắng chiều, 1 tay giơ hờ ngang trán hoặc cầm mũ" },
+{ id: "bc_sand", name: "Ngồi cát nhìn biển", shape: "sit_cafe", tip: "Ngồi nghiêng hướng mặt ra biển, hai tay chống nhẹ ra sau cát" },
+{ id: "bc_back", name: "Sau lưng gió tóc", shape: "walk_turn", tip: "Chụp từ sau lưng lúc bình minh/hoàng hôn để gió thổi nhẹ mái tóc" },
+{ id: "bc_follow", name: "Follow me", shape: "walk_turn", tip: "Đưa 1 tay nắm tay người chụp bước tới trước, quay đầu ngoảnh nhẹ" },
+{ id: "bc_sil", name: "Ngược sáng bóng", shape: "stand_hack", tip: "Hạ EV sâu lấy viền sáng tóc và dáng người hoặc bóng đổ trên cát" }
+]
+},
+{
+id: "food", label: "Đồ ăn", items: [
+{ id: "fd_flat", name: "Flatlay 90°", shape: "food_flatlay", tip: "Chụp vuông góc 90° từ trên xuống, xếp 3-6 món chừa khoảng trắng thở" },
+{ id: "fd_45", name: "Góc 45° bàn ăn", shape: "food_45", tip: "Đặt món chính tại giao điểm 1/3 dưới, ly nước làm nền mờ phía sau" },
+{ id: "fd_tri", name: "Tam giác 3 món", shape: "food_tri", tip: "Sắp 3 đĩa/ly thành hình tam giác dẫn mắt quanh bàn, tránh xếp thẳng hàng" },
+{ id: "fd_low", name: "Ngang 0° món cao", shape: "food_low", tip: "Đặt máy thấp sát mặt bàn cho bánh nhiều tầng, burger, ly nước cao" },
+{ id: "fd_steam", name: "Bốc khói / rót sốt", shape: "food_45", tip: "Chụp ngược sáng nhẹ trên nền bàn tối để nổi hơi khói và độ bóng" }
+]
+},
+{
+id: "street", label: "Phố đêm", items: [
+{ id: "st_wall", name: "Tựa tường đút túi", shape: "stand_hack", tip: "Tựa vai vào tường, 1 chân co chống tường, 1 tay đút túi quần thả lỏng" },
+{ id: "st_cross", name: "Sang đường candid", shape: "walk_turn", tip: "Bước đi tự nhiên qua vạch kẻ hoặc vỉa hè, không nhìn thẳng vào máy" },
+{ id: "st_sidewalk", name: "Ngồi vỉa hè chill", shape: "sit_cafe", tip: "Ngồi ghế thấp cạnh ly trà chanh/cafe, chống khuỷu tay lên đầu gối" },
+{ id: "st_neon", name: "Dưới đèn neon", shape: "portrait_34", tip: "Đặt nguồn sáng màu lệch 45° sau vai tạo viền khối nổi bật ban đêm" },
+{ id: "st_car", name: "Tựa xe máy / ô tô", shape: "stand_hack", tip: "Đứng tựa hờ thân xe hoặc ngồi nghiêng trên yên, 1 chân chạm đất kéo dài" }
+]
+},
+{
+id: "mirror", label: "Gương & Nhà", items: [
+{ id: "mr_half", name: "Gương che nửa mặt", shape: "mirror_selfie", tip: "Đưa iPhone che 1/2 mặt, xoay vai nghiêng 30° tạo eo, 1 chân bước nhẹ" },
+{ id: "mr_hair", name: "Vuốt tóc trước gương", shape: "mirror_selfie", tip: "1 tay đưa lên vuốt mái hoặc chạm khuyên tai, nghiêng nhẹ cổ" },
+{ id: "mr_sofa", name: "Sofa ôm gối", shape: "sit_cafe", tip: "Ngồi khoanh chân hoặc nằm nghiêng trên sofa, ngước nhẹ nhìn cam" },
+{ id: "mr_bed", name: "Giường nắng sớm", shape: "sit_cafe", tip: "Ngồi hoặc nằm sấp bên cửa sổ, quấn nhẹ chăn hoặc cầm tách trà" },
+{ id: "mr_kitchen", name: "Góc bếp / bàn học", shape: "sit_cafe", tip: "Ngồi bàn làm việc cúi nhẹ viết hoặc mở tủ lạnh lấy ánh sáng hắt" }
+]
+},
+{
+id: "bday", label: "Sinh nhật", items: [
+{ id: "bd_cake", name: "Bánh che một má", shape: "portrait_34", tip: "Đưa bánh kem nhỏ sát gần ống kính, nghiêng đầu cười nhẹ tự nhiên" },
+{ id: "bd_candle", name: "Thổi nến góc 45°", shape: "portrait_34", tip: "Chụp nghiêng lấy ánh nến vàng hắt lên mặt, giảm EV giữ nền tối ấm" },
+{ id: "bd_flower", name: "Ôm hoa / bóng bay", shape: "stand_hack", tip: "Cầm bó hoa lệch vai, nhìn xuống hoa hoặc cười nhìn lệch khỏi cam" },
+{ id: "bd_picnic", name: "Picnic thảm cỏ", shape: "food_tri", tip: "Ngồi lệch trên thảm cùng trái cây và bánh ngọt, chụp góc hơi cao xuống" }
+]
+},
+{
+id: "portrait", label: "Chân dung", items: [
+{ id: "pt_34", name: "Góc nghiêng 3/4", shape: "portrait_34", tip: "Xoay mặt 30-45° về phía nguồn sáng dịu, thả lỏng vai và cổ" },
+{ id: "pt_cheek", name: "Tay chạm má / cằm", shape: "portrait_34", tip: "Đặt nhẹ đầu ngón tay lên má giúp mặt thon gọn, cười mỉm nhẹ" },
+{ id: "pt_eye", name: "Hoa che một mắt", shape: "portrait_34", tip: "Đưa cành hoa sát mặt làm tiền cảnh mờ ảo, mắt còn lại nhìn cam" },
+{ id: "pt_laugh", name: "Che miệng cười", shape: "portrait_34", tip: "Đặt tay hờ trước miệng kiểu bắt khoảnh khắc cười nheo mắt tự nhiên" },
+{ id: "pt_aodai", name: "Áo dài / Cổ phục", shape: "stand_hack", tip: "Đứng nghiêng vai giữ tà áo hoặc quạt nhẹ, mắt nhìn xa dịu dàng" }
+]
+},
+{
+id: "couple", label: "Couple", items: [
+{ id: "cp_hug", name: "Ôm từ phía sau", shape: "couple_duo", tip: "Người sau ôm eo hoặc khoác vai nhẹ, cả hai cười nhìn cùng một hướng" },
+{ id: "cp_shoulder", name: "Tựa đầu lên vai", shape: "couple_duo", tip: "Ngồi sát cạnh nhau, 1 người tựa nhẹ đầu lên vai người kia thư giãn" },
+{ id: "cp_walk", name: "Nắm tay bước đi", shape: "walk_turn", tip: "Nắm tay bước chéo khung hình, quay sang nhìn nhau cười thay vì nhìn máy" },
+{ id: "cp_forehead", name: "Chạm trán góc nghiêng", shape: "couple_duo", tip: "Đứng đối diện khẽ chạm trán, chụp góc nghiêng lấy đường sống mũi" },
+{ id: "cp_mirror", name: "Selfie gương đôi", shape: "mirror_selfie", tip: "Đứng sát nhau trước gương, dùng điện thoại che một phần mặt" },
+{ id: "cp_shadow", name: "Bóng đổ / Giấu mặt", shape: "couple_duo", tip: "Chụp bóng đôi trên cát/tường hoặc che hoa/ly nước trước mặt" }
+]
+},
+{
+id: "group", label: "Nhóm", items: [
+{ id: "gp_tier2", name: "1 ngồi 1 đứng", shape: "couple_duo", tip: "Người ngồi ghế hoặc bậc thấp, người đứng đặt tay lên vai tạo chiều sâu" },
+{ id: "gp_pyramid", name: "Tam giác xếp tầng", shape: "group_tier", tip: "Hàng trước ngồi/khom, hàng giữa đứng trụ, hàng sau đứng bậc cao hơn" },
+{ id: "gp_candid", name: "Dàn hàng bước đi", shape: "group_tier", tip: "Cả nhóm dàn hàng ngang bước tới hoặc quay sang cười nói với nhau" },
+{ id: "gp_table", name: "Quây bàn cụng ly", shape: "food_flatlay", tip: "Cả nhóm nâng ly vào tâm bàn hoặc chụp Flatlay từ trên cao nhìn xuống" },
+{ id: "gp_circle", name: "Vòng tròn tụm đầu", shape: "food_tri", tip: "Nhóm 3-8 người chụm đầu vào giữa nhìn xuống ống kính đặt dưới đất" }
+]
+}
+];
+let activePoseCat = "cafe";
+function findPoseItem(id) {
+for (let i = 0; i < POSE_LIBRARY.length; i++) {
+const cat = POSE_LIBRARY[i];
+for (let j = 0; j < cat.items.length; j++) {
+if (cat.items[j].id === id) return { cat: cat, item: cat.items[j] };
+}
+}
+return null;
+}
 const v11 = {
 cinema: "orig",
 pose: "off",
@@ -3978,10 +4110,28 @@ sLayer.style.background = "radial-gradient(circle at 50% 44%, rgba(255,255,255,"
 }
 renderPoseOverlay();
 }
-// 2. Render 2D White Line-Art EzPose or Sobel Traced Outline
+// 2. Render 2D Slim Vector Pose & Layout Guides + 1-line Hint Above Shutter
 function renderPoseOverlay() {
-if (!elPoseCanvas) return;
+const elHint = document.getElementById("live-pose-hint");
 const active = state.sourceType !== "photo" && v11.pose !== "off";
+if (elHint) {
+if (!active) {
+elHint.classList.add("hidden");
+elHint.innerHTML = "";
+} else if (v11.pose === "custom") {
+elHint.classList.remove("hidden");
+elHint.innerHTML = "<b>Tách nét mẫu</b> · Đứng khớp theo đường viền mảnh trên khung ngắm";
+} else {
+const found = findPoseItem(v11.pose);
+if (found) {
+elHint.classList.remove("hidden");
+elHint.innerHTML = "<b>" + found.item.name + "</b> · " + found.item.tip;
+} else {
+elHint.classList.add("hidden");
+}
+}
+}
+if (!elPoseCanvas) return;
 if (elPoseEye) {
 elPoseEye.classList.toggle("hidden", !active);
 elPoseEye.classList.toggle("off", !v11.poseVisible);
@@ -4013,34 +4163,115 @@ ctx.drawImage(v11.poseCustomCanvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
 ctx.restore();
 return;
 }
+const found = findPoseItem(v11.pose);
+const shape = found ? found.item.shape : "stand_hack";
 ctx.save();
-ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
-ctx.lineWidth = Math.max(1.8, 2 * dpr);
-ctx.setLineDash([7 * dpr, 6 * dpr]);
+ctx.strokeStyle = "rgba(255, 255, 255, 0.76)";
+ctx.lineWidth = Math.max(1.3, 1.45 * dpr);
 ctx.lineCap = "round";
+ctx.lineJoin = "round";
+const drawDot = (nx, ny) => {
 ctx.beginPath();
-if (v11.pose === "cafe_sit") {
-ctx.ellipse(w * 0.56, h * 0.38, w * 0.11, h * 0.085, 0, 0, Math.PI * 2);
-ctx.moveTo(w * 0.46, h * 0.47);
-ctx.quadraticCurveTo(w * 0.34, h * 0.56, w * 0.30, h * 0.74);
-ctx.moveTo(w * 0.66, h * 0.47);
-ctx.quadraticCurveTo(w * 0.78, h * 0.56, w * 0.82, h * 0.74);
-} else if (v11.pose === "stand_full") {
-ctx.ellipse(w * 0.50, h * 0.22, w * 0.07, h * 0.055, 0, 0, Math.PI * 2);
-ctx.moveTo(w * 0.42, h * 0.29); ctx.lineTo(w * 0.37, h * 0.55); ctx.lineTo(w * 0.41, h * 0.86);
-ctx.moveTo(w * 0.58, h * 0.29); ctx.lineTo(w * 0.63, h * 0.55); ctx.lineTo(w * 0.57, h * 0.86);
-} else if (v11.pose === "portrait_close") {
-ctx.ellipse(w * 0.50, h * 0.36, w * 0.16, h * 0.13, 0, 0, Math.PI * 2);
-ctx.moveTo(w * 0.32, h * 0.53);
-ctx.quadraticCurveTo(w * 0.22, h * 0.64, w * 0.18, h * 0.78);
-ctx.moveTo(w * 0.68, h * 0.53);
-ctx.quadraticCurveTo(w * 0.78, h * 0.64, w * 0.82, h * 0.78);
-} else if (v11.pose === "half_body") {
-ctx.ellipse(w * 0.50, h * 0.28, w * 0.10, h * 0.08, 0, 0, Math.PI * 2);
-ctx.moveTo(w * 0.39, h * 0.38); ctx.quadraticCurveTo(w * 0.30, h * 0.52, w * 0.32, h * 0.78);
-ctx.moveTo(w * 0.61, h * 0.38); ctx.quadraticCurveTo(w * 0.70, h * 0.52, w * 0.68, h * 0.78);
-}
+ctx.arc(w * nx, h * ny, 2.4 * dpr, 0, Math.PI * 2);
+ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+ctx.fill();
+};
+ctx.beginPath();
+if (shape === "sit_cafe") {
+ctx.ellipse(w * 0.56, h * 0.34, w * 0.068, h * 0.052, -0.1, 0, Math.PI * 2);
+ctx.moveTo(w * 0.46, h * 0.43); ctx.lineTo(w * 0.64, h * 0.45);
+ctx.moveTo(w * 0.46, h * 0.43); ctx.lineTo(w * 0.41, h * 0.58); ctx.lineTo(w * 0.51, h * 0.40);
+ctx.moveTo(w * 0.64, h * 0.45); ctx.lineTo(w * 0.67, h * 0.64);
+ctx.moveTo(w * 0.46, h * 0.43); ctx.lineTo(w * 0.49, h * 0.66);
+ctx.moveTo(w * 0.16, h * 0.68); ctx.lineTo(w * 0.84, h * 0.68);
+ctx.moveTo(w * 0.28, h * 0.60); ctx.lineTo(w * 0.36, h * 0.60); ctx.lineTo(w * 0.35, h * 0.68); ctx.lineTo(w * 0.29, h * 0.68); ctx.closePath();
 ctx.stroke();
+drawDot(0.51, 0.40); drawDot(0.41, 0.58);
+} else if (shape === "stand_hack") {
+ctx.ellipse(w * 0.50, h * 0.20, w * 0.052, h * 0.04, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.42, h * 0.27); ctx.lineTo(w * 0.58, h * 0.28);
+ctx.moveTo(w * 0.42, h * 0.27); ctx.lineTo(w * 0.38, h * 0.46);
+ctx.moveTo(w * 0.58, h * 0.28); ctx.lineTo(w * 0.61, h * 0.48);
+ctx.moveTo(w * 0.45, h * 0.47); ctx.lineTo(w * 0.55, h * 0.48);
+ctx.moveTo(w * 0.45, h * 0.47); ctx.lineTo(w * 0.44, h * 0.66); ctx.lineTo(w * 0.42, h * 0.86);
+ctx.moveTo(w * 0.55, h * 0.48); ctx.lineTo(w * 0.59, h * 0.65); ctx.lineTo(w * 0.52, h * 0.84);
+ctx.stroke();
+drawDot(0.52, 0.84); drawDot(0.42, 0.86);
+} else if (shape === "walk_turn") {
+ctx.ellipse(w * 0.48, h * 0.22, w * 0.052, h * 0.04, 0.12, 0, Math.PI * 2);
+ctx.moveTo(w * 0.41, h * 0.29); ctx.lineTo(w * 0.56, h * 0.30);
+ctx.moveTo(w * 0.41, h * 0.29); ctx.lineTo(w * 0.34, h * 0.45);
+ctx.moveTo(w * 0.56, h * 0.30); ctx.lineTo(w * 0.64, h * 0.44);
+ctx.moveTo(w * 0.44, h * 0.50); ctx.lineTo(w * 0.36, h * 0.84);
+ctx.moveTo(w * 0.54, h * 0.50); ctx.lineTo(w * 0.64, h * 0.82);
+ctx.stroke();
+drawDot(0.36, 0.84); drawDot(0.64, 0.82);
+} else if (shape === "food_flatlay") {
+ctx.ellipse(w * 0.44, h * 0.48, w * 0.18, w * 0.18, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.44 + w * 0.12, h * 0.48);
+ctx.ellipse(w * 0.44, h * 0.48, w * 0.12, w * 0.12, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.74 + w * 0.09, h * 0.34);
+ctx.ellipse(w * 0.74, h * 0.34, w * 0.09, w * 0.09, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.72 + w * 0.07, h * 0.65);
+ctx.ellipse(w * 0.72, h * 0.65, w * 0.07, w * 0.07, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.20, h * 0.34); ctx.lineTo(w * 0.23, h * 0.60);
+ctx.stroke();
+drawDot(0.44, 0.48);
+} else if (shape === "food_45") {
+ctx.ellipse(w * 0.42, h * 0.62, w * 0.24, h * 0.10, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.42 + w * 0.16, h * 0.62);
+ctx.ellipse(w * 0.42, h * 0.62, w * 0.16, h * 0.06, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.70, h * 0.34); ctx.lineTo(w * 0.79, h * 0.34); ctx.lineTo(w * 0.77, h * 0.50); ctx.lineTo(w * 0.72, h * 0.50); ctx.closePath();
+ctx.stroke();
+drawDot(0.42, 0.62);
+} else if (shape === "food_tri") {
+ctx.setLineDash([5 * dpr, 5 * dpr]);
+ctx.moveTo(w * 0.50, h * 0.34); ctx.lineTo(w * 0.28, h * 0.66); ctx.lineTo(w * 0.72, h * 0.66); ctx.closePath();
+ctx.stroke();
+ctx.setLineDash([]);
+ctx.beginPath();
+ctx.ellipse(w * 0.50, h * 0.34, w * 0.09, h * 0.06, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.28 + w * 0.11, h * 0.66); ctx.ellipse(w * 0.28, h * 0.66, w * 0.11, h * 0.07, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.72 + w * 0.10, h * 0.66); ctx.ellipse(w * 0.72, h * 0.66, w * 0.10, h * 0.065, 0, 0, Math.PI * 2);
+ctx.stroke();
+} else if (shape === "food_low") {
+ctx.moveTo(w * 0.14, h * 0.72); ctx.lineTo(w * 0.86, h * 0.72);
+ctx.rect(w * 0.38, h * 0.36, w * 0.24, h * 0.36);
+ctx.stroke();
+drawDot(0.50, 0.54);
+} else if (shape === "mirror_selfie") {
+ctx.rect(w * 0.14, h * 0.14, w * 0.72, h * 0.72);
+ctx.moveTo(w * 0.50 + w * 0.07, h * 0.30);
+ctx.ellipse(w * 0.50, h * 0.30, w * 0.07, h * 0.055, 0, 0, Math.PI * 2);
+ctx.rect(w * 0.43, h * 0.26, w * 0.08, h * 0.11);
+ctx.moveTo(w * 0.39, h * 0.40); ctx.lineTo(w * 0.61, h * 0.42);
+ctx.moveTo(w * 0.39, h * 0.40); ctx.lineTo(w * 0.36, h * 0.76);
+ctx.moveTo(w * 0.61, h * 0.42); ctx.lineTo(w * 0.64, h * 0.76);
+ctx.stroke();
+} else if (shape === "portrait_34") {
+ctx.ellipse(w * 0.49, h * 0.36, w * 0.11, h * 0.09, -0.08, 0, Math.PI * 2);
+ctx.moveTo(w * 0.30, h * 0.72); ctx.quadraticCurveTo(w * 0.49, h * 0.48, w * 0.69, h * 0.72);
+ctx.moveTo(w * 0.62, h * 0.62); ctx.lineTo(w * 0.58, h * 0.42);
+ctx.stroke();
+drawDot(0.58, 0.42);
+} else if (shape === "couple_duo") {
+ctx.ellipse(w * 0.42, h * 0.28, w * 0.055, h * 0.042, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.34, h * 0.36); ctx.lineTo(w * 0.30, h * 0.76);
+ctx.moveTo(w * 0.50, h * 0.36); ctx.lineTo(w * 0.50, h * 0.76);
+ctx.moveTo(w * 0.58 + w * 0.055, h * 0.35);
+ctx.ellipse(w * 0.58, h * 0.35, w * 0.055, h * 0.042, 0, 0, Math.PI * 2);
+ctx.moveTo(w * 0.51, h * 0.43); ctx.lineTo(w * 0.48, h * 0.76);
+ctx.moveTo(w * 0.66, h * 0.43); ctx.lineTo(w * 0.69, h * 0.76);
+ctx.stroke();
+} else if (shape === "group_tier") {
+const heads = [[0.50, 0.26], [0.34, 0.30], [0.66, 0.30], [0.42, 0.46], [0.58, 0.46]];
+heads.forEach((p, idx) => {
+if (idx > 0) ctx.moveTo(w * p[0] + w * 0.042, h * p[1]);
+ctx.ellipse(w * p[0], h * p[1], w * 0.042, h * 0.032, 0, 0, Math.PI * 2);
+});
+ctx.moveTo(w * 0.24, h * 0.66); ctx.lineTo(w * 0.76, h * 0.66);
+ctx.stroke();
+}
 ctx.restore();
 }
 // 3. Auto Sobel Edge Trace from user-selected reference photo (with RAM cleanup)
@@ -4305,13 +4536,70 @@ selectCinemaLook(btn.getAttribute("data-cinema"));
 });
 });
 // Wire Pose Template Chips
+const elPoseCatStrip = document.getElementById("pose-cat-strip");
+function renderPoseDrawerRows() {
+if (!elPoseCatStrip || !elPoseStrip) return;
+elPoseCatStrip.innerHTML = "";
+const btnOff = document.createElement("button");
+btnOff.type = "button";
+btnOff.className = "v11-chip" + (v11.pose === "off" ? " active" : "");
+btnOff.setAttribute("data-pose-cat", "off");
+btnOff.textContent = "Tắt";
+elPoseCatStrip.appendChild(btnOff);
+POSE_LIBRARY.forEach((cat) => {
+const bc = document.createElement("button");
+bc.type = "button";
+bc.className = "v11-chip" + (v11.pose !== "off" && activePoseCat === cat.id ? " active" : "");
+bc.setAttribute("data-pose-cat", cat.id);
+bc.textContent = cat.label;
+elPoseCatStrip.appendChild(bc);
+});
+const lblTrace = document.createElement("label");
+lblTrace.className = "v11-chip dashed";
+lblTrace.setAttribute("for", "input-pose-ref");
+lblTrace.textContent = "+ Tách nét";
+elPoseCatStrip.appendChild(lblTrace);
+elPoseStrip.innerHTML = "";
+const curCat = POSE_LIBRARY.find((c) => c.id === activePoseCat) || POSE_LIBRARY[0];
+curCat.items.forEach((it) => {
+const bi = document.createElement("button");
+bi.type = "button";
+bi.className = "v11-chip" + (v11.pose === it.id ? " active" : "");
+bi.setAttribute("data-pose", it.id);
+bi.textContent = it.name;
+elPoseStrip.appendChild(bi);
+});
+}
+renderPoseDrawerRows();
+if (elPoseCatStrip) {
+elPoseCatStrip.addEventListener("click", (e) => {
+const bc = e.target.closest("[data-pose-cat]");
+if (!bc) return;
+const cid = bc.getAttribute("data-pose-cat");
+if (cid === "off") {
+v11.pose = "off";
+renderPoseDrawerRows();
+applyV11Visuals();
+return;
+}
+activePoseCat = cid;
+const cat = POSE_LIBRARY.find((c) => c.id === cid);
+if (cat && cat.items.length) {
+const alreadyInCat = cat.items.some((it) => it.id === v11.pose);
+if (!alreadyInCat) v11.pose = cat.items[0].id;
+v11.poseVisible = true;
+}
+renderPoseDrawerRows();
+applyV11Visuals();
+});
+}
 if (elPoseStrip) {
 elPoseStrip.addEventListener("click", (e) => {
 const btn = e.target.closest("[data-pose]");
 if (!btn) return;
 v11.pose = btn.getAttribute("data-pose") || "off";
 v11.poseVisible = true;
-elPoseStrip.querySelectorAll("[data-pose]").forEach((b) => b.classList.toggle("active", b === btn));
+renderPoseDrawerRows();
 applyV11Visuals();
 });
 }
