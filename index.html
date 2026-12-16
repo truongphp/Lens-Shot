@@ -950,8 +950,8 @@ overflow: hidden;
 height: 100%;
 width: 0%;
 border-radius: 999px;
-background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, #f5e2b0 70%, #ffffff 100%);
-box-shadow: 0 0 8px rgba(245, 226, 176, 0.45);
+background: #ffffff;
+box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
 transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tip-strip.reveal-pop {
@@ -1369,13 +1369,109 @@ display: flex; align-items: center; gap: 10px;
 }
 .score-badge.mid { color: #ff9f0a; border-color: rgba(255, 159, 10, 0.65); background: rgba(255, 159, 10, 0.14); }
 .score-badge.perfect { color: #30d158; border-color: #30d158; background: rgba(48, 209, 88, 0.22); box-shadow: 0 0 12px rgba(48, 209, 88, 0.45); }
+/* ===== v11.2 SINGLE-ROW LOCKET + SPOT TOGGLE + STAND/SIT PIN ===== */
+.locket-single-row {
+display: flex; align-items: center; justify-content: space-between;
+width: 100%; padding: 0 8px 4px 8px; gap: 10px;
+}
+.locket-icon-btn {
+width: 38px; height: 38px; border-radius: 999px; flex: 0 0 38px;
+background: rgba(14, 14, 18, 0.76);
+border: 1px solid rgba(255, 255, 255, 0.24);
+color: #ffffff; display: flex; align-items: center; justify-content: center;
+cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.locket-icon-btn.active {
+background: #ffffff; color: #000000; border-color: #ffffff;
+}
+.review-top-right {
+position: absolute; top: 12px; right: 12px; z-index: 24;
+display: flex; align-items: center; gap: 6px;
+}
+.spot-toggle-pill {
+padding: 6px 12px; border-radius: 999px;
+background: rgba(14, 14, 18, 0.78);
+border: 1px solid rgba(255, 255, 255, 0.28);
+color: #ffffff; font-size: 11px; font-weight: 700;
+cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+white-space: nowrap;
+}
+.pose-pins-layer {
+position: absolute; inset: 0; z-index: 16; pointer-events: none;
+}
+.pose-pin-btn {
+position: absolute; transform: translate(-50%, -50%);
+display: inline-flex; align-items: center; gap: 6px;
+background: none; border: none; padding: 4px; cursor: pointer;
+pointer-events: auto;
+}
+.pose-pin-num {
+width: 22px; height: 22px; border-radius: 999px;
+background: rgba(14, 14, 18, 0.88);
+border: 1.5px solid #ffffff; color: #ffffff;
+font-size: 11px; font-weight: 800;
+display: flex; align-items: center; justify-content: center;
+box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22);
+}
+.pose-pin-btn.active .pose-pin-num {
+background: #ffffff; color: #000000;
+box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.42);
+}
+.pose-pin-tag {
+padding: 4px 9px; border-radius: 999px;
+background: rgba(12, 12, 16, 0.86);
+border: 1px solid rgba(255, 255, 255, 0.28);
+color: #ffffff; font-size: 10.5px; font-weight: 700;
+white-space: nowrap; max-width: 145px; overflow: hidden; text-overflow: ellipsis;
+backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.pose-pin-btn.active .pose-pin-tag {
+background: #ffffff; color: #000000; border-color: #ffffff;
+}
+.pose-guide-bar {
+position: absolute; left: 12px; right: 12px; top: 52px; z-index: 23;
+padding: 10px 12px; border-radius: 16px;
+background: rgba(12, 12, 16, 0.88);
+border: 1px solid rgba(255, 255, 255, 0.20);
+backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.pose-guide-chips {
+display: flex; align-items: center; gap: 6px; overflow-x: auto;
+scrollbar-width: none; margin-bottom: 6px;
+}
+.pose-guide-chips::-webkit-scrollbar { display: none; }
+.pose-guide-desc {
+font-size: 12px; color: #f5f5f7; line-height: 1.4; font-weight: 500;
+}
+.spot-toggle-pill.active {
+background: #ffffff; color: #000000; border-color: #ffffff;
+}
+.spot-pin {
+position: absolute; z-index: 16;
+transform: translate(-50%, -50%);
+display: inline-flex; align-items: center; gap: 6px;
+pointer-events: none;
+}
+.spot-pin-dot {
+width: 11px; height: 11px; border-radius: 999px;
+background: #ffffff; border: 2px solid #000000;
+box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.32);
+}
+.spot-pin-label {
+padding: 4px 9px; border-radius: 999px;
+background: rgba(12, 12, 16, 0.84);
+border: 1px solid rgba(255, 255, 255, 0.30);
+color: #ffffff; font-size: 10.5px; font-weight: 700;
+white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis;
+backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
 </style>
 <body>
 <section id="gate-screen" class="gate-screen hidden" aria-label="Cài đặt API Key">
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v11.1 Locket Clean</p>
+<p class="gate-author">by Văn Trường · v11.2 Spot Clean</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
@@ -1422,6 +1518,15 @@ display: flex; align-items: center; gap: 10px;
 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12C4.5 7.8 8 5.5 12 5.5C16 5.5 19.5 7.8 21.5 12C19.5 16.2 16 18.5 12 18.5C8 18.5 4.5 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
 </button>
 <div id="hold-compare-pill" class="hold-compare-pill hidden">Giữ ảnh để xem gốc</div>
+<div id="review-top-right" class="review-top-right hidden">
+<button id="btn-review-pose" class="spot-toggle-pill" type="button">Dáng</button>
+<button id="btn-spot-toggle" class="spot-toggle-pill hidden" type="button">Toàn cảnh</button>
+</div>
+<div id="pose-pins-layer" class="pose-pins-layer hidden"></div>
+<div id="pose-guide-bar" class="pose-guide-bar hidden">
+<div id="pose-guide-chips" class="pose-guide-chips"></div>
+<div id="pose-guide-desc" class="pose-guide-desc"></div>
+</div>
 <div id="scan-beam" class="scan-beam" aria-hidden="true"></div>
 <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
 <div id="focus-ring" class="focus-ring" aria-hidden="true"></div>
@@ -1479,7 +1584,10 @@ display: flex; align-items: center; gap: 10px;
 </div>
 </div>
 <div id="v11-live-controls" class="v11-live-controls">
-<div id="v11-focal-readout" class="v11-focal-readout">26MM</div>
+<div id="locket-corner-row" class="locket-single-row">
+<button id="btn-open-cinema-drawer" class="locket-icon-btn" type="button" title="Màu Cinema">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+</button>
 <div class="lens-row">
 <div class="lens-group">
 <button class="lens-btn" data-zoom="0.5x" type="button">.5</button>
@@ -1488,14 +1596,8 @@ display: flex; align-items: center; gap: 10px;
 <button class="lens-btn" data-zoom="3x" type="button">3x</button>
 </div>
 </div>
-<div id="locket-corner-row" class="locket-corner-row">
-<button id="btn-open-cinema-drawer" class="locket-trigger" type="button">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
-<span id="locket-cinema-lbl">Classic Chrome</span>
-</button>
-<button id="btn-open-pose-drawer" class="locket-trigger" type="button">
-<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="6" r="3"/><path d="M6 20c0-3.8 2.7-6 6-6s6 2.2 6 6"/></svg>
-<span id="locket-pose-lbl">Dáng mẫu</span>
+<button id="btn-open-pose-drawer" class="locket-icon-btn" type="button" title="Nét dáng mẫu">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="6" r="3"/><path d="M6 20c0-3.8 2.7-6 6-6s6 2.2 6 6"/></svg>
 </button>
 </div>
 <div id="cinema-drawer" class="locket-drawer hidden">
@@ -1645,7 +1747,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "11.1.0-locket-clean",
+version: "11.2.0-spot-clean",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -3112,6 +3214,7 @@ const AI_SYSTEM_PROMPT = [
 '  "mood": "clean_cafe|moody_night|y2k_flash|golden_sunset|silhouette_bold|airy_japan",',
 '  "iphoneRecipe": ["Chân dung", "Trường quay", "f/2.8", "EV +0.3", "Lật ngược máy"],',
 '  "cropBox": {"x": 0.25, "y": 0.20, "w": 0.50, "h": 0.62},',
+'  "poses": [{"x": 0.36, "y": 0.56, "spot": "Vị trí đứng/ngồi <= 22 ký tự", "pose": "Gợi ý tạo dáng cụ thể (mặt, tay, chân) <= 68 ký tự"}],',
 '  "composition": {"type": "triangle|thirds|horizon|vanishing|portrait_box", "nodes": [{"x": 0.5, "y": 0.5, "r": 0.1}]},',
 '  "tips": {',
 '    "cam": "Độ cao đặt máy + góc nghiêng iPhone (khớp đúng zoom đã chọn) <= 58 ký tự",',
@@ -3120,7 +3223,7 @@ const AI_SYSTEM_PROMPT = [
 '    "light": "Điểm chạm khóa nét + kéo EV khớp số ev + bật/tắt Flash <= 68 ký tự"',
 "  }",
 "}",
-"Quy tắc CHẤM ĐIỂM 0.0-10.0 GẮT & CÔNG TÂM (KHÔNG NỊNH): 0.0-1.9 hỏng toàn tập (0.0 nếu đen kịt/che ống kính/nhòe mất chủ thể); 2.0-3.9 dìm hàng nặng (góc hất dưới cằm, cắt đầu, nền rối/trần nhà lộn xộn); 4.0-5.4 dưới trung bình, ánh sáng bệt; 5.5-6.9 chụp chơi bình thường; 7.0-8.4 khá đẹp; 8.5-9.9 chuẩn điện ảnh; 10.0 tuyệt đối hoàn hảo mọi mặt (hiếm nhưng được chấm tròn 10.0). Điểm score phải khớp trung bình 3 mục comp/light/vibe (+-0.3); nếu chê dìm hàng hoặc ảnh lộn xộn thì score BẮT BUỘC dưới 5.0. cropBox (0.28..0.90) khoanh vùng đẹp nhất; tips.pose nói rõ nghiêng đầu bên nào, đặt tay/chân ở đâu."
+"Quy tắc CHẤM ĐIỂM 0.0-10.0 GẮT & CÔNG TÂM (KHÔNG NỊNH): 0.0-1.9 hỏng toàn tập (0.0 nếu đen kịt/che ống kính/nhòe mất chủ thể); 2.0-3.9 dìm hàng nặng (góc hất dưới cằm, cắt đầu, nền rối/trần nhà lộn xộn); 4.0-5.4 dưới trung bình, ánh sáng bệt; 5.5-6.9 chụp chơi bình thường; 7.0-8.4 khá đẹp; 8.5-9.9 chuẩn điện ảnh; 10.0 tuyệt đối hoàn hảo mọi mặt (hiếm nhưng được chấm tròn 10.0). Điểm score phải khớp trung bình 3 mục comp/light/vibe (+-0.3); nếu chê dìm hàng hoặc ảnh lộn xộn thì score BẮT BUỘC dưới 5.0. cropBox (0.28..0.90) khoanh vùng đẹp nhất; Mảng poses trả về 2-3 vị trí đứng/ngồi và dáng khác nhau nếu cảnh có nhiều góc đẹp (cảnh hẹp chỉ có 1 góc thì trả về 1 phần tử, không bịa). tips.pose tóm tắt dáng đẹp nhất."
 ].join(String.fromCharCode(10));
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
@@ -3237,6 +3340,7 @@ ratio: finalRatio,
 ev: evNum,
 mood: moodKey,
 cropBox: cropBox,
+poses: Array.isArray(raw.poses) ? raw.poses.filter((p) => p && typeof p.x === "number").slice(0, 3).map((p) => ({ x: Math.min(0.86, Math.max(0.14, p.x)), y: Math.min(0.68, Math.max(0.30, p.y)), spot: String(p.spot || "Vị trí đẹp").slice(0, 24), pose: String(p.pose || "").slice(0, 100) })) : [],
 composition: { type: compType, nodes: nodes },
 tips: {
 cam: syncCamTip(raw.tips && raw.tips.cam),
@@ -3295,7 +3399,7 @@ const tryModel = async (modelId, disableThinking) => {
 const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelId + ":generateContent";
 const genCfg = {
 temperature: 0.3,
-maxOutputTokens: 480,
+maxOutputTokens: 820,
 responseMimeType: "application/json"
 };
 if (disableThinking && !modelId.includes("lite")) {
@@ -3478,13 +3582,15 @@ poseCustomCanvas: null,
 skinGlow: false,
 refStats: null,
 refIntensity: 0.70,
-holdingCompare: false
+holdingCompare: false,
+reviewPoseOpen: false,
+activePoseIdx: 0,
+lastScenarioId: ""
 };
 const elPoseCanvas = document.getElementById("pose-canvas");
 const elPoseEye = document.getElementById("btn-pose-eye");
 const elHoldPill = document.getElementById("hold-compare-pill");
 const elLiveCtrls = document.getElementById("v11-live-controls");
-const elFocal = document.getElementById("v11-focal-readout");
 const elCinemaStrip = document.getElementById("cinema-strip");
 const elPoseStrip = document.getElementById("pose-strip");
 const elNativeCam = document.getElementById("input-native-cam");
@@ -3581,7 +3687,6 @@ d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
 ctx.putImageData(imgData, x, y);
 };
 function applyV11Visuals() {
-if (elFocal) elFocal.textContent = FOCAL_MAP[state.zoom] || "26MM";
 if (!v11.holdingCompare && els.mediaLayer) {
 els.mediaLayer.style.filter = computeV11FilterCss();
 }
@@ -3589,12 +3694,83 @@ if (elSkinGlow) elSkinGlow.classList.toggle("active", v11.skinGlow);
 if (elLiveCtrls) {
 const isPhoto = state.sourceType === "photo";
 elLiveCtrls.classList.toggle("hidden", isPhoto);
-const lblC = document.getElementById("locket-cinema-lbl");
-if (lblC) lblC.textContent = (CINEMA_LOOKS[v11.cinema] ? CINEMA_LOOKS[v11.cinema].label : "Màu");
-const lblP = document.getElementById("locket-pose-lbl");
-if (lblP) lblP.textContent = v11.pose === "off" ? "Dáng mẫu" : "Dáng: Bật";
 }
 if (elHoldPill) elHoldPill.classList.toggle("hidden", state.sourceType !== "photo");
+// Ẩn hoàn toàn khung HUD AI khi đang ở Live Camera cho thoáng mắt
+if (els.tipStrip) els.tipStrip.classList.toggle("hidden", state.sourceType !== "photo");
+// Trạng thái sáng nhẹ của 2 nút tròn Locket trên Live
+const bC = document.getElementById("btn-open-cinema-drawer");
+const bP = document.getElementById("btn-open-pose-drawer");
+if (bC) bC.classList.toggle("active", v11.cinema !== "orig");
+if (bP) bP.classList.toggle("active", v11.pose !== "off");
+// Cụm nút góc trên phải khi Review: [Dáng] + [Toàn cảnh / Góc đẹp]
+const topRightBox = document.getElementById("review-top-right");
+const bPoseRev = document.getElementById("btn-review-pose");
+const bSpot = document.getElementById("btn-spot-toggle");
+const isPhoto = state.sourceType === "photo";
+const hasCrop = Boolean(isPhoto && state.activeScenario && state.activeScenario.cropBox);
+if (topRightBox) topRightBox.classList.toggle("hidden", !isPhoto);
+if (bPoseRev) bPoseRev.classList.toggle("active", Boolean(isPhoto && v11.reviewPoseOpen));
+if (bSpot) {
+bSpot.classList.toggle("hidden", !hasCrop);
+bSpot.textContent = state.zoomedToSpot ? "Toàn cảnh" : "Góc đẹp";
+bSpot.classList.toggle("active", !state.zoomedToSpot);
+}
+// Chỉ hiện ghim vị trí + danh sách dáng (1-3 dáng) khi người dùng bấm nút Dáng
+const pinsLayer = document.getElementById("pose-pins-layer");
+const guideBar = document.getElementById("pose-guide-bar");
+const guideChips = document.getElementById("pose-guide-chips");
+const guideDesc = document.getElementById("pose-guide-desc");
+if (pinsLayer && guideBar && guideChips && guideDesc) {
+const sc = state.activeScenario;
+const showGuide = Boolean(isPhoto && v11.reviewPoseOpen && sc && !v11.holdingCompare);
+pinsLayer.classList.toggle("hidden", !showGuide);
+guideBar.classList.toggle("hidden", !showGuide);
+if (showGuide) {
+let list = Array.isArray(sc.poses) && sc.poses.length > 0 ? sc.poses : [];
+if (!list.length) {
+const cb = sc.cropBox || { x: 0.3, y: 0.3, w: 0.4, h: 0.4 };
+list = [{
+x: Math.min(0.84, Math.max(0.16, cb.x + cb.w * 0.5)),
+y: Math.min(0.66, Math.max(0.28, cb.y + cb.h * 0.48)),
+spot: "Vị trí đẹp nhất",
+pose: (sc.tips && sc.tips.pose) ? sc.tips.pose : "Đứng chếch 45° về phía ánh sáng, thả lỏng vai"
+}];
+}
+if (v11.activePoseIdx >= list.length) v11.activePoseIdx = 0;
+pinsLayer.innerHTML = "";
+guideChips.innerHTML = "";
+list.forEach((item, idx) => {
+const isAct = idx === v11.activePoseIdx;
+const pin = document.createElement("button");
+pin.type = "button";
+pin.className = "pose-pin-btn" + (isAct ? " active" : "");
+const px = state.zoomedToSpot ? (0.34 + idx * 0.16) : item.x;
+const py = state.zoomedToSpot ? (0.44 + (idx % 2) * 0.10) : item.y;
+pin.style.left = (Math.min(0.84, Math.max(0.16, px)) * 100).toFixed(1) + "%";
+pin.style.top = (Math.min(0.68, Math.max(0.30, py)) * 100).toFixed(1) + "%";
+const nSp = document.createElement("span"); nSp.className = "pose-pin-num"; nSp.textContent = String(idx + 1); const tSp = document.createElement("span"); tSp.className = "pose-pin-tag"; tSp.textContent = item.spot; pin.appendChild(nSp); pin.appendChild(tSp);
+pin.addEventListener("click", (ev) => {
+ev.stopPropagation();
+v11.activePoseIdx = idx;
+applyV11Visuals();
+});
+pinsLayer.appendChild(pin);
+const ch = document.createElement("button");
+ch.type = "button";
+ch.className = "v11-chip" + (isAct ? " active" : "");
+ch.textContent = (idx + 1) + ". " + item.spot;
+ch.addEventListener("click", (ev) => {
+ev.stopPropagation();
+v11.activePoseIdx = idx;
+applyV11Visuals();
+});
+guideChips.appendChild(ch);
+});
+const cur = list[v11.activePoseIdx];
+guideDesc.textContent = cur ? (cur.pose || cur.spot) : "";
+}
+}
 renderPoseOverlay();
 }
 // 2. Render 2D White Line-Art EzPose or Sobel Traced Outline
@@ -3885,8 +4061,6 @@ const elCinemaDrawer = document.getElementById("cinema-drawer");
 const elPoseDrawer = document.getElementById("pose-drawer");
 const elBtnOpenCinema = document.getElementById("btn-open-cinema-drawer");
 const elBtnOpenPose = document.getElementById("btn-open-pose-drawer");
-const elCinemaLbl = document.getElementById("locket-cinema-lbl");
-const elPoseLbl = document.getElementById("locket-pose-lbl");
 const closeAllDrawers = () => {
 if (elCinemaDrawer) elCinemaDrawer.classList.add("hidden");
 if (elPoseDrawer) elPoseDrawer.classList.add("hidden");
@@ -4024,7 +4198,7 @@ let holdStartX = 0;
 let holdStartY = 0;
 const startHoldCompare = (e) => {
 if (state.sourceType !== "photo") return;
-if (e.target.closest("button, input, label, .tip-strip, .ev-rail, .quick-settings, .v11-live-controls")) return;
+if (e.target.closest("button, input, label, .tip-strip, .ev-rail, .quick-settings, .v11-live-controls, .pose-guide-bar, .review-top-right")) return;
 holdStartX = e.clientX || 0;
 holdStartY = e.clientY || 0;
 clearTimeout(holdTimer);
@@ -4032,6 +4206,7 @@ holdTimer = setTimeout(() => {
 v11.holdingCompare = true;
 if (els.mediaLayer) els.mediaLayer.style.filter = "none";
 if (elHoldPill) { elHoldPill.textContent = "Đang xem ảnh gốc"; elHoldPill.classList.add("holding"); }
+const pl = document.getElementById("pose-pins-layer"); if (pl) pl.classList.add("hidden"); const gb = document.getElementById("pose-guide-bar"); if (gb) gb.classList.add("hidden");
 }, 160);
 };
 const moveHoldCompare = (e) => {
@@ -4047,6 +4222,7 @@ if (!v11.holdingCompare) return;
 v11.holdingCompare = false;
 if (els.mediaLayer) els.mediaLayer.style.filter = computeV11FilterCss();
 if (elHoldPill) { elHoldPill.textContent = "Giữ ảnh để xem gốc"; elHoldPill.classList.remove("holding"); }
+applyV11Visuals();
 };
 els.stage.addEventListener("pointerdown", startHoldCompare);
 els.stage.addEventListener("pointermove", moveHoldCompare);
@@ -4054,6 +4230,27 @@ window.addEventListener("pointerup", endHoldCompare);
 window.addEventListener("pointercancel", endHoldCompare);
 // Wire Export Sheet (Khung trắng / Story 9:16 / Phóng góc đẹp / Quét lại AI)
 const closeExport = () => { if (elExportSheet) elExportSheet.classList.add("hidden"); };
+const elBtnReviewPose = document.getElementById("btn-review-pose");
+if (elBtnReviewPose) {
+elBtnReviewPose.addEventListener("click", (e) => {
+e.stopPropagation();
+v11.reviewPoseOpen = !v11.reviewPoseOpen;
+v11.activePoseIdx = 0;
+if (v11.reviewPoseOpen && state.zoomedToSpot && state.activeScenario && state.activeScenario.cropBox) {
+// Khi mở Dáng, tự chuyển về Toàn cảnh để thấy rõ toàn bộ vị trí đứng/ngồi trong khung cảnh
+els.btnZoomSpot.click();
+}
+applyV11Visuals();
+});
+}
+const elSpotToggle = document.getElementById("btn-spot-toggle");
+if (elSpotToggle) {
+elSpotToggle.addEventListener("click", (e) => {
+e.stopPropagation();
+els.btnZoomSpot.click();
+setTimeout(applyV11Visuals, 15);
+});
+}
 if (elFrameExport && elExportSheet) {
 elFrameExport.addEventListener("click", () => { const bz = document.querySelector("#btn-exp-zoom b"); if (bz) bz.textContent = state.zoomedToSpot ? "Xem lại toàn cảnh" : "Phóng góc đẹp"; elExportSheet.classList.remove("hidden"); });
 elExportSheet.addEventListener("click", (e) => {
@@ -4071,11 +4268,17 @@ if (btnExpRescan) btnExpRescan.addEventListener("click", () => { closeExport(); 
 // Hook into existing applyVisualState & applyScenario safely via MutationObserver / wrapper
 const origApplyVisual = window.applyVisualState;
 document.querySelectorAll(".lens-btn").forEach((b) => b.addEventListener("click", () => setTimeout(applyV11Visuals, 10)));
-if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
+if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { v11.reviewPoseOpen = false; closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
 // Observe tip-title changes (fires whenever AI updates HUD) to sync iPhone Recipe chips & visuals
 const tipTitleEl = document.getElementById("tip-title");
 if (tipTitleEl && typeof MutationObserver !== "undefined") {
 const mo = new MutationObserver(() => {
+const sid = state.activeScenario && state.activeScenario.id ? state.activeScenario.id : "";
+if (sid && sid !== v11.lastScenarioId) {
+v11.lastScenarioId = sid;
+v11.reviewPoseOpen = false;
+v11.activePoseIdx = 0;
+}
 renderIphoneRecipeChips(state.activeScenario);
 applyV11Visuals();
 });
