@@ -252,6 +252,7 @@ box-shadow: 0 0 8px rgba(48, 209, 88, 0.85);
 position: relative;
 display: inline-flex;
 align-items: center;
+gap: 6px;
 padding: 0;
 border-radius: 999px;
 background: transparent;
@@ -261,7 +262,8 @@ border: none;
 position: relative;
 z-index: 2;
 height: 32px;
-padding: 0 14px;
+padding: 0 11px;
+white-space: nowrap;
 display: inline-flex;
 align-items: center;
 gap: 6px;
@@ -1497,15 +1499,15 @@ box-shadow: 0 0 18px rgba(255, 255, 255, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45);
 /* ===== v11.4 PURE NUMBERED PIN + COLOR NEUTRALIZATION + MINI TOOLBAR ===== */
 .pose-pin-btn { padding: 0; }
 .pose-pin-num {
-width: 30px; height: 30px; font-size: 13px; font-weight: 900;
-background: rgba(12, 12, 16, 0.88);
-border: 2px solid #ffffff; color: #ffffff;
-box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.24), 0 4px 14px rgba(0, 0, 0, 0.65);
+width: 18px; height: 18px; font-size: 10px; font-weight: 900;
+background: rgba(12, 12, 16, 0.90);
+border: 1.5px solid #ffffff; color: #ffffff;
+box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 .pose-pin-btn.active .pose-pin-num {
-width: 34px; height: 34px; font-size: 14px;
+width: 20px; height: 20px; font-size: 10.5px;
 background: #ffffff; color: #000000; border-color: #ffffff;
-box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.42), 0 6px 18px rgba(0, 0, 0, 0.65);
+box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 0, 0, 0.72);
 }
 .blend-live-layer {
 position: absolute; inset: 0; pointer-events: none; z-index: 4;
@@ -1520,7 +1522,11 @@ display: flex; justify-content: space-between; font-size: 11px;
 color: #d4d4d8; font-weight: 600;
 }
 .mini-sl-head b { color: #ffffff; font-family: ui-monospace, Menlo, monospace; }
+#btn-group-mode.active {
+background: #ffffff; color: #000000; border-color: #ffffff;
+}
 .tonelab-link-btn {
+box-sizing: border-box;
 display: flex; align-items: center; justify-content: center; gap: 6px;
 width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
 background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1532,7 +1538,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <div class="gate-card">
 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%2309090b%22/%3E%0A%20%20%3Cpath%20d%3D%22M96%20168V112a16%2016%200%200%201%2016-16h56M416%20168V112a16%2016%200%200%200-16-16h-56M96%20344v56a16%2016%200%200%200%2016%2016h56M416%20344v56a16%2016%200%200%201-16%2016h-56%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2220%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Ctext%20x%3D%22256%22%20y%3D%22298%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22-apple-system%2C%20BlinkMacSystemFont%2C%20%27SF%20Pro%20Display%27%2C%20sans-serif%22%20font-size%3D%22168%22%20font-weight%3D%22700%22%20letter-spacing%3D%22-4%22%3ELS%3C/text%3E%0A%3C/svg%3E" alt="Lens Shot Logo" class="gate-logo" />
 <h1 class="gate-title">Lens Shot</h1>
-<p class="gate-author">by Văn Trường · v11.4 Pro Tone</p>
+<p class="gate-author">by Văn Trường · v11.4.1 Pro Tone</p>
 <div id="gate-socials" class="gate-socials"></div>
 <div id="gate-quota-msg" class="gate-quota-msg hidden">Bạn đã dùng hết <b>5 lượt quét AI miễn phí</b> hôm nay. Dán Gemini API Key miễn phí bên dưới để mở khóa không giới hạn!</div>
 <div class="gate-form">
@@ -1555,8 +1561,9 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <span class="mini-ls">LS</span>
 <span id="key-dot" class="status-dot"></span>
 </button>
-<div class="mode-switch" role="group" aria-label="Bật tắt lưới bố cục">
+<div class="mode-switch" role="group" aria-label="Lưới và chế độ chụp nhóm">
 <button id="btn-grid-toggle" class="mode-btn active" type="button"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg><span id="grid-toggle-label">Lưới: Bật</span></button>
+<button id="btn-group-mode" class="mode-btn" type="button" title="Chế độ chụp nhóm không giới hạn người"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span id="group-mode-label">Nhóm</span></button>
 </div>
 <div class="top-right">
 <button id="btn-quick-settings" class="icon-btn" type="button" title="Tùy chỉnh khung &amp; công cụ">
@@ -1743,7 +1750,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <div class="ref-match-row" style="margin-bottom:8px;">
 <span>Màu Cinema sắc nét (1 chạm)</span>
 </div>
-<div id="sheet-cinema-strip" class="v11-strip" style="padding:0;">
+<div id="sheet-cinema-strip" class="v11-strip" style="padding:2px 12px 2px 0;">
 <button class="v11-chip active" data-cinema="orig" type="button">Gốc</button>
 <button class="v11-chip" data-cinema="ccd_clean" type="button">CCD Trong</button>
 <button class="v11-chip" data-cinema="classic_chrome" type="button">Classic Chrome</button>
@@ -1788,7 +1795,7 @@ color: #ffffff; font-size: 12.5px; font-weight: 700; text-decoration: none;
 <input id="sl-bri" class="ref-slider" style="margin-top:0;" type="range" min="-25" max="25" value="0" />
 </div>
 </div>
-<a class="tonelab-link-btn" href="https://truongphp.github.io/tonelab-studio-vantruong/" target="_blank" rel="noopener noreferrer">Chỉnh sâu hơn ở ToneLab ULTRA ↗</a>
+<a class="tonelab-link-btn" href="https://tonelab-studio-vantruong.sipilike09.workers.dev" target="_blank" rel="noopener noreferrer">Chỉnh sâu hơn ở ToneLab ULTRA ↗</a>
 </div>
 <div class="ref-match-box">
 <div class="ref-match-row">
@@ -1848,7 +1855,7 @@ const APP_CONFIG = {
 appName: "Lens Shot",
 logoText: "LS",
 author: "by Văn Trường",
-version: "11.4.0-pro-tone",
+version: "11.4.1-pro-tone",
 aiStudioKeyUrl: "https://aistudio.google.com/apikey",
 workerProxyUrl: "https://lens-shot.vantruongclon0911.workers.dev/api/analyze",
 socials: [
@@ -3223,7 +3230,7 @@ function selectScenario(sc) {
 state.activeScenario = sc;
 state.zoom = sc.zoom || "1x";
 state.aspectRatio = sc.ratio || "3:4";
-state.ev = typeof sc.ev === "number" ? sc.ev : 0;
+state.ev = 0;
 state.zoomedToSpot = false;
 els.btnRatio.textContent = state.aspectRatio;
 syncLensButtons();
@@ -3326,6 +3333,12 @@ const AI_SYSTEM_PROMPT = [
 "}",
 "Quy tắc CHẤM ĐIỂM 0.0-10.0 GẮT & CÔNG TÂM (KHÔNG NỊNH): 0.0-1.9 hỏng toàn tập (0.0 nếu đen kịt/che ống kính/nhòe mất chủ thể); 2.0-3.9 dìm hàng nặng (góc hất dưới cằm, cắt đầu, nền rối/trần nhà lộn xộn); 4.0-5.4 dưới trung bình, ánh sáng bệt; 5.5-6.9 chụp chơi bình thường; 7.0-8.4 khá đẹp; 8.5-9.9 chuẩn điện ảnh; 10.0 tuyệt đối hoàn hảo mọi mặt (hiếm nhưng được chấm tròn 10.0). Điểm score phải khớp trung bình 3 mục comp/light/vibe (+-0.3); nếu chê dìm hàng hoặc ảnh lộn xộn thì score BẮT BUỘC dưới 5.0. cropBox (0.28..0.90) khoanh vùng đẹp nhất; Mảng poses trả về 2-3 vị trí đứng/ngồi và dáng khác nhau nếu cảnh có nhiều góc đẹp (cảnh hẹp chỉ có 1 góc thì trả về 1 phần tử, không bịa). tips.pose tóm tắt dáng đẹp nhất."
 ].join(String.fromCharCode(10));
+function buildAiSystemPrompt() {
+const isGroup = !!(window.__v11State && window.__v11State.groupMode);
+if (!isGroup) return AI_SYSTEM_PROMPT;
+return AI_SYSTEM_PROMPT + String.fromCharCode(10) +
+"CHẾ ĐỘ CHỤP NHÓM (KHÔNG GIỚI HẠN SỐ NGƯỜI): Hãy phân tích đội hình cho cả nhóm (từ 2 người tới nhóm rất đông 10-30+ người). Mảng poses chia theo 2-3 tầng/cụm vị trí chiến lược trên khung hình (ví dụ: 1. Hàng trước ngồi/khom, 2. Hàng giữa đứng trụ tâm, 3. Hàng sau/hai cánh đứng cao hoặc tựa nền). Chỉ rõ độ cao đầu so le, hướng vai, tay chân và khoảng cách để không ai bị che mặt hay lọt rìa; cropBox mở đủ rộng bao trọn cả đội hình; tips.pose tóm tắt quy tắc sắp xếp cả nhóm gọn nhất.";
+}
 function captureCompactBase64(maxWidth) {
 let srcEl = state.sourceType === "photo" ? els.photo : els.video;
 let sw = srcEl.naturalWidth || srcEl.videoWidth || 0;
@@ -3512,7 +3525,7 @@ headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() }
 body: JSON.stringify({
 contents: [{
 parts: [
-{ text: AI_SYSTEM_PROMPT },
+{ text: buildAiSystemPrompt() },
 { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
 ]
 }],
@@ -3552,7 +3565,7 @@ headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
 imageBase64: base64Jpeg,
 mimeType: "image/jpeg",
-prompt: AI_SYSTEM_PROMPT
+prompt: buildAiSystemPrompt()
 })
 }, 15000);
 if (!resp.ok) {
@@ -3688,6 +3701,7 @@ reviewPoseOpen: false,
 activePoseIdx: 0,
 lastScenarioId: "",
 aiProposeOn: false,
+groupMode: false,
 savedUserCinema: "orig",
 neut: "off",
 neutStrength: 0.22,
@@ -4476,6 +4490,26 @@ if (btnExpRescan) btnExpRescan.addEventListener("click", () => { closeExport(); 
 // Hook into existing applyVisualState & applyScenario safely via MutationObserver / wrapper
 const origApplyVisual = window.applyVisualState;
 document.querySelectorAll(".lens-btn").forEach((b) => b.addEventListener("click", () => setTimeout(applyV11Visuals, 10)));
+const elBtnGroupMode = document.getElementById("btn-group-mode");
+const elGroupModeLabel = document.getElementById("group-mode-label");
+if (elBtnGroupMode) {
+elBtnGroupMode.addEventListener("click", () => {
+if (aiBusy) {
+showToast("Đang phân tích, chờ chút nhé");
+return;
+}
+v11.groupMode = !v11.groupMode;
+elBtnGroupMode.classList.toggle("active", v11.groupMode);
+if (elGroupModeLabel) elGroupModeLabel.textContent = v11.groupMode ? "Nhóm: Bật" : "Nhóm";
+showToast(v11.groupMode ? "Đã bật Chụp nhóm (không giới hạn người)" : "Đã về Chụp 1 người");
+if (state.sourceType === "photo") {
+v11.aiProposeOn = false;
+v11.reviewPoseOpen = v11.groupMode;
+applyV11Visuals();
+runAiSceneScan();
+}
+});
+}
 if (els.btnBackLive) els.btnBackLive.addEventListener("click", () => { v11.reviewPoseOpen = false; v11.aiProposeOn = false; state.ev = 0; closeAllDrawers(); setTimeout(applyV11Visuals, 30); });
 // Observe tip-title changes (fires whenever AI updates HUD) to sync iPhone Recipe chips & visuals
 const tipTitleEl = document.getElementById("tip-title");
